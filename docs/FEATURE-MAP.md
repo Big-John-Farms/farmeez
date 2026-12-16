@@ -1,7 +1,7 @@
 # Farmeez feature map
 
-What this repository contains: the free, open-source core as shipped
-today. Planned work is not advertised here.
+What this repository contains: the free, open-source software as
+shipped today.
 
 ## Implemented
 
