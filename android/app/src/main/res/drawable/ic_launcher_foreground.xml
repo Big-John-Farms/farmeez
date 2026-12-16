@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder launcher glyph: green sprout (Farmeez Go) — swap for brand art later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M54,20 C44,32 40,44 40,56 C40,72 48,84 54,90 C60,84 68,72 68,56 C68,44 64,32 54,20 Z" />
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M54,90 L49,68 L59,68 Z" />
+    <path
+        android:fillColor="#1E1E1E"
+        android:pathData="M54,20 L54,90 Z" />
+</vector>

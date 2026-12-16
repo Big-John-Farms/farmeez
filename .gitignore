@@ -1,0 +1,37 @@
+# secrets & machine-local files (never commit)
+.env
+.env.*
+!.env.example
+local.properties
+key.properties
+*.jks
+*.keystore
+google-services.json
+*.pem
+credentials*.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# node / web
+node_modules/
+dist/
+dist-v2/
+
+# android / gradle
+.gradle/
+build/
+*.apk
+*.aab
+
+# data & bundles
+*.db
+*.db-journal
+*.bundle
+backups/
+
+.idea/
+.DS_Store

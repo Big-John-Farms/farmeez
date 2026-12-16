@@ -1,0 +1,81 @@
+package app.farmeez.go.utils
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GeoJsonCodecTest {
+
+    @Test
+    fun encodePolygon_producesPolygonGeometryWithClosedRing() {
+        val ring = listOf(
+            listOf(100.0, 14.0),
+            listOf(100.01, 14.0),
+            listOf(100.01, 14.01),
+            listOf(100.0, 14.0)
+        )
+        val json = GeoJsonCodec.encodePolygon(ring)
+
+        assertTrue(json.contains("\"type\":\"Polygon\""))
+        assertTrue(json.contains("\"coordinates\""))
+        assertTrue(
+            json.contains("[[100.0,14.0],[100.01,14.0],[100.01,14.01],[100.0,14.0]]")
+        )
+    }
+
+    @Test
+    fun decodePolygonRing_returnsExteriorRing() {
+        val json = GeoJsonCodec.encodePolygon(
+            listOf(
+                listOf(99.5, 13.5),
+                listOf(99.6, 13.5),
+                listOf(99.6, 13.6),
+                listOf(99.5, 13.5)
+            )
+        )
+        val ring = GeoJsonCodec.decodePolygonRing(json)
+
+        assertEquals(4, ring.size)
+        assertEquals(listOf(99.5, 13.5), ring.first())
+        assertEquals(listOf(99.5, 13.5), ring.last())
+    }
+
+    @Test
+    fun decodePolygonRing_isSafeOnGarbage() {
+        assertTrue(GeoJsonCodec.decodePolygonRing("not json").isEmpty())
+        assertTrue(GeoJsonCodec.decodePolygonRing("").isEmpty())
+        assertTrue(GeoJsonCodec.decodePolygonRing("""{"type":"Point","coordinates":[1.0,2.0]}""").isEmpty())
+        assertTrue(GeoJsonCodec.decodePolygonRing("""{"type":"Polygon","coordinates":[]}""").isEmpty())
+    }
+
+    @Test
+    fun decodePolygonRing_ignoresUnknownKeysAndHoles() {
+        // A Polygon with an interior ring: only the exterior (first) ring is returned.
+        val json = """
+            {
+              "type": "Polygon",
+              "bbox": [99.0, 13.0, 100.0, 14.0],
+              "coordinates": [
+                [[99.0,13.0],[99.5,13.0],[99.5,13.5],[99.0,13.0]],
+                [[99.2,13.2],[99.3,13.2],[99.3,13.3],[99.2,13.2]]
+              ]
+            }
+        """.trimIndent()
+        val ring = GeoJsonCodec.decodePolygonRing(json)
+
+        assertEquals(4, ring.size)
+        assertEquals(listOf(99.0, 13.0), ring.first())
+    }
+
+    @Test
+    fun encodeDecode_roundTrips() {
+        val ring = listOf(
+            listOf(98.98, 18.79),
+            listOf(98.99, 18.80),
+            listOf(98.98, 18.81),
+            listOf(98.98, 18.79)
+        )
+        val decoded = GeoJsonCodec.decodePolygonRing(GeoJsonCodec.encodePolygon(ring))
+        assertEquals(ring, decoded)
+    }
+}

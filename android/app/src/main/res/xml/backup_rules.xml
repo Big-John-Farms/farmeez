@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android auto-backup rules: exclude the farm's sole copy of data from Google device
+     backups (unencrypted at rest, leaves the device). Photos are re-creatable only via
+     in-app backup zips; the database is the source of truth and must never leave. -->
+<full-backup-content>
+    <exclude domain="database" path="farm.db" />
+    <exclude domain="database" path="farm.db-wal" />
+    <exclude domain="database" path="farm.db-shm" />
+    <exclude domain="file" path="FarmData/" />
+    <exclude domain="file" path="Backups/" />
+</full-backup-content>

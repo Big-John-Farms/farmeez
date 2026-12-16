@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider paths — only the directories actually shared via URIs (reports export,
+     camera hand-off). Never expose "." roots: that would grant access to farm.db and Backups. -->
+<paths>
+    <cache-path name="reports" path="reports/" />
+    <cache-path name="photo_captures" path="photo_captures/" />
+    <files-path name="farm_photos" path="FarmData/Photos/" />
+    <files-path name="worker_photos" path="FarmData/WorkerPhotos/" />
+</paths>

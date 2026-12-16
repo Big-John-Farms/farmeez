@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Farmeez logo">
+  <rect width="256" height="256" rx="56" fill="#205C3B"/>
+  <path d="M128 196 V128" stroke="#E8D9A8" stroke-width="12" stroke-linecap="round"/>
+  <path d="M128 132 C128 96 102 78 68 78 C68 114 92 132 128 132 Z" fill="#70B94D"/>
+  <path d="M128 118 C128 82 154 64 188 64 C188 100 164 118 128 118 Z" fill="#8FD16A"/>
+  <path d="M52 200 H204" stroke="#E8D9A8" stroke-width="12" stroke-linecap="round"/>
+  <path d="M76 224 H180" stroke="#98734F" stroke-width="10" stroke-linecap="round"/>
+</svg>

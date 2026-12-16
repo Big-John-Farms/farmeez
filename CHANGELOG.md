@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to Farmeez are documented here. Format based on
+[Keep a Changelog](https://keepachangelog.com/).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-12-16 (initial public release)
+
+First public release of the Farmeez suite, bringing together the two
+components developed and field-tested on a working Thai farm from
+August 2026:
+
+- **Farmeez Hub (server) beta 0.1** — Docker bundle (FastAPI/PostgreSQL/
+  Caddy/Mosquitto) with a Thai/English PWA: today's/overdue tasks,
+  repeating schedules, QR-labelled items with photos and history, worker
+  PIN login, MQTT/HTTP sensors with threshold/offline alerts and Home
+  Assistant discovery, nightly backups.
+- **Farmeez Go (Android) v1.0.1** — fully offline field app: typed assets
+  with QR labels, immutable activity log with photos/GPS, tasks/calendar,
+  workers, reports (CSV/PDF), on-device backup, Thai unit converters
+  (rai/ngan/wa), species-care catalogue.
+- Suite documentation: architecture, sync contract (proposal), feature
+  map and roadmap.

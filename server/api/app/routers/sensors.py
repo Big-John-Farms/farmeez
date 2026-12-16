@@ -1,0 +1,167 @@
+from datetime import UTC, datetime, timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, Body, Header, HTTPException, Query, status
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
+
+from ..auth import CurrentUser, Manager
+from ..config import get_settings
+from ..db import SessionLocal
+from ..models import Alert, Device, Reading, Threshold
+from ..schemas import AlertOut, DeviceOut, DeviceUpdate, ThresholdIn, ThresholdOut
+from ..services import events, sensors
+
+router = APIRouter(prefix="/api", tags=["sensors"])
+
+
+@router.post("/sensors", status_code=201)
+async def ingest_http(
+    data: Annotated[dict, Body()],
+    x_ingest_key: Annotated[str | None, Header()] = None,
+    serial: str | None = None,
+) -> dict:
+    """HTTP ingest for devices that cannot speak MQTT. Needs the X-Ingest-Key
+    header to match INGEST_KEY. The serial comes from ?serial= or the body."""
+    key = get_settings().ingest_key
+    if not key or x_ingest_key != key:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "bad ingest key")
+    serial = serial or data.get("serial") or data.get("kit_serial") or ""
+    try:
+        async with SessionLocal() as session:
+            points = await sensors.ingest(session, str(serial), data)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return {"stored": len(points)}
+
+
+@router.get("/sensors/latest")
+async def latest(_: CurrentUser) -> list[dict]:
+    """Latest value of every point on every device."""
+    sub = (
+        select(Reading.device_serial, Reading.point, func.max(Reading.recorded_at).label("at"))
+        .group_by(Reading.device_serial, Reading.point)
+        .subquery()
+    )
+    stmt = select(Reading).join(
+        sub,
+        (Reading.device_serial == sub.c.device_serial)
+        & (Reading.point == sub.c.point)
+        & (Reading.recorded_at == sub.c.at),
+    )
+    async with SessionLocal() as session:
+        rows = (await session.execute(stmt)).scalars().all()
+    return [
+        {
+            "serial": r.device_serial,
+            "point": r.point,
+            "value": r.value,
+            "recorded_at": r.recorded_at,
+            "unit": sensors.POINTS.get(r.point, {}).get("unit"),
+            "label": sensors.POINTS.get(r.point, {}).get("label", r.point),
+        }
+        for r in rows
+    ]
+
+
+@router.get("/sensors/history")
+async def history(
+    _: CurrentUser,
+    serial: str,
+    point: str,
+    hours: int = Query(24, ge=1, le=24 * 90),
+) -> list[dict]:
+    """Readings for one point. Longer ranges are averaged into buckets so a
+    chart never gets more than about 500 points."""
+    since = datetime.now(UTC) - timedelta(hours=hours)
+    bucket_s = max(60, hours * 3600 // 500)
+    bucket = func.to_timestamp(func.floor(func.extract("epoch", Reading.recorded_at) / bucket_s) * bucket_s)
+    stmt = (
+        select(bucket.label("t"), func.avg(Reading.value).label("v"))
+        .where(Reading.device_serial == serial, Reading.point == point, Reading.recorded_at >= since)
+        .group_by("t")
+        .order_by("t")
+    )
+    async with SessionLocal() as session:
+        rows = (await session.execute(stmt)).all()
+    return [{"t": t, "v": round(v, 3)} for t, v in rows]
+
+
+@router.get("/devices", response_model=list[DeviceOut])
+async def list_devices(_: CurrentUser) -> list[Device]:
+    async with SessionLocal() as session:
+        return list((await session.execute(select(Device).order_by(Device.serial))).scalars())
+
+
+@router.patch("/devices/{serial}", response_model=DeviceOut)
+async def update_device(serial: str, body: DeviceUpdate, _: Manager) -> Device:
+    async with SessionLocal() as session:
+        device = await session.get(Device, serial)
+        if not device:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such device")
+        for k, v in body.model_dump(exclude_unset=True).items():
+            setattr(device, k, v)
+        await session.commit()
+        return device
+
+
+@router.get("/thresholds", response_model=list[ThresholdOut])
+async def list_thresholds(_: CurrentUser, serial: str | None = None) -> list[Threshold]:
+    stmt = select(Threshold).order_by(Threshold.device_serial, Threshold.point)
+    if serial:
+        stmt = stmt.where(Threshold.device_serial == serial)
+    async with SessionLocal() as session:
+        return list((await session.execute(stmt)).scalars())
+
+
+@router.put("/thresholds", response_model=ThresholdOut)
+async def set_threshold(body: ThresholdIn, _: Manager) -> Threshold:
+    if body.min_value is not None and body.max_value is not None and body.min_value > body.max_value:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "min is above max")
+    values = body.model_dump()
+    stmt = (
+        insert(Threshold)
+        .values(**values)
+        .on_conflict_do_update(constraint="uq_threshold_dev_point", set_=values)
+        .returning(Threshold)
+    )
+    async with SessionLocal() as session:
+        row = (await session.execute(stmt)).scalar_one()
+        await session.commit()
+        return row
+
+
+@router.get("/alerts", response_model=list[AlertOut])
+async def list_alerts(_: CurrentUser, open_only: bool = True, limit: int = Query(100, le=500)) -> list[Alert]:
+    stmt = select(Alert).order_by(Alert.triggered_at.desc()).limit(limit)
+    if open_only:
+        stmt = stmt.where(Alert.resolved_at.is_(None))
+    async with SessionLocal() as session:
+        return list((await session.execute(stmt)).scalars())
+
+
+@router.post("/alerts/{alert_id}/acknowledge", response_model=AlertOut)
+async def acknowledge(alert_id: int, user: CurrentUser) -> Alert:
+    async with SessionLocal() as session:
+        alert = await session.get(Alert, alert_id)
+        if not alert:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such alert")
+        if alert.acknowledged_at is None:
+            alert.acknowledged_at = datetime.now(UTC)
+            alert.acknowledged_by = user.id
+        await session.commit()
+    events.broadcast("alert", {"id": alert_id, "acknowledged": True})
+    return alert
+
+
+@router.post("/alerts/{alert_id}/resolve", response_model=AlertOut)
+async def resolve(alert_id: int, _: CurrentUser) -> Alert:
+    async with SessionLocal() as session:
+        alert = await session.get(Alert, alert_id)
+        if not alert:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such alert")
+        if alert.resolved_at is None:
+            alert.resolved_at = datetime.now(UTC)
+        await session.commit()
+    events.broadcast("alert", {"id": alert_id, "resolved": True})
+    return alert

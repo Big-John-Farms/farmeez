@@ -1,0 +1,136 @@
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { api, photoUrl, uploadPhoto, queuePhoto, type Area, type User } from "./api";
+import { useT } from "./i18n";
+
+export const UserContext = createContext<{ user: User | null; setUser: (u: User | null) => void }>({
+  user: null,
+  setUser: () => {},
+});
+export const useUser = () => useContext(UserContext);
+export const isManager = (u: User | null) => !!u && (u.role === "owner" || u.role === "manager");
+
+/** Load data on mount and when deps change; refetch on live server events. */
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[] = [], liveEvents: string[] = []) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    load()
+      .then((d) => alive && (setData(d), setError(null)))
+      .catch((e) => alive && setError(String(e.message ?? e)));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, tick]);
+  useLive(liveEvents, () => setTick((t) => t + 1));
+  return { data, error, reload: () => setTick((t) => t + 1), setData };
+}
+
+type Listener = (event: string) => void;
+const listeners = new Set<Listener>();
+export function emitLive(event: string) {
+  listeners.forEach((l) => l(event));
+}
+export function useLive(events: string[], fn: () => void) {
+  const ref = useRef(fn);
+  ref.current = fn;
+  const key = events.join(",");
+  useEffect(() => {
+    if (!key) return;
+    const wanted = new Set(key.split(","));
+    const l: Listener = (e) => wanted.has(e) && ref.current();
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, [key]);
+}
+
+export function useAreas() {
+  return useLoad(() => api<Area[]>("/api/areas"), [], []).data ?? [];
+}
+
+export function useUsers() {
+  return useLoad(() => api<User[]>("/api/users"), [], []).data ?? [];
+}
+
+export function Photo({ id, thumb = true, alt = "" }: { id: string; thumb?: boolean; alt?: string }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    photoUrl(id, thumb).then(setSrc).catch(() => setSrc(undefined));
+  }, [id, thumb]);
+  return src ? <img className="photo" src={src} alt={alt} /> : <div className="photo placeholder" />;
+}
+
+/** Camera button that uploads immediately when online, queues when offline. */
+export function PhotoInput({ onPhoto, label, kind, refId }: { onPhoto: (id: string) => void; label?: string; kind: "asset" | "log"; refId?: string }) {
+  const { s } = useT();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string>();
+  const [offline, setOffline] = useState(false);
+  return (
+    <label className="btn secondary photo-btn">
+      {busy ? "..." : (label ?? (offline ? (s.takePhoto + " (offline)") : s.takePhoto))}
+      <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        disabled={busy}
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          setBusy(true);
+          setErr(undefined);
+          try {
+            onPhoto(await uploadPhoto(f));
+            setOffline(false);
+          } catch (x) {
+            // Network error: queue for later upload
+            const msg = String((x as Error).message);
+            if (msg.includes("NetworkError") || msg.includes("Failed to fetch") || msg.includes("offline")) {
+              const id = await queuePhoto(f, kind, refId ?? null);
+              setOffline(true);
+              // For now, return a local ID so the UI can proceed
+              onPhoto(`local:${id}`);
+            } else {
+              setErr(msg);
+            }
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+      {err && <span className="error">{err}</span>}
+      {offline && <span className="muted small">Queued for upload</span>}
+    </label>
+  );
+}
+
+export function areaName(areas: Area[], id: string | null, lang: string) {
+  const a = areas.find((x) => x.id === id);
+  if (!a) return "";
+  return lang === "th" && a.name_th ? a.name_th : a.name;
+}
+
+export function itemName(a: { name: string; name_th: string | null }, lang: string) {
+  return lang === "th" && a.name_th ? a.name_th : a.name;
+}
+
+export function fmtDate(iso: string | null, lang: string) {
+  if (!iso) return "";
+  const d = new Date(iso.length === 10 ? iso + "T00:00:00" : iso);
+  // Gregorian calendar in both languages, so dates match records and labels.
+  return d.toLocaleDateString(lang === "th" ? "th-TH-u-ca-gregory" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function fmtDateTime(iso: string, lang: string) {
+  const d = new Date(iso);
+  return d.toLocaleString(lang === "th" ? "th-TH-u-ca-gregory" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
