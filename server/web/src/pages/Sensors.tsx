@@ -206,26 +206,28 @@ function ThresholdRow({ serial, point, t, onSaved }: { serial: string; point: st
         </>
       )}
       <td>
-        <label className="inline small">
-          <input type="checkbox" checked={critical} onChange={(e) => setCritical(e.target.checked)} />!
-        </label>
-        <button
-          className="btn secondary small"
-          onClick={() =>
-            api("/api/thresholds", {
-              method: "PUT",
-              body: {
-                device_serial: serial,
-                point,
-                min_value: min === "" ? null : Number(min),
-                max_value: max === "" ? null : Number(max),
-                severity: critical ? "critical" : "warning",
-              },
-            }).then(onSaved)
-          }
-        >
-          {s.save}
-        </button>
+        <div className="cell-actions">
+          <label className="inline small">
+            <input type="checkbox" checked={critical} onChange={(e) => setCritical(e.target.checked)} />!
+          </label>
+          <button
+            className="btn secondary small"
+            onClick={() =>
+              api("/api/thresholds", {
+                method: "PUT",
+                body: {
+                  device_serial: serial,
+                  point,
+                  min_value: min === "" ? null : Number(min),
+                  max_value: max === "" ? null : Number(max),
+                  severity: critical ? "critical" : "warning",
+                },
+              }).then(onSaved)
+            }
+          >
+            {s.save}
+          </button>
+        </div>
       </td>
     </tr>
   );

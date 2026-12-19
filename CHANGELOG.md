@@ -5,6 +5,10 @@ All notable changes to Farmeez are documented here. Format based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Hub: the last column of the alert limits table lines up with its row.
+
 ### Added
 
 - Hub: solar, battery, grid, pump, aerator and feeder readings have Thai and
