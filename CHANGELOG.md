@@ -5,6 +5,10 @@ All notable changes to Farmeez are documented here. Format based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Hub: the last column of the alert limits table lines up with its row.
+
 ## [0.1.0] — 2026-12-16 (initial public release)
 
 First public release of the Farmeez suite, bringing together the two
