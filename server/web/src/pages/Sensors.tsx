@@ -6,8 +6,12 @@ import { useT, type Strings } from "../lib/i18n";
 
 const pointName = (s: Strings, point: string) => s.points[point] ?? point;
 
+// On/off points arrive as 1 or 0. Keep in step with "kind": "state" in the API.
+const STATE_POINTS = new Set(["grid_on", "pump1_on", "pump2_on", "aerator_on", "feeder_on"]);
+
 function alertText(s: Strings, a: Alert) {
   if (a.point === "offline") return `${a.device_serial} ${s.deviceOffline}`;
+  if (STATE_POINTS.has(a.point)) return `${pointName(s, a.point)}: ${a.value ? s.stateOn : s.stateOff} (${a.device_serial})`;
   const low = a.min_value != null && a.value != null && a.value < a.min_value;
   const bound = low ? `${s.alertBelow} ${a.min_value}` : `${s.alertAbove} ${a.max_value}`;
   return `${pointName(s, a.point)} ${a.value ?? ""} ${bound} (${a.device_serial})`;
@@ -68,7 +72,8 @@ export function Sensors() {
                 >
                   <span className="muted small">{pointName(s, r.point)}</span>
                   <span className="value">
-                    {r.value.toFixed(r.value < 20 ? 2 : 0)} <small>{r.unit ?? ""}</small>
+                    {r.kind === "state" ? (r.value ? s.stateOn : s.stateOff) : r.value.toFixed(Math.abs(r.value) < 20 ? 2 : 0)}{" "}
+                    <small>{r.unit ?? ""}</small>
                   </span>
                 </button>
               ))}
@@ -175,12 +180,31 @@ function ThresholdRow({ serial, point, t, onSaved }: { serial: string; point: st
       <td className="small">
         {serial} · {pointName(s, point)}
       </td>
-      <td>
-        <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} />
-      </td>
-      <td>
-        <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} />
-      </td>
+      {STATE_POINTS.has(point) ? (
+        <td colSpan={2}>
+          <select
+            aria-label={pointName(s, point)}
+            value={min !== "" ? "off" : max !== "" ? "on" : ""}
+            onChange={(e) => {
+              setMin(e.target.value === "off" ? "1" : "");
+              setMax(e.target.value === "on" ? "0" : "");
+            }}
+          >
+            <option value="">{s.noAlert}</option>
+            <option value="off">{s.alertWhenOff}</option>
+            <option value="on">{s.alertWhenOn}</option>
+          </select>
+        </td>
+      ) : (
+        <>
+          <td>
+            <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} />
+          </td>
+          <td>
+            <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} />
+          </td>
+        </>
+      )}
       <td>
         <label className="inline small">
           <input type="checkbox" checked={critical} onChange={(e) => setCritical(e.target.checked)} />!

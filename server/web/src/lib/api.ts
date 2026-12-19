@@ -79,6 +79,7 @@ export interface Latest {
   recorded_at: string;
   unit: string | null;
   label: string;
+  kind: "state" | "number";
 }
 export interface Device {
   serial: string;

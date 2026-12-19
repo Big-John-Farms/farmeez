@@ -45,6 +45,7 @@ Then open `https://<server-ip>` and create the owner account. Give the server a 
 - **MQTT:** publish JSON to `farm/<serial>/sensors` on port 1883, using the `devices` login from `.env`.
 - **HTTP:** `POST /api/sensors` with header `X-Ingest-Key`.
 - **Payload:** a flat JSON object, for example `{"ph": 7.1, "do_mg_l": 5.2, "temp1_c": 28.4}`.
+- **Solar, pumps, aeration and feeders:** see [Connecting devices](../docs/DEVICES.md).
 
 ### Backups
 
