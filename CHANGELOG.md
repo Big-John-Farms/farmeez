@@ -25,8 +25,8 @@ All notable changes to Farmeez are documented here. Format based on
 ## [0.1.0] — 2026-12-16 (initial public release)
 
 First public release of the Farmeez suite, bringing together the two
-components developed and field-tested on a working Thai farm from
-August 2026:
+components developed since August 2026. They are tested in development,
+but not yet field-tested on a working farm:
 
 - **Farmeez Hub (server) beta 0.1** — Docker bundle (FastAPI/PostgreSQL/
   Caddy/Mosquitto) with a Thai/English PWA: today's/overdue tasks,
