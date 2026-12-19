@@ -8,7 +8,7 @@ Mobile-first · Offline-first · One-handed operation · **Gloved-hand touch tar
 
 | Token | Value | Source |
 |---|---|---|
-| Primary action button height | **72dp** | Gemini (field-tested for gloves) |
+| Primary action button height | **72dp** | Gemini (sized for gloves, not yet field-tested) |
 | List row minimum height | **64dp** | Gemini |
 | Inline/secondary icon button minimum | 56dp (absolute floor, never for primary actions) | ChatGPT (Material generic minimum) |
 | Spacing between clickable elements | 16dp minimum | Both agree |
