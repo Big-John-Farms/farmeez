@@ -6,6 +6,7 @@ from pathlib import Path
 from app.db import SessionLocal
 from app.models import Schedule
 from app.services import sensors as sensor_svc
+from app.services import texts
 from app.services.scheduler import generate_tasks, local_today, occurs_on
 
 from .conftest import jpeg_bytes
@@ -150,6 +151,36 @@ async def test_sensor_alert_lifecycle(client, owner):
     assert hist and isinstance(hist[0]["v"], float)
     dev = (await client.get("/api/devices", headers=owner)).json()[0]
     assert dev["firmware"] == "1.0.0" and dev["online"] and "ph" in dev["points"]
+
+
+async def test_pump_power_and_feeder_points(client, owner):
+    """On/off points are stored as 1/0, shown as states, and can raise an alert when off."""
+    r = await client.put("/api/thresholds", headers=owner,
+                         json={"device_serial": "PLANT1", "point": "pump1_on", "min_value": 1, "severity": "critical"})
+    assert r.status_code == 200, r.text
+    reading = {"serial": "PLANT1", "pump1_on": True, "grid_on": True, "battery_soc_pct": 82, "pv_w": 2150,
+               "feeder_level_pct": 60}
+    assert (await client.post("/api/sensors", headers=INGEST, json=reading)).json() == {"stored": 5}
+    rows = (await client.get("/api/sensors/latest", headers=owner)).json()
+    got = {x["point"]: x for x in rows if x["serial"] == "PLANT1"}
+    assert got["pump1_on"]["value"] == 1 and got["pump1_on"]["kind"] == "state"
+    assert got["battery_soc_pct"]["unit"] == "%" and got["pv_w"]["kind"] == "number"
+
+    async def open_alerts():
+        return [a for a in (await client.get("/api/alerts", headers=owner)).json() if a["device_serial"] == "PLANT1"]
+
+    assert await open_alerts() == []
+    await client.post("/api/sensors", headers=INGEST, json={**reading, "pump1_on": False})
+    (alert,) = await open_alerts()
+    assert alert["message"] == "Pump 1 is off (PLANT1)" and alert["severity"] == "critical"
+    await client.post("/api/sensors", headers=INGEST, json=reading)
+    assert await open_alerts() == []
+
+
+def test_every_known_point_has_thai_and_english_names():
+    assert set(sensor_svc.POINTS) == set(texts.POINT_NAMES)
+    assert all(n["en"] and n["th"] for n in texts.POINT_NAMES.values())
+    assert texts.alert_message("pump1_on", 0, 1, None, "P1", "th", state=True) == "ปั๊ม 1 ปิดอยู่ (P1)"
 
 
 async def test_offline_alert_and_recovery(client, owner):

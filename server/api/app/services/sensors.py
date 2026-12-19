@@ -27,7 +27,36 @@ POINTS: dict[str, dict] = {
     "ec_us_cm": {"unit": "µS/cm", "label": "EC"},
     "humidity_pct": {"unit": "%", "label": "Humidity", "ha_class": "humidity"},
     "soil_moisture": {"unit": "%", "label": "Soil moisture", "ha_class": "moisture"},
+    # Power, pumps, aeration and feeders (monitoring only).
+    "battery_soc_pct": {"unit": "%", "label": "Battery charge", "ha_class": "battery"},
+    "battery_v": {"unit": "V", "label": "Battery voltage", "ha_class": "voltage"},
+    "battery_w": {"unit": "W", "label": "Battery power", "ha_class": "power"},
+    "battery_temp_c": {"unit": "°C", "label": "Battery temperature", "ha_class": "temperature"},
+    "pv_w": {"unit": "W", "label": "Solar power now", "ha_class": "power"},
+    "pv_kwh_today": {"unit": "kWh", "label": "Solar energy today", "ha_class": "energy", "ha_state": "total_increasing"},
+    "load_w": {"unit": "W", "label": "Power in use", "ha_class": "power"},
+    "load_kwh_today": {"unit": "kWh", "label": "Energy used today", "ha_class": "energy", "ha_state": "total_increasing"},
+    "grid_w": {"unit": "W", "label": "Grid power", "ha_class": "power"},
+    "grid_kwh_today": {"unit": "kWh", "label": "Grid energy today", "ha_class": "energy", "ha_state": "total_increasing"},
+    "grid_on": {"label": "Grid supply", "kind": "state"},
+    "pump1_on": {"label": "Pump 1", "kind": "state"},
+    "pump2_on": {"label": "Pump 2", "kind": "state"},
+    "pump1_w": {"unit": "W", "label": "Pump 1 power", "ha_class": "power"},
+    "pump2_w": {"unit": "W", "label": "Pump 2 power", "ha_class": "power"},
+    "aerator_on": {"label": "Aerator", "kind": "state"},
+    "air_pressure_kpa": {"unit": "kPa", "label": "Air line pressure", "ha_class": "pressure"},
+    "water_level_pct": {"unit": "%", "label": "Water level"},
+    "flow_l_min": {"unit": "L/min", "label": "Water flow"},
+    "feeder_on": {"label": "Feeder", "kind": "state"},
+    "feeder_level_pct": {"unit": "%", "label": "Feed left in feeder"},
+    "feed_today_kg": {"unit": "kg", "label": "Feed given today", "ha_state": "total_increasing"},
 }
+
+
+def is_state(point: str) -> bool:
+    """True for on/off points such as pump1_on, stored as 1 or 0."""
+    return POINTS.get(point, {}).get("kind") == "state"
+
 
 # Set by the MQTT service when connected: async fn(topic, payload_dict, retain)
 publisher = None
@@ -36,9 +65,9 @@ publisher = None
 def _numeric_points(data: dict) -> dict[str, float]:
     out = {}
     for k, v in data.items():
-        if k in META_KEYS or isinstance(v, bool):
+        if k in META_KEYS:
             continue
-        if isinstance(v, (int, float)):
+        if isinstance(v, (bool, int, float)):  # true/false is stored as 1/0
             out[str(k)[:64]] = float(v)
     return out
 
@@ -122,7 +151,11 @@ async def _check_thresholds(
         if low or high:
             if open_alert is None:  # one alert per excursion, not one per reading
                 label = POINTS.get(t.point, {}).get("label", t.point)
-                bound = f"below {t.min_value}" if low else f"above {t.max_value}"
+                if is_state(t.point):
+                    message = f"{label} is {'on' if value else 'off'} ({serial})"
+                else:
+                    bound = f"below {t.min_value}" if low else f"above {t.max_value}"
+                    message = f"{label} {value:g} is {bound} ({serial})"
                 alert = Alert(
                     device_serial=serial,
                     point=t.point,
@@ -130,7 +163,7 @@ async def _check_thresholds(
                     min_value=t.min_value,
                     max_value=t.max_value,
                     severity=t.severity,
-                    message=f"{label} {value:g} is {bound} ({serial})",
+                    message=message,
                     triggered_at=now,
                 )
                 session.add(alert)
@@ -150,7 +183,9 @@ async def _push_alerts(session: AsyncSession, alerts: list[Alert]) -> None:
     ).scalars().all()
     for a in alerts:
         body = texts.both(
-            lambda lang, a=a: texts.alert_message(a.point, a.value, a.min_value, a.max_value, a.device_serial, lang)
+            lambda lang, a=a: texts.alert_message(
+                a.point, a.value, a.min_value, a.max_value, a.device_serial, lang, state=is_state(a.point)
+            )
         )
         await push.notify_users(session, list(managers), texts.both(lambda lang: texts.t("alert_title", lang)), body, "/sensors")
 
@@ -198,7 +233,7 @@ async def _ha_discovery(serial: str, name: str | None, new_points: list[str]) ->
             "value_template": "{{ value_json['%s'] }}" % p,
             "unit_of_measurement": meta.get("unit"),
             "device_class": meta.get("ha_class"),
-            "state_class": "measurement",
+            "state_class": meta.get("ha_state", "measurement"),
             "device": {"identifiers": [f"farmeez_{serial}"], "name": name or serial, "manufacturer": "Farmeez"},
         }
         cfg = {k: v for k, v in cfg.items() if v is not None}
