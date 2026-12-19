@@ -36,7 +36,7 @@ Yet many agricultural software solutions are designed for large commercial opera
 
 Small-scale farmers should not be left behind.
 
-Farmeez aims to help close this gap by providing practical, accessible digital tools that farmers can use to organise their operations and better understand what is happening on their farms.
+Farmeez aims to help close this gap by providing practical, accessible digital tools that farmers can use to organize their operations and better understand what is happening on their farms.
 
 We believe useful agricultural technology should be affordable, understandable and available to the people who need it.
 
@@ -44,9 +44,9 @@ We believe useful agricultural technology should be affordable, understandable a
 
 Farmeez focuses on the everyday work of managing a farm.
 
-- **Farm management** — organise crops, livestock, equipment, inventory, fields, buildings and other farm assets.
+- **Farm management** — organize crops, livestock, equipment, inventory, fields, buildings and other farm assets.
 - **Record-keeping** — maintain activity histories, work records, photographs and observations.
-- **Task organisation** — manage daily work, recurring tasks, schedules and responsibilities.
+- **Task organization** — manage daily work, recurring tasks, schedules and responsibilities.
 - **Environmental monitoring** — connect sensors, monitor conditions, review readings and receive alerts.
 - **Resource awareness** — build a clearer picture of farm operations and how resources are being used.
 - **Farm data ownership** — keep operational records under the farmer's control.
@@ -107,6 +107,7 @@ Current functionality includes:
 - Sensor monitoring and historical readings.
 - Configurable environmental alerts.
 - MQTT and HTTP sensor integration.
+- Solar, battery, pump, aerator and feeder monitoring ([how to connect](docs/DEVICES.md)).
 - Home Assistant integration.
 - Automated database and photo backups.
 
@@ -116,9 +117,9 @@ The Hub runs as a Docker-based installation on a Linux machine on the farm netwo
 
 ### Connected farm management
 
-Our architectural goal is to bring mobile farm management, centralised records and environmental monitoring together into one coherent platform.
+Our architectural goal is to bring mobile farm management, centralized records and environmental monitoring together into one coherent platform.
 
-The Android application and Hub currently operate independently. A shared synchronisation mechanism is planned and documented as a future development phase.
+The Android application and Hub currently operate independently. A shared synchronization mechanism is planned and documented as a future development phase.
 
 See [Architecture](docs/ARCHITECTURE.md) and [Sync Contract](docs/SYNC-CONTRACT.md).
 
@@ -135,7 +136,7 @@ Farmeez aims to provide practical tools that support:
 - Monitoring environmental conditions.
 - Recording agricultural activities and production history.
 - Improving visibility into farm operations.
-- Supporting more organised farm management.
+- Supporting more organized farm management.
 - Helping farmers make better use of their own knowledge and experience.
 
 Software alone cannot solve the challenges facing agriculture. Local conditions, farming practices, experience and agricultural expertise remain essential.
@@ -167,7 +168,7 @@ Farmeez is an independently developed open-source project.
 
 The software in this repository is released under the MIT License.
 
-We want farmers, developers, agricultural organisations and researchers to be able to inspect, use, adapt and improve the software.
+We want farmers, developers, agricultural organizations and researchers to be able to inspect, use, adapt and improve the software.
 
 Our commitments to the project are:
 
@@ -176,11 +177,11 @@ Our commitments to the project are:
 - Self-hosting and local operation are first-class deployment options.
 - Farm records remain under the operator's control.
 - Open interfaces support integration with other agricultural and monitoring systems.
-- Third-party dependencies retain their respective licences.
+- Third-party dependencies retain their respective licenses.
 
 The priority remains making useful agricultural technology accessible to farmers.
 
-This repository contains the full source code. Its licence and terms are documented in LICENSE.
+This repository contains the full source code. Its license and terms are documented in LICENSE.
 
 The project is not affiliated with any government agricultural agency or commercial agricultural software provider.
 
@@ -200,7 +201,7 @@ Farmeez uses established open-source technologies.
 | Sensor communication  | MQTT, HTTP                 |
 | Sensor ecosystem      | Home Assistant integration |
 
-We prioritise maintainable architecture, reliable data storage, security and straightforward deployment.
+We prioritize maintainable architecture, reliable data storage, security and straightforward deployment.
 
 ## Current development status
 
@@ -214,13 +215,14 @@ Farmeez is actively under development. The following table describes the current
 | Activities and task management | Implemented        |
 | QR identification              | Implemented        |
 | Sensor monitoring and alerts   | Implemented in Hub |
+| Solar, pump and feeder monitoring | Implemented in Hub, not yet tested on real hardware |
 | Thai and English support       | Implemented        |
 | Local backups                  | Implemented        |
-| Android-to-Hub synchronisation | Planned            |
+| Android-to-Hub synchronization | Planned            |
 
 Development priorities include reliability, security, usability, accessibility, documentation and making the existing applications easier to install and maintain.
 
-For a detailed breakdown of implemented functionality, see the Feature Map.
+For a detailed breakdown of implemented functionality, see the [Feature Map](docs/FEATURE-MAP.md). For what comes next, see the [Roadmap](docs/ROADMAP.md).
 
 ## Contributing
 
@@ -229,7 +231,7 @@ Farmeez is an independently maintained project. Contributions that help make agr
 We are particularly interested in contributions involving:
 
 - Agricultural workflows and practical farm-management requirements.
-- Thai-language translation and localisation.
+- Thai-language translation and localization.
 - Mobile usability and accessibility.
 - Sensor integrations and environmental monitoring.
 - Offline-first software architecture.
@@ -239,7 +241,7 @@ We are particularly interested in contributions involving:
 
 We believe useful agricultural software benefits from the involvement of people who understand both technology and farming.
 
-If you are a farmer, developer, agricultural researcher or organisation interested in helping, contributions and constructive feedback are welcome.
+If you are a farmer, developer, agricultural researcher or organization interested in helping, contributions and constructive feedback are welcome.
 
 Please open an issue to discuss substantial changes before submitting a pull request.
 
@@ -277,7 +279,7 @@ We started Farmeez with a simple belief:
 
 **Good agricultural technology should be accessible to every farmer, not just the largest or wealthiest operations.**
 
-We want to help make modern farm management practical for ordinary people — giving farmers better ways to organise their work, monitor their land, understand their operations and make informed decisions.
+We want to help make modern farm management practical for ordinary people — giving farmers better ways to organize their work, monitor their land, understand their operations and make informed decisions.
 
 This is a long-term effort. There is much to build, learn and improve.
 

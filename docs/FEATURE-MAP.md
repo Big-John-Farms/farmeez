@@ -25,6 +25,8 @@ shipped today.
 - Sensor monitoring and historical readings.
 - Configurable environmental alerts.
 - MQTT and HTTP sensor integration.
+- Solar, battery, pump, aerator and feeder monitoring (watching only;
+  see [Connecting devices](DEVICES.md)).
 - Home Assistant integration.
 - Automated database and photo backups.
 

@@ -7,4 +7,4 @@
       paths in the diff (demo data stays generic)
 - [ ] Thai + English strings added in parity, where user-facing text changed
 - [ ] Schema change includes migration (Alembic / Room + exported schema)
-- [ ] Docs updated (`docs/` or component README) where behaviour changed
+- [ ] Docs updated (`docs/` or component README) where behavior changed

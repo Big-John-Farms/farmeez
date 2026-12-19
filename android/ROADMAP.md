@@ -9,6 +9,6 @@
 
 ## Planned
 
-- Android-to-Hub synchronisation (see
+- Android-to-Hub synchronization (see
   [Sync Contract](../docs/SYNC-CONTRACT.md)). The app and the Hub
   currently operate independently.
