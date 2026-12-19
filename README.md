@@ -183,7 +183,7 @@ The priority remains making useful agricultural technology accessible to farmers
 
 This repository contains the full source code. Its license and terms are documented in LICENSE.
 
-The project is not affiliated with any government agricultural agency or commercial agricultural software provider.
+The project is not affiliated with any government agricultural agency.
 
 ## Technology
 
