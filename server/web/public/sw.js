@@ -1,5 +1,5 @@
 // Farmeez service worker: app shell offline, last-known API data offline, web push.
-const VERSION = "farmeez-v1";
+const VERSION = "farmeez-v2";
 const SHELL = `${VERSION}-shell`;
 const DATA = `${VERSION}-data`;
 
