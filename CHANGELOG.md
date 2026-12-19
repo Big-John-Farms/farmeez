@@ -19,6 +19,7 @@ All notable changes to Farmeez are documented here. Format based on
 
 ### Changed
 
+- New Farmeez logo in the README, web app and Android launcher.
 - Documentation uses American English spelling throughout.
 
 ## [0.1.0] — 2026-12-16 (initial public release)

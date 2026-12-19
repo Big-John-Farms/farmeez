@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/farmeez-logo.svg" alt="Farmeez logo" width="120">
+  <img src="assets/farmeez-wordmark.png" alt="Farmeez, farming made easier (ทำเกษตรให้ง่ายขึ้น)" width="440">
 </p>
 
 <h1 align="center">Farmeez</h1>
