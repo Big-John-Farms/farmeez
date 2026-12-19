@@ -69,5 +69,5 @@ WorkManager · CameraX + ML Kit QR · Coil · Timber. Package id
    explicit user actions.
 4. **Open interfaces.** MQTT + Home Assistant discovery; documented HTTP.
 5. **Original code.** Third-party components are used only under their own
-   licences (see THIRD-PARTY-NOTICES.md); no external project's code, text
+   licenses (see THIRD-PARTY-NOTICES.md); no external project's code, text
    or assets are copied in.

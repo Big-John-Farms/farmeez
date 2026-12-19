@@ -45,7 +45,7 @@ committed) or the `ANDROID_HOME` environment variable.
 
 ```
 app/src/main/java/app/farmeez/go/
-  data/        Room entities, DAOs, repositories, use cases, backup, notifications, weather, species catalogue
+  data/        Room entities, DAOs, repositories, use cases, backup, notifications, weather, species catalog
   feature/     one folder per screen group (ViewModel + Screen)
   ui/          theme, navigation (FarmNavHost, Screen), shared components (SatelliteMap, QuickActionBar, ...)
   utils/       Thai unit converter (rai/ngan/wa), GeoJSON, QR, date formats

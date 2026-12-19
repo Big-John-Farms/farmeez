@@ -24,7 +24,7 @@ These are practical problems. They deserve practical solutions.
 
 Farmeez exists to make modern farm-management technology accessible to
 the people who need it most. We are developing a free, open-source
-platform that helps farmers organise their operations, monitor their
+platform that helps farmers organize their operations, monitor their
 farms, maintain useful records and make better-informed decisions.
 
 The objective is not to make farming more technologically complicated.
@@ -36,11 +36,11 @@ subscriptions.
 
 ## What we aim to provide
 
-- Organised farm management: crops, livestock, equipment, inventory,
+- Organized farm management: crops, livestock, equipment, inventory,
   fields, buildings and other farm assets.
 - Better record-keeping: activity histories, work records,
   photographs and observations.
-- Planning and organisation: daily work, recurring tasks, schedules
+- Planning and organization: daily work, recurring tasks, schedules
   and responsibilities.
 - Environmental monitoring: sensors, condition readings, historical
   data and alerts.
@@ -57,4 +57,4 @@ subscriptions.
 - Thai and English language support; essential farm operations work
   without continuous internet access.
 - The software is released under the MIT License, and third-party
-  dependencies retain their respective licences.
+  dependencies retain their respective licenses.
