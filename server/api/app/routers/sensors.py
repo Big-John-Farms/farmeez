@@ -59,6 +59,7 @@ async def latest(_: CurrentUser) -> list[dict]:
             "recorded_at": r.recorded_at,
             "unit": sensors.POINTS.get(r.point, {}).get("unit"),
             "label": sensors.POINTS.get(r.point, {}).get("label", r.point),
+            "kind": "state" if sensors.is_state(r.point) else "number",
         }
         for r in rows
     ]
