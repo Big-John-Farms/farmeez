@@ -1,0 +1,55 @@
+# Farmeez web front door. No domain needed: Caddy's built-in local certificate
+# authority signs a certificate for the names/IPs listed in FARMEEZ_HOSTS.
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+	# Phones that open the server by IP address send no TLS server name; use this one.
+	default_sni {$FARMEEZ_SNI:localhost}
+}
+
+# Plain HTTP: only the certificate download and a redirect, so a new phone can
+# fetch the certificate before it trusts the HTTPS site.
+http:// {
+	handle /ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		redir https://{host}{uri}
+	}
+}
+
+{$FARMEEZ_HOSTS:localhost} {
+	tls internal
+
+	request_body {
+		max_size 25MB
+	}
+
+	handle /ca.crt {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		root * /srv
+		@static path /assets/*
+		header @static Cache-Control "public, max-age=31536000, immutable"
+		header /sw.js Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	encode zstd gzip
+}

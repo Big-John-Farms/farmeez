@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only: lets Compose UI tests (Robolectric unit tests and
+     instrumented tests) launch a bare ComponentActivity. Release builds
+     never see this declaration. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name="androidx.activity.ComponentActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Farmeez" />
+    </application>
+</manifest>

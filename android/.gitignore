@@ -1,0 +1,39 @@
+# Machine-specific (never commit)
+local.properties
+
+# Gradle / IDE
+.gradle/
+build/
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agent / opencode state
+.omo/
+.opendream/
+.codegraph/
+
+# Build logs
+*.log
+
+# Local AI transcripts
+ChatGPT/
+Gemini/
+
+# Temp files
+.tmp_*
+*.tmp
+
+# Tool artifacts
+.playwright-mcp/
+
+
+# Built APKs copied out of app/build
+dist/

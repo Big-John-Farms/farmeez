@@ -1,0 +1,77 @@
+# Farmeez — one bundle: web (Caddy + PWA), api (FastAPI), db (PostgreSQL), mqtt (Mosquitto).
+# Start: cp .env.example .env, edit it, then: docker compose up -d
+name: farmeez
+
+services:
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      FARMEEZ_HOSTS: ${FARMEEZ_HOSTS:-localhost}
+      FARMEEZ_SNI: ${FARMEEZ_SNI:-localhost}
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - api
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://farmeez:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/farmeez
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      INGEST_KEY: ${INGEST_KEY:-}
+      FARMEEZ_HOSTS: ${FARMEEZ_HOSTS:-localhost}  # shown to phones when they connect
+      MQTT_HOST: mqtt
+      MQTT_PASSWORD: ${MQTT_API_PASSWORD:?set MQTT_API_PASSWORD}
+      HA_DISCOVERY: ${HA_DISCOVERY:-true}
+      TIMEZONE: ${TIMEZONE:-Asia/Bangkok}
+      TZ: ${TIMEZONE:-Asia/Bangkok}
+    volumes:
+      - farm-data:/data
+      - caddy-data:/caddy:ro  # the Hub's own certificate, so a phone can trust it
+      - ${BACKUP_PATH:-./backups}:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: farmeez
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: farmeez
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U farmeez -d farmeez"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mqtt:
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    entrypoint: ["/entrypoint.sh"]
+    ports:
+      - "1883:1883"   # sensors, controllers and Home Assistant on the farm LAN
+    environment:
+      MQTT_API_PASSWORD: ${MQTT_API_PASSWORD:?set MQTT_API_PASSWORD}
+      MQTT_DEVICE_USER: ${MQTT_DEVICE_USER:-devices}
+      MQTT_DEVICE_PASSWORD: ${MQTT_DEVICE_PASSWORD:?set MQTT_DEVICE_PASSWORD}
+    volumes:
+      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./deploy/mosquitto/entrypoint.sh:/entrypoint.sh:ro
+      - mqtt-data:/mosquitto/data
+
+volumes:
+  caddy-data:
+  farm-data:
+  db-data:
+  mqtt-data:

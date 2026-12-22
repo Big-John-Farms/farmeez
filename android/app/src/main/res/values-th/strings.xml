@@ -1,0 +1,697 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- แบรนด์ (เจ้าของโครงการอนุมัติ 2026-08-04; เปลี่ยนชื่อจากฟาร์มสมาร์ท → สมาร์ทฟาร์ม) -->
+    <!-- TH-REVIEW -->
+    <string name="app_name">ฟาร์มีซ โก</string>
+    <string name="app_tagline">แอปจัดการฟาร์มและไร่นาง่ายๆ สำหรับเกษตรกรยุคใหม่และทุกครอบครัว</string>
+    <!-- TH-REVIEW -->
+    <string name="app_marketing_hook">ฟาร์มีซ โก — ทำฟาร์มให้เป็นเรื่อง Easy</string>
+
+    <!-- แถบนำทางด้านล่าง (docs/03 §3) -->
+    <string name="nav_dashboard">หน้าหลัก</string>
+    <string name="nav_assets">สินทรัพย์</string>
+    <string name="nav_tasks">งาน</string>
+    <string name="nav_add">เพิ่ม</string>
+    <string name="nav_reports">รายงาน</string>
+    <string name="nav_scan">สแกน</string>
+
+    <!-- เมนู / หน้าอื่นๆ -->
+    <string name="menu_notifications">การแจ้งเตือน</string>
+    <string name="menu_calendar">ปฏิทิน</string>
+    <string name="menu_activities">กิจกรรม</string>
+    <string name="menu_settings">ตั้งค่า</string>
+    <string name="menu_backup_restore">สำรองและกู้คืน</string>
+    <string name="menu_map">แผนที่</string>
+    <string name="menu_qr_scan">สแกน QR</string>
+    <string name="menu_camera">กล้อง</string>
+
+    <!-- หน้าโครงร่าง (จะถูกแทนที่ในแต่ละเฟส) -->
+    <string name="placeholder_screen">อยู่ระหว่างการสร้าง</string>
+    <!-- TH-REVIEW -->
+    <string name="placeholder_subtitle">เร็วๆ นี้ — ส่วนหนึ่งของแผนพัฒนา ฟาร์มีซ โก</string>
+
+    <!-- หน้าหลัก (docs/03 §7) -->
+    <string name="dashboard_today_tasks">งานวันนี้</string>
+    <string name="dashboard_overdue_tasks">งานเกินกำหนด</string>
+    <string name="dashboard_recent_activity">กิจกรรมล่าสุด</string>
+    <string name="dashboard_upcoming_tasks">งานที่จะถึง</string>
+    <string name="back">ย้อนกลับ</string>
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_section_theme">ธีม</string>
+    <!-- TH-REVIEW: design-5 theme names below (ten themes) need native-speaker check -->
+    <string name="theme_farmeez">ฟาร์มีซ</string>
+    <string name="theme_rainforest">ป่าฝน</string>
+    <string name="theme_banana">ใบตอง</string>
+    <string name="theme_bamboo">ไผ่</string>
+    <string name="theme_lemongrass">ตะไคร้</string>
+    <string name="theme_tea">ชา</string>
+    <string name="theme_durian">ทุเรียน</string>
+    <string name="theme_paddy">นาข้าว</string>
+    <string name="theme_pond">น้ำเงินบ่อน้ำ</string>
+    <string name="theme_teak">ไม้สัก</string>
+    <string name="theme_soil">ดินแดง</string>
+    <string name="theme_buffalo">ควาย</string>
+    <string name="theme_mango">มะม่วง</string>
+    <string name="theme_orchid">กล้วยไม้</string>
+    <string name="theme_chalk">ขาว-ดำ</string>
+    <string name="theme_fun">สนุก</string>
+    <string name="theme_songkran">สงกรานต์</string>
+    <string name="theme_loykrathong">ลอยกระทง</string>
+    <string name="theme_nightmarket">ตลาดนัด</string>
+    <string name="theme_muaythai">มวยไทย</string>
+    <!-- TH-REVIEW: display preference names (WP-T1) -->
+    <string name="settings_mode">โหมด</string>
+    <string name="mode_dark">มืด</string>
+    <string name="mode_light">สว่าง</string>
+    <string name="mode_follow_phone">ตามโทรศัพท์</string>
+    <string name="settings_text_size">ขนาดตัวอักษร</string>
+    <string name="text_size_normal">ปกติ</string>
+    <string name="text_size_large">ใหญ่</string>
+    <string name="text_size_extra_large">ใหญ่กว่า</string>
+    <string name="alarm_place">สถานที่: %1$s</string>
+    <string name="alarm_acknowledged_by">%1$s กำลังไป</string>
+    <string name="alarm_im_going">กำลังไป</string>
+    <string name="alarm_not_saved">ยังไม่บันทึก - ติดต่อฮับไม่ได้ เสียงเตือนจะดังต่อ</string>
+    <string name="alarm_cannot_check">ตรวจสอบสัญญาณเตือนไม่ได้ - ติดต่อฮับไม่ได้</string>
+    <string name="alarm_bar">มี %1$d รายการต้องดู</string>
+    <string name="alarm_do_now">ทำตอนนี้: %1$s</string>
+    <string name="alarm_how_long">เริ่มเมื่อ %1$d นาทีก่อน</string>
+    <string name="alarm_value">ค่าที่อ่านได้: %1$.2f</string>
+    <string name="alarm_point_do">ระดับออกซิเจน</string>
+    <string name="alarm_point_do_falling">ออกซิเจนกำลังลดลง</string>
+    <string name="alarm_point_do_lost">ขาดค่าออกซิเจน</string>
+    <string name="alarm_point_offline">เซนเซอร์ออฟไลน์</string>
+    <string name="alarm_point_other">สัญญาณเตือน</string>
+    <string name="alarm_dismiss">รับทราบ</string>
+    <string name="settings_section_language">ภาษา</string>
+    <string name="language_english">English</string>
+    <string name="language_thai">ไทย</string>
+    <string name="settings_section_data">ข้อมูล</string>
+    <string name="settings_section_units">หน่วย</string>
+    <string name="settings_tang_to_kg">ข้าวเปลือก (1 ตลับ = กก.)</string>
+    <string name="settings_section_storage">พื้นที่จัดเก็บ</string>
+    <string name="settings_storage_used">สื่อที่ใช้</string>
+    <string name="settings_storage_threshold">เตือนเมื่อเกิน (MB)</string>
+    <string name="settings_storage_warning">สื่อเกิน %1$d MB — ควรสำรองข้อมูลหรือลบรูปภาพ</string>
+    <string name="settings_section_location">ตำแหน่ง</string>
+    <string name="settings_farm_location">ตำแหน่งฟาร์ม</string>
+    <string name="settings_farm_location_not_set">ยังไม่ได้ตั้ง</string>
+    <string name="settings_farm_location_map_hint">ลากแผนที่ไปที่ฟาร์ม แล้วแตะใช้จุดกลางแผนที่</string>
+    <string name="settings_farm_location_gps">ใช้ GPS ของฉัน</string>
+    <string name="settings_farm_location_map_center">ใช้จุดกลางแผนที่</string>
+    <string name="settings_farm_location_input">ละติจูด, ลองจิจูด</string>
+    <string name="settings_farm_location_invalid">ใส่ละติจูดและลองจิจูด เช่น 13.756331, 100.501765</string>
+    <string name="settings_farm_location_gps_failed">ไม่สามารถระบุตำแหน่งของคุณได้</string>
+    <string name="settings_about">เกี่ยวกับ</string>
+    <string name="settings_version">เวอร์ชัน %1$s</string>
+    <string name="settings_build_number">บิลด์ %1$d</string>
+    <!-- TH-REVIEW -->
+    <string name="about_description">ฟาร์มีซ โก รวมการจัดการฟาร์มทั้งหมดไว้ในเครื่องเดียว แบบออฟไลน์ — พืช สัตว์ อุปกรณ์ คลังสินค้า แปลง งาน คนงาน กิจกรรม รายงาน และการสำรองข้อมูล</string>
+    <string name="settings_section_notifications">การแจ้งเตือน</string>
+    <string name="settings_notifications_enabled">เปิดการแจ้งเตือน</string>
+    <string name="settings_notifications_desc">งานครบกำหนด เตือนความจำและคำเตือน</string>
+    <string name="action_close">ปิด</string>
+    <string name="quicklog_save_hint">เลือกประเภทและรายการก่อนบันทึก</string>
+    <string name="quicklog_gps_remove">ลบตำแหน่งที่จับได้</string>
+    <string name="inventory_manage">จัดการรายการ</string>
+    <string name="field_get_location">รับตำแหน่ง</string>
+    <string name="field_location_unavailable">ยังไม่เจอสัญญาณ GPS — ลองอีกครั้ง</string>
+    <string name="field_location_permission_denied">ไม่อนุญาตสิทธิ์ตำแหน่ง — เปิดสิทธิ์ในการตั้งค่าเพื่อจับตำแหน่ง GPS</string>
+    <string name="field_coordinates">พิกัด</string>
+    <string name="field_open_maps">เปิดใน Google Maps</string>
+    <string name="field_location">ตำแหน่ง</string>
+    <string name="field_set_location">ตั้งค่าตำแหน่ง</string>
+    <string name="field_edit_location">แก้ไขตำแหน่ง</string>
+    <string name="map_card_no_location">ยังไม่มีตำแหน่ง GPS</string>
+    <string name="field_draw_boundary">วาดขอบเขต</string>
+    <string name="field_latitude">ละติจูด</string>
+    <string name="field_longitude">ลองจิจูด</string>
+    <string name="field_map_tap_hint">แตะบนแผนที่เพื่อวางแปลง หรือกรอกพิกัดด้วยตนเอง</string>
+    <string name="field_area_hint">กรอกตัวเลข เช่น 12.5</string>
+    <string name="asset_edit">แก้ไขทรัพย์สิน</string>
+    <string name="asset_edit_notes">หมายเหตุ</string>
+    <string name="asset_archived">เก็บถาวรแล้ว</string>
+    <string name="action_archive">เก็บถาวรทรัพย์สิน</string>
+    <string name="archive_confirm_title">เก็บถาวรทรัพย์สินนี้?</string>
+    <string name="archive_confirm_body">ทรัพย์สินที่เก็บถาวรจะหายจากรายการ แผนที่ และรายงาน แต่ประวัติยังคงอยู่ในไฟล์สำรอง</string>
+    <string name="field_boundary_requires_gps">ต้องระบุตำแหน่งก่อน (GPS หรือพิกัด) เพื่อวาดขอบเขต</string>
+    <string name="field_boundary_points">%1$d จุด</string>
+    <string name="field_boundary_undo">ย้อนกลับ</string>
+    <string name="field_boundary_clear">ล้าง</string>
+    <string name="dashboard_weather">สภาพอากาศ</string>
+    <string name="weather_loading">กำลังตรวจสภาพอากาศ…</string>
+    <string name="weather_no_location">ระบุพิกัดของแปลงเพื่อดูสภาพอากาศ</string>
+    <string name="weather_failed">โหลดสภาพอากาศไม่ได้ — แตะเพื่อลองใหม่</string>
+    <string name="weather_updated">อัปเดต %1$s</string>
+    <string name="weather_offline">ออฟไลน์ · บันทึก %1$s</string>
+    <string name="weather_tap_to_refresh">แตะเพื่อรีเฟรช</string>
+    <string name="weather_humidity">ความชื้น %1$d%%</string>
+    <string name="weather_wind">ลม %1$s กม./ชม.</string>
+    <string name="weather_precip">ฝน %1$s มม.</string>
+    <string name="weather_today">วันนี้</string>
+    <string name="weather_kind_clear">แจ่มใส</string>
+    <string name="weather_kind_partly">มีเมฆบางส่วน</string>
+    <string name="weather_kind_cloudy">มีเมฆมาก</string>
+    <string name="weather_kind_rain">ฝนตก</string>
+    <string name="weather_kind_heavy">ฝนตกหนัก</string>
+    <string name="weather_kind_storm">พายุฝนฟ้าคะนอง</string>
+    <string name="weather_kind_snow">หิมะ</string>
+    <string name="weather_kind_fog">หมอก</string>
+    <string name="dashboard_total_assets">ทรัพย์สินทั้งหมด</string>
+    <string name="dashboard_low_stock">สินค้าใกล้หมด</string>
+    <!-- TH-REVIEW -->
+    <string name="dashboard_empty_title">ยินดีต้อนรับสู่ ฟาร์มีซ โก</string>
+    <string name="dashboard_empty_subtitle">ฟาร์มของคุณพร้อมแล้ว — เพิ่มทรัพย์สินชิ้นแรกเพื่อเริ่มต้น</string>
+    <string name="dashboard_error">เกิดข้อผิดพลาด</string>
+    <string name="dashboard_retry">ลองใหม่</string>
+    <string name="quick_new_activity">กิจกรรมใหม่</string>
+    <string name="quick_add_asset">เพิ่มทรัพย์</string>
+    <string name="quick_new_task">งานใหม่</string>
+    <string name="quick_actions">เมนูลัด</string>
+    <string name="dashboard_empty_inline">ยังไม่มีข้อมูล</string>
+
+    <!-- ประเภททรัพย์สิน (docs/03 §9) -->
+    <string name="asset_type_plant">พืช</string>
+    <string name="asset_type_animal">สัตว์</string>
+    <string name="asset_type_equipment">อุปกรณ์</string>
+    <string name="asset_type_inventory">สินค้าคงคลัง</string>
+    <string name="asset_type_field">แปลง</string>
+    <string name="asset_type_building">อาคาร</string>
+    <string name="asset_type_infrastructure">โครงสร้างพื้นฐาน</string>
+    <string name="asset_type_location">สถานที่</string>
+
+    <!-- สถานะทรัพย์สิน (docs/03 §6 StatusChip) -->
+    <string name="status_healthy">สมบูรณ์</string>
+    <string name="status_attention">ต้องดูแล</string>
+    <string name="status_maintenance_due">ถึงเวลาบำรุงรักษา</string>
+    <string name="status_archived">เก็บถาวร</string>
+    <string name="status_sold">ขายแล้ว</string>
+    <string name="status_retired">ปลดระวาง</string>
+
+    <!-- การกระทำทั่วไป -->
+    <string name="action_back">ย้อนกลับ</string>
+    <string name="action_save">บันทึก</string>
+    <string name="action_cancel">ยกเลิก</string>
+    <string name="date_confirm">ตกลง</string>
+
+    <!-- ศูนย์กลางทรัพย์สิน (docs/03 §4) -->
+    <string name="hub_subtitle">เลือกหมวดหมู่</string>
+
+    <!-- โมดูลพืช (docs/02 §4, docs/03 §8) -->
+    <string name="plant_label">พืช</string>
+    <string name="plant_add">เพิ่มพืช</string>
+    <string name="plant_empty_title">ยังไม่มีพืช</string>
+    <string name="plant_empty_subtitle">เพิ่มพืชชนิดแรกเพื่อติดตามการเจริญเติบโต การเก็บเกี่ยว และการดูแล</string>
+    <string name="section_quick_actions">การดำเนินการด่วน</string>
+    <string name="section_tasks">งาน</string>
+    <string name="section_information">ข้อมูล</string>
+    <string name="section_activities">กิจกรรม</string>
+    <string name="section_notes">บันทึก</string>
+    <string name="activity_empty">ยังไม่มีกิจกรรม</string>
+    <string name="quick_harvest">เก็บเกี่ยว</string>
+    <string name="quick_water">รดน้ำ</string>
+    <string name="quick_fertilize">ใส่ปุ๋ย</string>
+    <string name="quick_spray">พ่นยา</string>
+    <string name="quick_prune">ตัดแต่ง</string>
+    <string name="quick_inspect">ตรวจสอบ</string>
+    <string name="quick_note">บันทึก</string>
+    <string name="field_name">ชื่อ</string>
+    <string name="field_field">แปลง</string>
+    <string name="field_species">ชนิด</string>
+    <string name="field_variety">สายพันธุ์</string>
+    <string name="field_plant_date">วันที่ปลูก</string>
+    <string name="field_expected_harvest">กำหนดเก็บเกี่ยว</string>
+    <string name="field_expected_butcher">กำหนดเชือด/จำหน่าย</string>
+    <string name="field_last_harvest">เก็บเกี่ยวล่าสุด</string>
+    <string name="field_yield_total">ผลผลิตรวม</string>
+    <string name="field_health">สุขภาพ</string>
+    <string name="field_field_none">ยังไม่มีแปลง — เพิ่มภายหลังได้</string>
+
+    <!-- โมดูลสัตว์ (docs/02 §6, docs/03 §8) -->
+    <string name="animal_label">สัตว์</string>
+    <string name="animal_add">เพิ่มสัตว์</string>
+    <string name="animal_empty_title">ยังไม่มีสัตว์</string>
+    <string name="animal_empty_subtitle">เพิ่มสัตว์ตัวแรกเพื่อติดตามการให้อาหาร สุขภาพ และการผสมพันธุ์</string>
+    <string name="quick_feed">ให้อาหาร</string>
+    <string name="quick_vaccinate">ฉีดวัคซีน</string>
+    <string name="quick_health_check">ตรวจสุขภาพ</string>
+    <string name="quick_weight">ชั่งน้ำหนัก</string>
+    <string name="quick_breed">ผสมพันธุ์</string>
+    <string name="quick_butcher">เชือด</string>
+    <string name="animal_type_individual">รายตัว</string>
+    <string name="animal_type_group">กลุ่ม</string>
+    <string name="field_breed">พันธุ์</string>
+    <string name="field_group_count">จำนวนในกลุ่ม</string>
+    <string name="field_birth_date">วันเกิด</string>
+    <string name="field_purchase_date">วันที่ซื้อ</string>
+    <string name="field_weight">น้ำหนัก (กก.)</string>
+    <string name="field_animal_type">ประเภท</string>
+    <string name="animal_butcher_confirm_title">เชือดสัตว์ตัวนี้?</string>
+    <string name="animal_butcher_confirm_body">จะทำเครื่องหมายสัตว์เป็นปลดระวาง โดยเก็บประวัติไว้</string>
+    <string name="action_confirm">ยืนยัน</string>
+
+    <!-- โมดูลอุปกรณ์ (docs/02 §7, docs/03 §8) -->
+    <string name="equipment_label">อุปกรณ์</string>
+    <string name="equipment_add">เพิ่มอุปกรณ์</string>
+    <string name="equipment_empty_title">ยังไม่มีอุปกรณ์</string>
+    <string name="equipment_empty_subtitle">เพิ่มเครื่องจักรเครื่องแรกเพื่อติดตามการใช้งาน การเติมเชื้อเพลิง และการบำรุงรักษา</string>
+    <string name="quick_service">เข้ารับบริการ</string>
+    <string name="quick_fuel">เติมเชื้อเพลิง</string>
+    <string name="field_equipment_type">ประเภทอุปกรณ์</string>
+    <string name="field_brand">ยี่ห้อ</string>
+    <string name="field_model">รุ่น</string>
+    <string name="field_serial">เลขซีเรียล</string>
+    <string name="field_running_hours">ชั่วโมงการทำงาน</string>
+    <string name="field_fuel_type">ประเภทเชื้อเพลิง</string>
+    <string name="field_service_interval">ระยะเข้ารับบริการ</string>
+    <string name="field_service_interval_days">ระยะ (วัน)</string>
+    <string name="field_service_interval_hours">ระยะ (ชั่วโมง)</string>
+    <string name="field_next_service_date">บริการครั้งถัดไป</string>
+    <string name="field_hours_added">ชั่วโมงที่เพิ่ม</string>
+    <string name="equipment_service_due">ครบกำหนดบริการ</string>
+    <string name="equipment_service_confirm_title">บันทึกการเข้ารับบริการ?</string>
+    <string name="equipment_service_confirm_body">กรอกจำนวนชั่วโมงทำงานตั้งแต่เข้ารับบริการครั้งล่าสุด</string>
+    <string name="unit_days">วัน</string>
+    <string name="unit_hours">ชั่วโมง</string>
+
+    <!-- โมดูลสินค้าคงคลัง (docs/02 §8, docs/03 §8) -->
+    <string name="inventory_label">รายการ</string>
+    <string name="inventory_add">เพิ่มรายการ</string>
+    <string name="inventory_empty_title">ยังไม่มีรายการสินค้าคงคลัง</string>
+    <string name="inventory_empty_subtitle">เพิ่มรายการแรกเพื่อติดตามระดับสต็อก ผู้จัดจำหน่าย และต้นทุน</string>
+    <string name="quick_restock">เติมสต็อก</string>
+    <string name="quick_use">ใช้</string>
+    <string name="field_category">หมวดหมู่</string>
+    <string name="field_quantity">จำนวน</string>
+    <string name="field_unit">หน่วย</string>
+    <string name="field_minimum_stock">สต็อกขั้นต่ำ</string>
+    <string name="field_supplier">ผู้จัดจำหน่าย</string>
+    <string name="field_unit_cost">ต้นทุนต่อหน่วย</string>
+    <string name="inventory_low_stock">สต็อกใกล้หมด</string>
+    <string name="inventory_restock_confirm_title">เติมสต็อก?</string>
+    <string name="inventory_restock_confirm_body">กรอกจำนวนที่จะเพิ่ม</string>
+    <string name="inventory_use_confirm_title">ใช้งานรายการ?</string>
+    <string name="inventory_use_confirm_body">กรอกจำนวนที่จะใช้</string>
+    <string name="field_quantity_added">จำนวนที่เพิ่ม</string>
+    <string name="field_quantity_used">จำนวนที่ใช้</string>
+
+    <!-- โมดูลแปลงที่ดิน (docs/02 §2, docs/04 §7) -->
+    <string name="field_label">แปลง</string>
+    <string name="field_add">เพิ่มแปลง</string>
+    <string name="building_add">เพิ่มอาคาร</string>
+    <string name="infrastructure_add">เพิ่มโครงสร้างพื้นฐาน</string>
+    <string name="location_add">เพิ่มสถานที่</string>
+    <string name="building_empty_title">ยังไม่มีอาคาร</string>
+    <string name="building_empty_subtitle">เพิ่มโรงเรือน เพิง หรือสิ่งปลูกสร้าง เพื่อติดตามการซ่อมบำรุงและประวัติ</string>
+    <string name="infrastructure_empty_title">ยังไม่มีโครงสร้างพื้นฐาน</string>
+    <string name="infrastructure_empty_subtitle">เพิ่มท่อน้ำ รั้ว หรือถนน เพื่อเก็บประวัติการดูแลไว้ที่เดียว</string>
+    <string name="location_empty_title">ยังไม่มีสถานที่</string>
+    <string name="location_empty_subtitle">เพิ่มแปลง ที่ดิน จุดสังเกต เพื่อจัดกลุ่มสถานที่ในฟาร์ม</string>
+    <string name="field_area">พื้นที่</string>
+    <string name="field_area_unit">หน่วยพื้นที่</string>
+    <string name="field_area_sqm">เทียบเท่า ตร.ม.</string>
+    <string name="field_empty_title">ยังไม่มีแปลง</string>
+    <string name="field_empty_subtitle">เพิ่มแปลงแรกเพื่อบันทึกพื้นที่เป็นไร่ งาน วา หรือ ตารางเมตร</string>
+    <string name="unit_sqm">ตร.ม.</string>
+    <string name="unit_rai">ไร่</string>
+    <string name="unit_ngan">งาน</string>
+    <string name="unit_sqwa">ตร.ว.</string>
+
+    <!-- โมดูลงาน (docs/02 §10, docs/03 §4, docs/01 §12) -->
+    <string name="task_label">งาน</string>
+    <string name="task_add">เพิ่มงาน</string>
+    <string name="task_edit">แก้ไขงาน</string>
+    <string name="task_tab_today">วันนี้</string>
+    <string name="task_tab_upcoming">กำลังมา</string>
+    <string name="task_tab_completed">เสร็จแล้ว</string>
+    <string name="task_tab_overdue">เลยกำหนด</string>
+    <string name="task_empty_today">ไม่มีงานที่ครบกำหนดวันนี้</string>
+    <string name="task_empty_upcoming">ไม่มีงานที่กำลังจะมาถึง</string>
+    <string name="task_empty_completed">ยังไม่มีงานที่ทำเสร็จ</string>
+    <string name="task_empty_overdue">ไม่มีงานที่เลยกำหนด</string>
+    <string name="task_title">หัวข้อ</string>
+    <string name="task_description">รายละเอียด</string>
+    <string name="task_priority">ความสำคัญ</string>
+    <string name="task_priority_low">ต่ำ</string>
+    <string name="task_priority_normal">ปานกลาง</string>
+    <string name="task_priority_high">สูง</string>
+    <string name="task_priority_urgent">เร่งด่วน</string>
+    <string name="task_due_date">วันที่ครบกำหนด</string>
+    <string name="task_asset">สินทรัพย์</string>
+    <string name="task_asset_none">ไม่มีสินทรัพย์</string>
+    <string name="task_complete">ทำเสร็จ</string>
+    <!-- TH-REVIEW: design 5 strings -->
+    <string name="d5_today">วันนี้</string>
+    <string name="d5_section_records">ข้อมูลฟาร์ม</string>
+    <string name="d5_section_work">งาน</string>
+    <string name="d5_section_more">เพิ่มเติม</string>
+    <string name="d5_farm_today">ฟาร์มวันนี้</string>
+    <string name="calendar_upcoming">กำลังจะมาถึง</string>
+    <string name="d5_pick_date">เลือกวันที่</string>
+    <string name="d5_day">วัน</string>
+    <string name="d5_month">เดือน</string>
+    <string name="d5_year">ปี</string>
+    <string name="map_layer_map">แผนที่</string>
+    <string name="map_layer_satellite">ดาวเทียม</string>
+    <string name="d5_where">ที่ไหน</string>
+    <string name="d5_yesterday">เมื่อวาน</string>
+    <string name="d5_when">เมื่อไร</string>
+    <string name="d5_choose">เลือก</string>
+    <string name="d5_unit_kg">กก.</string>
+    <string name="d5_add_photo">เพิ่มรูป</string>
+    <string name="d5_note_label">บันทึก</string>
+    <string name="d5_save">บันทึก</string>
+    <string name="d5_record">บันทึก</string>
+    <string name="d5_scan">สแกน</string>
+    <string name="d5_farm">ฟาร์ม</string>
+    <string name="d5_all_done">งานเสร็จหมดแล้ว</string>
+    <string name="d5_all_done_hint">วันนี้ไม่มีงานค้างแล้ว บันทึกงานอื่นได้ที่หน้าบันทึก</string>
+    <string name="d5_add">เพิ่ม</string>
+    <string name="d5_late">เลยเวลา</string>
+    <string name="d5_to_do">งานวันนี้</string>
+    <string name="d5_done">เสร็จแล้ว</string>
+    <string name="d5_saved">บันทึกแล้ว</string>
+    <string name="d5_undo">เลิกทำ</string>
+    <string name="d5_all_tasks">งานทั้งหมด</string>
+    <string name="d5_no_details">—</string>
+    <string name="d5_what_did_you_do">วันนี้ทำอะไรมา</string>
+    <string name="d5_act_feed">ให้อาหาร</string>
+    <string name="d5_act_water">รดน้ำ</string>
+    <string name="d5_act_harvest">เก็บเกี่ยว</string>
+    <string name="d5_act_medicine">ให้ยา</string>
+    <string name="d5_act_check">ตรวจดู</string>
+    <string name="d5_act_fix">ซ่อม</string>
+    <string name="d5_act_plant">ปลูก</string>
+    <string name="d5_act_note">บันทึกโน้ต</string>
+    <string name="d5_act_more">อื่น ๆ</string>
+    <string name="d5_reports">รายงาน</string>
+    <string name="d5_calendar">ปฏิทิน</string>
+    <string name="d5_map">แผนที่</string>
+    <string name="d5_notifications">การแจ้งเตือน</string>
+    <string name="d5_backup">สำรองข้อมูล</string>
+    <string name="d5_settings">ตั้งค่า</string>
+    <string name="d5_edit">แก้ไข</string>
+    <string name="d5_details">ข้อมูล</string>
+    <string name="d5_recent">ล่าสุด</string>
+    <!-- TH-REVIEW: design 5 strings -->
+    <string name="d5_read_aloud">อ่านให้ฟัง</string>
+    <string name="d5_less">ลด</string>
+    <string name="d5_more">เพิ่ม</string>
+    <!-- TH-REVIEW: G9 strings below need native-speaker check -->
+    <!-- TH-REVIEW: G8 strings below need native-speaker check -->
+    <!-- TH-REVIEW: G7 strings below need native-speaker check -->
+    <string name="task_start">เริ่มงาน</string>
+    <string name="task_completed_at">เสร็จเมื่อ</string>
+    <string name="task_status_completed">เสร็จแล้ว</string>
+    <string name="task_complete_dialog_title">ทำเสร็จ?</string>
+    <string name="task_complete_dialog_body">ใครเป็นคนทำ? เพิ่มบันทึก งานจะถูกล็อก</string>
+    <string name="task_complete_notes">บันทึก</string>
+
+    <!-- ปฏิทิน (docs/03 §4) -->
+    <string name="calendar_today">วันนี้</string>
+    <string name="calendar_tasks">งาน</string>
+    <string name="calendar_activities">กิจกรรม</string>
+    <string name="calendar_no_items">ไม่มีรายการในวันนี้</string>
+
+    <!-- แผนที่ (docs/02 §17) -->
+    <string name="map_located_fields">แปลงที่มีพิกัด GPS</string>
+    <string name="map_empty_title">ยังไม่มีแปลงบนแผนที่</string>
+    <string name="map_empty_hint">เพิ่มแปลงแล้วกดรับตำแหน่งเพื่อบันทึกพิกัด GPS</string>
+
+    <!-- โมดูลคนงาน (docs/02 §11, docs/03 §4) -->
+    <!-- build63 — ข้อมูลคนงานแบบละเอียด (ชื่อ เบอร์ รูปภาพ ข้อมูลส่วนตัว ค่าจ้าง) -->
+
+    <!-- โมดูลกิจกรรม (docs/02 §9, docs/03 §4) -->
+    <string name="activity_title">กิจกรรมใหม่</string>
+    <string name="activity_type">ประเภท</string>
+    <string name="activity_select_asset">เลือกสินทรัพย์</string>
+    <string name="activity_asset">สินทรัพย์</string>
+    <string name="activity_date">วันที่</string>
+    <string name="activity_notes">บันทึก</string>
+    <string name="activity_photos">รูปภาพ</string>
+    <string name="photos_add">เพิ่มรูป</string>
+    <string name="photos_remove">ลบรูป</string>
+    <string name="camera_done">เสร็จสิ้น</string>
+    <string name="camera_permission_denied">ต้องได้รับสิทธิ์กล้องเพื่อเพิ่มรูปภาพ</string>
+    <string name="camera_grant">อนุญาตสิทธิ์</string>
+    <string name="activity_inventory_used">วัสดุที่ใช้</string>
+    <string name="activity_add_item">เพิ่มรายการ</string>
+    <string name="activity_remove_item">ลบ</string>
+    <string name="activity_yield_kg">ผลผลิต (กก.)</string>
+    <string name="activity_save_harvest_unit_mismatch">หน่วยของผลผลิตไม่ตรงกับหน่วยของวัสดุคงเหลือ เปลี่ยนหน่วยหรือรายการ</string>
+    <string name="activity_save_harvest_target_missing">เลือกวัสดุที่เก็บผลผลิตและมีหน่วยก่อน</string>
+    <string name="activity_save_harvest_amount">กรอกน้ำหนักผลผลิตที่มากกว่าศูนย์</string>
+    <string name="activity_save_error">ไม่สามารถบันทึกกิจกรรมได้</string>
+    <string name="activity_filter">กรอง</string>
+    <string name="activity_all_types">ทุกประเภท</string>
+    <string name="activity_view_all">ดูทั้งหมด</string>
+    <string name="activity_type_plant">ปลูก</string>
+    <string name="activity_type_hatch">ฟักไข่</string>
+    <string name="activity_type_water_change">เปลี่ยนน้ำ</string>
+    <string name="activity_type_clean">ทำความสะอาด</string>
+    <string name="activity_type_breeding">ผสมพันธุ์</string>
+    <string name="activity_type_birth">คลอดลูก</string>
+    <string name="activity_type_sale">ขาย</string>
+    <string name="activity_type_spoilage">เน่าเสีย</string>
+    <!-- TH-REVIEW: new sync activity labels -->
+    <string name="activity_type_death">เสียชีวิต</string>
+    <string name="activity_type_movement">เคลื่อนย้าย</string>
+    <string name="activity_choose">เลือกกิจกรรม…</string>
+    <string name="activity_favorite">รายการโปรด</string>
+    <string name="action_reorder">จัดเรียง</string>
+    <string name="qr_scan_hint">ชี้กล้องไปที่ป้าย QR</string>
+    <string name="qr_not_found">ไม่พบรายการสำหรับ QR นี้</string>
+    <string name="qr_label_title">ป้าย QR</string>
+    <string name="qr_label_scan_hint">ชี้กล้องโทรศัพท์อีกเครื่องไปที่ป้ายนี้เพื่อเปิดรายการ</string>
+    <string name="action_retry">ลองอีกครั้ง</string>
+    <string name="notif_channel_name">แจ้งเตือนฟาร์ม</string>
+    <string name="notif_channel_desc">การแจ้งเตือนงาน เก็บเกี่ยว ซ่อมบำรุง สต็อกต่ำ และสภาพอากาศ</string>
+    <string name="notifications_title">การแจ้งเตือน</string>
+    <string name="notifications_empty">ยังไม่มีการแจ้งเตือน การแจ้งเตือนจากฟาร์มจะปรากฏที่นี่</string>
+    <string name="notifications_mark_all_read">อ่านทั้งหมด</string>
+    <string name="notif_time_just_now">เมื่อสักครู่</string>
+    <string name="notif_time_mins">%1$d นาทีที่แล้ว</string>
+    <string name="notif_time_hours">%1$d ชั่วโมงที่แล้ว</string>
+    <string name="backup_now">สำรองข้อมูลตอนนี้</string>
+    <string name="backup_last">สำรองข้อมูลล่าสุด: %1$s</string>
+    <string name="backup_none">ยังไม่มีการสำรองข้อมูล</string>
+    <string name="backup_section">ไฟล์สำรอง</string>
+    <string name="backup_restore">กู้คืน</string>
+    <string name="backup_restore_confirm_title">กู้คืนข้อมูลสำรอง?</string>
+    <string name="backup_restore_confirm_body">การดำเนินการนี้จะแทนที่ข้อมูลปัจจุบันทั้งหมด (ทรัพย์สิน กิจกรรม รูปภาพ การตั้งค่า) ด้วยข้อมูลในไฟล์สำรอง ไม่สามารถยกเลิกได้</string>
+    <string name="backup_created">สร้างข้อมูลสำรองแล้ว</string>
+    <string name="field_created">สร้างเมื่อ</string>
+    <string name="field_status">สถานะ</string>
+    <string name="simple_asset_qr_hint">ป้าย QR จะถูกสร้างอัตโนมัติเมื่อบันทึก</string>
+    <string name="backup_restored">กู้คืนเสร็จสิ้น — กำลังรีสตาร์ทแอป…</string>
+    <string name="backup_restoring">กำลังทำงาน…</string>
+    <string name="backup_error">สำรองข้อมูลล้มเหลว: %1$s</string>
+    <string name="backup_restore_error">กู้คืนล้มเหลว: %1$s</string>
+    <!-- TH-REVIEW: backup file chooser/save copy -->
+    <string name="backup_choose_file">เลือกไฟล์สำรอง</string>
+    <string name="backup_save_copy">บันทึกสำเนา</string>
+    <string name="backup_check">ตรวจสอบ</string>
+    <string name="backup_verified">ตรวจไฟล์สำรองแล้ว: %1$s (%2$d ตาราง, %3$d รูป)</string>
+    <string name="backup_verify_error">ตรวจไฟล์สำรองไม่ผ่าน: %1$s</string>
+    <string name="backup_last_verified">ตรวจล่าสุด: %1$s (%2$s)</string>
+    <string name="backup_never_verified">ยังไม่เคยตรวจไฟล์สำรอง</string>
+    <string name="backup_imported">เพิ่มไฟล์สำรองแล้ว</string>
+    <string name="backup_saved">บันทึกสำเนาข้อมูลสำรองแล้ว</string>
+    <string name="backup_import_error">อ่านไฟล์สำรองไม่สำเร็จ: %1$s</string>
+    <string name="backup_save_error">บันทึกไฟล์สำรองไม่สำเร็จ: %1$s</string>
+    <string name="notif_time_days">%1$d วันที่แล้ว</string>
+
+    <!-- Step 21 — Reports (docs/02 §15) -->
+    <string name="report_title">รายงาน</string>
+    <string name="report_activity_summary">สรุปกิจกรรม</string>
+    <string name="report_activity_summary_desc">กิจกรรมทั้งหมดจำแนกตามประเภทในช่วงที่เลือก</string>
+    <string name="report_harvest_summary">สรุปผลผลิต</string>
+    <string name="report_harvest_summary_desc">ผลผลิตที่เก็บเกี่ยว พร้อมปริมาณและหน่วย</string>
+    <string name="report_inventory_levels">ระดับสต็อก / การใช้</string>
+    <string name="report_inventory_levels_desc">สต็อกปัจจุบัน ขั้นต่ำ และสถานะสต็อกต่ำ</string>
+    <string name="report_equipment_service">การซ่อมบำรุงอุปกรณ์</string>
+    <string name="report_equipment_service_desc">ชั่วโมงการทำงาน รอบการซ่อม และกำหนดซ่อมครั้งถัดไป</string>
+    <string name="report_asset_register">ทะเบียนสัตว์ / พืช</string>
+    <string name="report_asset_register_desc">ทรัพย์สินทั้งหมดพร้อมรายละเอียดและสถานะ</string>
+    <string name="report_task_completion">ความสำเร็จของงาน</string>
+    <string name="report_task_completion_desc">งานจำแนกตามความสำคัญ สถานะ และการเสร็จสิ้น</string>
+    <string name="report_expense_summary">สรุปค่าใช้จ่าย</string>
+    <string name="report_expense_summary_desc">ต้นทุนการใช้สต็อก รวมถึงการซื้อและน้ำมัน</string>
+    <string name="report_worker_activity">การทำงานของพนักงาน</string>
+    <string name="report_worker_activity_desc">จำนวนกิจกรรมและยอดรวมจำแนกตามพนักงาน</string>
+    <string name="report_filter_today">วันนี้</string>
+    <string name="report_filter_week">สัปดาห์นี้</string>
+    <string name="report_filter_month">เดือนนี้</string>
+    <string name="report_filter_year">ปีนี้</string>
+    <string name="report_filter_custom">กำหนดเอง</string>
+    <string name="report_export_csv">ส่งออก CSV</string>
+    <string name="report_empty">ไม่มีข้อมูลในช่วงนี้</string>
+    <string name="report_share_title">แชร์รายงาน</string>
+    <string name="report_load_error">ไม่สามารถสร้างรายงานนี้ได้ กรุณาลองใหม่อีกครั้ง</string>
+    <string name="report_retry">ลองใหม่</string>
+    <string name="report_pick_date_start">วันที่เริ่มต้น</string>
+    <string name="report_pick_date_end">วันที่สิ้นสุด</string>
+    <string name="report_export_success">ส่งออกรายงานแล้ว</string>
+    <string name="report_export_failed">การส่งออกล้มเหลว กรุณาลองใหม่อีกครั้ง</string>
+    <string name="report_generated_at">สร้างเมื่อ: %1$s</string>
+    <string name="report_range">ช่วง: %1$s</string>
+
+    <!-- build49 — คำติชมรอบ 2 จากเจ้าของ: หน่วยปริมาณ + ความเข้ากันได้ของกิจกรรม -->
+    <string name="activity_yield">ผลผลิต</string>
+    <string name="activity_amount">จำนวน</string>
+    <string name="species_care_guide">คำแนะนำการดูแล</string>
+    <string name="species_growing_days">เก็บเกี่ยวประมาณ %1$d วัน</string>
+    <string name="species_gestation_days">ท้องนาน %1$d วัน</string>
+    <string name="species_care_hint">ระบบจะกำหนดตารางดูแลและวันที่คาดว่าสุก/คลอด ให้อัตโนมัติสำหรับพันธุ์ที่รู้จัก และเก็บไว้กับทรัพย์สินนี้ คุณแก้ไขวันที่ได้</string>
+    <string name="activity_harvest_to">เก็บผลผลิตเข้าสต็อก</string>
+    <string name="activity_harvest_to_none">ไม่อัปเดตสต็อก</string>
+    <string name="quicklog_no_compatible">ไม่มีทรัพย์สินที่เข้ากันได้กับกิจกรรมประเภทนี้</string>
+    <string-array name="unit_options">
+        <item>kg</item>
+        <item>g</item>
+        <item>mg</item>
+        <item>ml</item>
+        <item>L</item>
+        <item>ชิ้น</item>
+    </string-array>
+
+    <!-- G4: Farmeez Hub pairing (TH-REVIEW) -->
+    <string name="settings_section_hub">ฟาร์มีซ ฮับ</string>
+    <string name="hub_not_paired">ยังไม่ได้จับคู่</string>
+    <string name="hub_connect_title">เชื่อมต่อ Farmeez Hub</string>
+    <string name="hub_connect_subtitle">จับคู่โทรศัพท์นี้เพื่อซิงค์ข้อมูลกับฟาร์ม</string>
+    <string name="hub_not_now">ไว้ทีหลัง</string>
+    <string name="demo_try">ลองโหมดตัวอย่าง</string>
+    <string name="demo_mode_title">โหมดตัวอย่าง</string>
+    <string name="demo_mode_subtitle">ข้อมูลฟาร์มตัวอย่างเท่านั้น ไม่เชื่อมต่อ Hub หรืออินเทอร์เน็ต</string>
+    <string name="demo_section_title">ตัวอย่าง</string>
+    <string name="demo_reset">รีเซ็ตข้อมูลตัวอย่าง</string>
+    <string name="demo_exit">ออกจากโหมดตัวอย่างและลบข้อมูล</string>
+    <string name="hub_pair_with">จับคู่กับฮับ</string>
+    <string name="hub_pair_again">จับคู่อีกครั้ง</string>
+    <string name="hub_unpair">ยกเลิกการจับคู่ (เก็บข้อมูลไว้)</string>
+    <string name="hub_unpair_confirm">ลบโทรศัพท์เครื่องนี้ออกจากฮับ? ข้อมูลฟาร์มยังอยู่ในโทรศัพท์นี้</string>
+    <string name="hub_unpair_confirm_button">ยกเลิกการจับคู่</string>
+    <string name="hub_pairing_title">ฟาร์มีซ ฮับ</string>
+    <string name="hub_pair_scan_hint">เปิด Farmeez Hub บนคอมพิวเตอร์ แล้วสแกนคิวอาร์โค้ด — ไม่ต้องใส่รหัสผ่าน</string>
+    <string name="hub_pair_manual">กรอกรหัสด้วยตนเอง</string>
+    <string name="hub_pair_manual_title">กรอกที่อยู่และรหัส</string>
+    <string name="hub_pair_hub_address">ที่อยู่ฮับ (https://...)</string>
+    <string name="hub_pair_code">รหัสจับคู่</string>
+    <string name="hub_pair_code_required">กรุณากรอกรหัสจับคู่</string>
+    <string name="hub_pair_continue">ต่อไป</string>
+    <string name="hub_pair_confirm_title">ยืนยันลายนิ้วมือฮับ</string>
+    <string name="hub_pair_confirm_desc">เทียบกลุ่มตัวอักษรนี้กับหน้าจอฮับก่อนดำเนินการต่อ:</string>
+    <string name="hub_pair_confirm_button">ตรงกัน — ต่อไป</string>
+    <string name="hub_pair_cancel">ยกเลิก</string>
+    <string name="hub_pair_signin_title">เข้าสู่ระบบฮับ</string>
+    <string name="hub_pair_username">ชื่อผู้ใช้</string>
+    <string name="hub_pair_password">รหัสผ่าน</string>
+    <string name="hub_pair_password_hint">เว้นว่างไว้หากใช้วิธีเข้าสู่ระบบอื่น</string>
+    <string name="hub_pair_signin_button">เข้าสู่ระบบ</string>
+    <string name="hub_pair_success_title">จับคู่กับฮับแล้ว</string>
+    <string name="hub_pair_success_hub">ฮับ: %1$s</string>
+    <string name="hub_pair_success_user">เข้าสู่ระบบในชื่อ %1$s</string>
+    <string name="hub_pair_done">เสร็จสิ้น</string>
+    <string name="hub_pair_mismatch">นี่ไม่ใช่ฮับของคุณ</string>
+    <string name="hub_pair_unreachable">ติดต่อฮับไม่ได้</string>
+    <string name="hub_pair_invalid_qr">ไม่ใช่รหัสจับคู่ของฟาร์มีซ</string>
+    <string name="hub_pair_invalid_address">กรุณากรอกที่อยู่ฮับที่ขึ้นต้นด้วย https://</string>
+    <string name="hub_pair_signin_failed">ชื่อผู้ใช้ รหัสผ่าน หรือรหัสจับคู่ไม่ถูกต้อง</string>
+    <string name="hub_pair_forbidden">บัญชีนี้ไม่สามารถจับคู่โทรศัพท์ได้</string>
+    <string name="hub_pair_rate_limited">ลองหลายครั้งเกินไป กรุณารอหนึ่งนาทีแล้วลองอีกครั้ง</string>
+    <string name="hub_pair_failed">จับคู่ไม่สำเร็จ กรุณาลองอีกครั้ง</string>
+    <string name="hub_pair_try_again">ลองใหม่</string>
+    <string name="hub_pair_scanning">กำลังเชื่อมต่อกับฮับ…</string>
+    <string name="hub_pair_saving">กำลังจับคู่…</string>
+
+    <!-- G5: sync status, first-sync dialog, settings Hub details (TH-REVIEW) -->
+    <string name="hub_last_sync">ซิงก์ล่าสุด: %1$s</string>
+    <string name="hub_never_synced">ยังไม่ได้ซิงก์</string>
+    <string name="hub_waiting_count">รอส่ง: %1$d</string>
+    <string name="hub_failed_count">ล้มเหลว: %1$d</string>
+    <string name="hub_show">แสดง</string>
+    <string name="hub_sync_now">ซิงก์ตอนนี้</string>
+    <string name="hub_wifi_only">เฉพาะ Wi-Fi</string>
+    <string name="hub_photo_cache">แคชรูปภาพ: %1$s</string>
+    <string name="hub_failed_title">รายการที่ซิงก์ไม่สำเร็จ</string>
+    <string name="hub_unpaired_by_hub">ถูกถอดออกจากฮับ — จับคู่อีกครั้ง</string>
+    <string name="hub_chip_synced">ซิงก์แล้ว %1$s</string>
+    <string name="hub_chip_waiting">รอส่ง %1$d</string>
+    <string name="hub_chip_failed">ล้มเหลว %1$d</string>
+    <string name="hub_chip_syncing">กำลังซิงก์…</string>
+    <string name="hub_chip_not_synced">ยังไม่ได้ซิงก์</string>
+    <string name="hub_first_sync_title">อัปโหลดข้อมูลในโทรศัพท์นี้?</string>
+    <string name="hub_first_sync_body">อัปโหลดข้อมูลในโทรศัพท์นี้ไปยังฮับ? %1$d รายการ, %2$d กิจกรรม, %3$d งาน, %4$d รูปภาพ</string>
+    <string name="hub_first_sync_upload">อัปโหลด</string>
+    <string name="hub_first_sync_not_now">ไว้ก่อน</string>
+    <string name="activity_no_worker">ไม่มีคนงาน</string>
+    <string name="activity_worker">คนงาน</string>
+    <string name="cash_add">เพิ่มรายการ</string>
+    <string name="cash_amount">จำนวนเงิน</string>
+    <string name="cash_category">หมวด</string>
+    <string name="cash_in">รับเข้า</string>
+    <string name="cash_note">หมายเหตุ</string>
+    <string name="cash_out">จ่ายออก</string>
+    <string name="cash_photo">รูปใบเสร็จ</string>
+    <string name="cash_recent">รายการล่าสุด</string>
+    <string name="link_hub_user">ผู้ใช้ฮับ</string>
+    <string name="link_workers_empty">ยังไม่มีผู้ใช้จากฮับ ให้จับคู่และซิงก์ก่อน แล้วค่อยเชื่อม</string>
+    <string name="link_workers_none">ยังไม่เชื่อม</string>
+    <string name="link_workers_subtitle">เชื่อมคนงานแต่ละคนในเครื่องนี้เข้ากับบัญชีฮับของเขา</string>
+    <string name="link_workers_title">เชื่อมคนงานกับผู้ใช้ฮับ</string>
+    <string name="menu_workers">คนงาน</string>
+    <string name="money_card_title">เงินสดในมือ</string>
+    <string name="money_load_error">โหลดจากฮับไม่ได้ ตรวจ Wi-Fi แล้วลองอีกครั้ง</string>
+    <string name="money_not_paired">จับคู่กับฮับเพื่อดูข้อมูลคนและเงิน</string>
+    <string name="money_retry">ลองอีกครั้ง</string>
+    <string name="money_this_week">สัปดาห์นี้</string>
+    <string name="money_title">การเงิน</string>
+    <string name="notif_backup_reminder">เตือนสำรองข้อมูล</string>
+    <string name="notif_backup_reminder_body">การสำรองข้อมูลครั้งล่าสุดเกิน 24 ชั่วโมงแล้ว</string>
+    <string name="notif_birth_expected">ใกล้คลอด: %1$s</string>
+    <string name="notif_expiry_due">สินค้าใกล้หมดอายุ: %1$s</string>
+    <string name="notif_harvest_due">ใกล้ถึงเวลาเก็บเกี่ยว: %1$s</string>
+    <string name="notif_low_stock">สต็อกต่ำ: %1$s</string>
+    <string name="notif_low_stock_body">เหลือ %1$s %2$s · ขั้นต่ำ %3$s</string>
+    <string name="notif_maintenance_due">ใกล้ถึงเวลาซ่อมบำรุง: %1$s</string>
+    <string name="notif_summary_body">งานวันนี้ %1$s · เลยกำหนด %2$s · สต็อกต่ำ %3$s · ซ่อมบำรุง %4$s</string>
+    <string name="notif_summary_title">สวัสดีตอนเช้า — สรุปงานฟาร์ม</string>
+    <string name="notif_task_due">งานครบกำหนดวันนี้: %1$s</string>
+    <string name="notif_task_overdue">งานเลยกำหนด: %1$s</string>
+    <string name="notif_task_upcoming">งานที่กำลังจะถึง: %1$s</string>
+    <string name="notif_vaccination_due">ใกล้ถึงเวลาฉีดวัคซีน: %1$s</string>
+    <string name="notif_weather_alert">แจ้งเตือนสภาพอากาศ</string>
+    <string name="notif_weather_heat">คาดว่าอากาศจะร้อนจัด</string>
+    <string name="notif_weather_rain">คาดว่าฝนจะตกหนัก</string>
+    <string name="notif_weather_wind">คาดว่าจะมีลมแรง</string>
+    <string name="task_add_worker">เพิ่มคนงานใหม่…</string>
+    <string name="task_assign_worker">มอบหมายคนงาน</string>
+    <string name="task_completed_by">ทำโดย</string>
+    <string name="task_reminder">การแจ้งเตือน</string>
+    <string name="task_reminder_date">วันที่แจ้งเตือน</string>
+    <string name="task_unassigned">ไม่ได้มอบหมาย</string>
+    <string name="team_pin_label">รหัส PIN ของคนงาน</string>
+    <string name="worker_active">ใช้งาน</string>
+    <string name="worker_add">เพิ่มคนงาน</string>
+    <string name="worker_deactivate">ปิดใช้งาน</string>
+    <string name="worker_deactivate_body">%1$s จะไม่ปรากฏสำหรับการมอบหมายใหม่ ประวัติจะถูกเก็บไว้</string>
+    <string name="worker_deactivate_title">ปิดใช้งานคนงาน?</string>
+    <string name="worker_edit">แก้ไขคนงาน</string>
+    <string name="worker_empty">ยังไม่มีคนงาน — เพิ่มคนแรกเพื่อมอบหมายงาน</string>
+    <string name="worker_name">ชื่อ</string>
+    <!-- TH-REVIEW: worker nickname strings -->
+    <string name="worker_nickname">ชื่อเล่น</string>
+    <string name="worker_nickname_hint">แสดงในรายการและการ์ดงาน ชื่อเต็มจะถูกเก็บไว้สำหรับบันทึกและเงินเดือน</string>
+    <string name="worker_no_role">ไม่ได้ระบุตำแหน่ง</string>
+    <string name="worker_personal_data">ข้อมูลส่วนตัว</string>
+    <string name="worker_personal_data_hint">หมายเหตุ — เลขบัตร ที่อยู่ วันเกิด ผู้ติดต่อฉุกเฉิน…</string>
+    <string name="worker_phone">เบอร์โทรศัพท์</string>
+    <string name="worker_photo">รูปภาพ</string>
+    <string name="worker_photo_pick">เพิ่มรูปภาพ</string>
+    <string name="worker_photo_remove">ลบรูปภาพ</string>
+    <string name="worker_role">ตำแหน่ง</string>
+    <string name="workers_hub_subtitle">คนงาน ข้อมูลติดต่อ รูปภาพ และค่าจ้าง</string>
+    <string name="cash_photo_added">เพิ่มรูปใบเสร็จแล้ว</string>
+    <string name="money_worker_blocked">การเงินสำหรับเจ้าของฟาร์มหรือผู้จัดการเท่านั้น</string>
+</resources>

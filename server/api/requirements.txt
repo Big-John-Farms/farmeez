@@ -1,0 +1,18 @@
+fastapi==0.165.1
+opentelemetry-api==1.45.3  # fastapi 0.165 telemetry breaks on 1.46 (get_logger signature)
+uvicorn[standard]==0.55.0
+sqlalchemy[asyncio]==2.1.9
+asyncpg==0.32.0
+alembic==1.20.1
+pydantic-settings==2.16.4
+argon2-cffi==25.1.0
+pyjwt==2.15.1
+aiomqtt==2.5.1
+python-multipart==0.0.34
+pillow==13.0.0
+fpdf2==2.9.0
+segno==1.6.6
+pywebpush==2.5.0
+
+# Thai/Latin shaping for PDF reports
+uharfbuzz==0.53.0

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ data extraction rules — mirrors backup_rules.xml: never cloud-backup or
+     device-transfer the farm database / media; the in-app ZIP backup is the only channel. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="farm.db" />
+        <exclude domain="database" path="farm.db-wal" />
+        <exclude domain="database" path="farm.db-shm" />
+        <exclude domain="file" path="FarmData/" />
+        <exclude domain="file" path="Backups/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="farm.db" />
+        <exclude domain="database" path="farm.db-wal" />
+        <exclude domain="database" path="farm.db-shm" />
+        <exclude domain="file" path="FarmData/" />
+        <exclude domain="file" path="Backups/" />
+    </device-transfer>
+</data-extraction-rules>

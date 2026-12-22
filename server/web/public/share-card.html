@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmeez — Local share card / การ์ดประกาศขายในเครื่อง</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f3ea; --card:#fffdf6; --ink:#173018; --muted:#5c6b5d; --line:#cfd8c9; --accent:#2f7d32; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#07170a; --card:#142b19; --ink:#f4f0e3; --muted:#afc4b2; --line:#39533e; --accent:#a5d046; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.5 system-ui, "Noto Sans Thai", "Sarabun", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 1000px; margin: 0 auto; padding: 18px 16px 48px; }
+  h1 { font-size: 27px; margin: 0 0 4px; }
+  .layout { display:grid; grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  label { display:block; margin:10px 0 4px; font-size:14px; color:var(--muted); }
+  input, textarea { width:100%; font:inherit; padding:9px 10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  textarea { min-height:70px; }
+  button { font:inherit; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); color:#102008; border-color:var(--accent); font-weight:700; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+  canvas { width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#0b2412; }
+  .muted { color:var(--muted); }
+  .small { font-size:14px; }
+</style>
+</head>
+<body>
+<!-- TH-REVIEW: Thai copy in this standalone share-card page needs native review. -->
+<main>
+  <h1>Share card — made on this device</h1>
+  <p class="muted small">Make a picture for LINE or Facebook yourself. Nothing is posted or uploaded; your stock and cash records are not changed.</p>
+  <div class="row"><button id="langBtn" type="button">ไทย / EN</button></div>
+  <div class="layout" style="margin-top:14px">
+    <section class="card">
+      <label for="farm">Farm name</label><input id="farm" value="ฟาร์มของเรา" maxlength="60">
+      <label for="product">Product / produce</label><input id="product" value="ไข่เป็ดสด" maxlength="70">
+      <label for="price">Price (THB)</label><input id="price" type="number" min="0" step="0.01" value="50">
+      <label for="unit">Per unit</label><input id="unit" value="tray" maxlength="24">
+      <label for="qty">Available quantity (optional)</label><input id="qty" type="number" min="0" step="1" value="20">
+      <label for="phone">Phone / LINE</label><input id="phone" value="08x-xxx-xxxx" maxlength="40">
+      <label for="place">Village / district / province (optional)</label><input id="place" value="" maxlength="80">
+      <label for="note">Short note (optional)</label><textarea id="note" maxlength="160">รับเองที่ฟาร์ม หรือส่งในอำเภอ</textarea>
+      <div class="row">
+        <button id="downloadBtn" type="button" class="primary">Download PNG</button>
+        <button id="printBtn" type="button">Print / Save PDF</button>
+      </div>
+      <p class="small muted" id="hint">Nothing leaves this device. Share the saved image yourself where you choose.</p>
+    </section>
+    <section>
+      <canvas id="cv" width="1080" height="1080" aria-label="Share card preview"></canvas>
+    </section>
+  </div>
+</main>
+<script>
+// Local-only share card generator: no network, no upload, explicit download/print only.
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const ids = ["farm","product","price","unit","qty","phone","place","note"];
+function draw() {
+  const v = Object.fromEntries(ids.map(id => [id, document.getElementById(id).value.trim()]));
+  const W = cv.width, H = cv.height;
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#07170a"); g.addColorStop(1, "#173a22");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#a5d046"; ctx.fillRect(0, 0, W, 26);
+  ctx.fillStyle = "#f4f0e3"; ctx.textBaseline = "top";
+  ctx.font = "700 54px system-ui, 'Noto Sans Thai', sans-serif";
+  ctx.fillText(v.farm || "Farmeez", 64, 76, W - 128);
+  ctx.font = "700 86px system-ui, 'Noto Sans Thai', sans-serif";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(v.product || "Product", 64, 200, W - 128);
+  ctx.fillStyle = "#a5d046";
+  ctx.font = "800 120px system-ui, sans-serif";
+  const price = Number(v.price);
+  const priceText = "฿" + (Number.isFinite(price) ? price.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0");
+  ctx.fillText(priceText, 64, 330, W - 128);
+  ctx.fillStyle = "#f4f0e3";
+  ctx.font = "600 48px system-ui, 'Noto Sans Thai', sans-serif";
+  ctx.fillText((v.unit ? "/ " + v.unit : ""), 64, 480, W - 128);
+  ctx.font = "500 46px system-ui, 'Noto Sans Thai', sans-serif";
+  if (v.qty) ctx.fillText("Available: " + v.qty + (v.unit ? " " + v.unit : ""), 64, 580, W - 128);
+  let y = 680;
+  ctx.font = "600 46px system-ui, 'Noto Sans Thai', sans-serif";
+  ctx.fillText("📞 " + (v.phone || ""), 64, y, W - 128); y += 70;
+  if (v.place) { ctx.fillText("📍 " + v.place, 64, y, W - 128); y += 70; }
+  ctx.font = "400 40px system-ui, 'Noto Sans Thai', sans-serif";
+  ctx.fillStyle = "#d7e6d3";
+  wrap(v.note, 64, y, W - 128, 56, 2);
+  ctx.fillStyle = "#a5d046"; ctx.font = "600 32px system-ui, sans-serif";
+  ctx.fillText("Made locally with Farmeez — not posted anywhere", 64, H - 70, W - 128);
+}
+function wrap(text, x, y, maxW, lineH, maxLines) {
+  if (!text) return;
+  const words = text.split(/\s+/);
+  let line = "", lines = 0;
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, x, y); y += lineH; line = w; lines++;
+      if (lines >= maxLines) return;
+    } else line = test;
+  }
+  if (line && lines < maxLines) ctx.fillText(line, x, y);
+}
+ids.forEach(id => document.getElementById(id).addEventListener("input", draw));
+document.getElementById("langBtn").addEventListener("click", () => {
+  const th = document.documentElement.lang !== "th";
+  document.documentElement.lang = th ? "th" : "en";
+  const L = th ? ["ชื่อฟาร์ม","สินค้า/ผลผลิต","ราคา (บาท)","ต่อหน่วย","จำนวนที่มี (ไม่บังคับ)","โทร / LINE","หมู่บ้าน/อำเภอ/จังหวัด (ไม่บังคับ)","ข้อความสั้น (ไม่บังคับ)"] : ["Farm name","Product / produce","Price (THB)","Per unit","Available quantity (optional)","Phone / LINE","Village / district / province (optional)","Short note (optional)"];
+  ids.forEach((id, i) => { document.querySelector(`label[for="${id}"]`).textContent = L[i]; });
+  document.querySelector("h1").textContent = th ? "การ์ดประกาศขาย — สร้างในเครื่อง" : "Share card — made on this device";
+  document.querySelector(".muted.small").textContent = th ? "สร้างภาพสำหรับ LINE หรือ Facebook ด้วยตัวเอง ไม่มีการโพสต์หรืออัปโหลด และไม่กระทบสต็อกหรือบัญชีเงิน" : "Make a picture for LINE or Facebook yourself. Nothing is posted or uploaded; your stock and cash records are not changed.";
+  document.getElementById("downloadBtn").textContent = th ? "ดาวน์โหลด PNG" : "Download PNG";
+  document.getElementById("printBtn").textContent = th ? "พิมพ์ / บันทึก PDF" : "Print / Save PDF";
+  document.getElementById("hint").textContent = th ? "ข้อมูลไม่ออกจากเครื่องนี้ บันทึกภาพแล้วนำไปแชร์เองตามที่ต้องการ" : "Nothing leaves this device. Share the saved image yourself where you choose.";
+});
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "farmeez-share-card.png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+});
+document.getElementById("printBtn").addEventListener("click", () => {
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.write('<img src="' + cv.toDataURL("image/png") + '" style="max-width:100%">');
+  w.document.close(); w.focus(); w.print();
+});
+draw();
+</script>
+</body>
+</html>

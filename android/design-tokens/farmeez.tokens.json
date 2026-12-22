@@ -1,0 +1,1502 @@
+{
+  "farmeez": {
+    "dark": {
+      "bg": {
+        "$value": "#07170A",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#142B19",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#233E29",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#39533E",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#F4F0E3",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#AFC4B2",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#A5D046",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#111607",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#DB8F37",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#0D2112",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#F4F0E3",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#F5F9F4",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#E4EFE2",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#97B595",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#0F1C12",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#3D5040",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#2B6A22",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#8A5420",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#1F5A2B",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "pond": {
+    "dark": {
+      "bg": {
+        "$value": "#06141F",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#0F2638",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#1B3A52",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#30546F",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#EAF4FB",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#A6C0D3",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#5CC8FF",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#04141F",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FFB347",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#0A2236",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#EAF4FB",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#F3F8FD",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#E0EDF8",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#97B2CC",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#0B1A28",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#3B5063",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#0B63B5",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#8F5400",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#0B4F8A",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "mango": {
+    "dark": {
+      "bg": {
+        "$value": "#1A0F03",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#2C1B08",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#43290D",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#6A4720",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#FFF3DF",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#D2B58E",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#FFB020",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#1F1200",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FF7A3D",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#261605",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFF3DF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#FFF9F0",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#FBEAD0",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#CFAB75",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#2A1700",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#6A4A1C",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#B45309",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#8A3B00",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#A24A05",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "orchid": {
+    "dark": {
+      "bg": {
+        "$value": "#150A1E",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#251433",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#392050",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#5A3A7A",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#F8EEFF",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#C9B2DD",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#F08BD0",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#240A1F",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#B79CFF",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#1F102E",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#F8EEFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#FBF7FD",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#F0E4F7",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#BA9DCF",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#1E0F2B",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#5A4569",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#8A2BA8",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#B0206F",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#5E1F85",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "chalk": {
+    "dark": {
+      "bg": {
+        "$value": "#000000",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#111111",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#262626",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#8C8C8C",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#D6D6D6",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#000000",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FFD400",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#1C1C1C",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#7CFF8A",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FFE14D",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF8A75",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#7CC8FF",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#E6A8FF",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#D0021B",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#F7F7F7",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#E6E6E6",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#6E6E6E",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#000000",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#333333",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#000000",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#8A1C00",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#000000",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#0B5D1E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#6B4A00",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A00000",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#00478F",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#5A1F7A",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#B00020",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "fun": {
+    "dark": {
+      "bg": {
+        "$value": "#0A1F26",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#12333D",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#1C4B58",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#2F7080",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#FFF8E1",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#B7DDE3",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#FFD21F",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#231A00",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FF4FA3",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#B5135F",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#FFFBF0",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#FFEFC4",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#D98DB1",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#2B0A1E",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#5C2E4C",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#C2185B",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#00727A",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#007D82",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "songkran": {
+    "dark": {
+      "bg": {
+        "$value": "#071A22",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#0F2A35",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#173A48",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#2B5D6E",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#F0FAFF",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#A9CAD6",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#45E0D0",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#04201F",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FF7BAE",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#0B6E7F",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#F0FAFC",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#D7EEF3",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#8FBAC4",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#082026",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#3B5B64",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#0B6F7A",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#C2185B",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#0B7285",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "loykrathong": {
+    "dark": {
+      "bg": {
+        "$value": "#120B24",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#1D1338",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#2A1D4D",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#55407A",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#FBF4FF",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#C6B5DE",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#FFC857",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#2A1A00",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FF7DB1",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#4A1D6A",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#FBF3FF",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#EAD9F7",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#BBA0D4",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#1B102E",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#4D3D66",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#7A3BA8",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#A23B7A",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#6A1B9A",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "nightmarket": {
+    "dark": {
+      "bg": {
+        "$value": "#0F1020",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#1A1C33",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#272A4A",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#4A4F7A",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#F7F4FF",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#B6B9D8",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#FF8A3D",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#2B1400",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#3DE1FF",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#7A1E48",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#FFF7F1",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#FFE6D2",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#D8A98A",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#24140B",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#5C463A",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#B4470A",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#0E7490",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#A61B1B",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  },
+  "muaythai": {
+    "dark": {
+      "bg": {
+        "$value": "#1B0A0C",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#2B1216",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#3D1B21",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#6E3A3A",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#FFF5F0",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#D9B8B0",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#FFD23F",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#2A1B00",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#FF5A5F",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#1E3A8A",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#95CB05",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#FEE987",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#FF9A7A",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#82CCD0",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#D9A7E0",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    },
+    "light": {
+      "bg": {
+        "$value": "#FFF4F2",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "raised": {
+        "$value": "#FFE1D6",
+        "$type": "color"
+      },
+      "line": {
+        "$value": "#D9A79A",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "#2A0E0E",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "#5E403A",
+        "$type": "color"
+      },
+      "primary": {
+        "$value": "#A61B1B",
+        "$type": "color"
+      },
+      "on-primary": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "#1D4ED8",
+        "$type": "color"
+      },
+      "band": {
+        "$value": "#8C1D2F",
+        "$type": "color"
+      },
+      "on-band": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      },
+      "status-ok": {
+        "$value": "#2D6E0E",
+        "$type": "color"
+      },
+      "status-warn": {
+        "$value": "#7A5600",
+        "$type": "color"
+      },
+      "status-overdue": {
+        "$value": "#A32A14",
+        "$type": "color"
+      },
+      "status-water": {
+        "$value": "#1F5F8B",
+        "$type": "color"
+      },
+      "status-big": {
+        "$value": "#7A3E6B",
+        "$type": "color"
+      },
+      "alarm": {
+        "$value": "#C62814",
+        "$type": "color"
+      },
+      "on-alarm": {
+        "$value": "#FFFFFF",
+        "$type": "color"
+      }
+    }
+  }
+}
