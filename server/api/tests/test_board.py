@@ -1,4 +1,4 @@
-"""TV board (M3.3 / W2b): one read-only payload, no money or private notes, screens skip empty.
+"""TV board: one read-only payload, no money or private notes, screens skip empty.
 
 The TV token is read-only and shared-room: the map object carries field outlines only,
 never farm or per-asset GPS. The console map page reads those from its own routes.

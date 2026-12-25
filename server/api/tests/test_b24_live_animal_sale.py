@@ -1,4 +1,4 @@
-"""B2.4: sell a live animal (or a stock item) without inventing a harvest."""
+"""sell a live animal (or a stock item) without inventing a harvest."""
 
 import uuid
 from decimal import Decimal

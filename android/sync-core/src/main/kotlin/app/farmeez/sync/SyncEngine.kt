@@ -83,7 +83,7 @@ interface SyncBackend {
     suspend fun cursor(): Long
     suspend fun applyPullPage(changes: List<SyncPullChange>, nextSince: Long)
 
-    /** Restore generation stored from the Hub (T1/A4). Null until known. */
+    /** Restore generation stored from the Hub. Null until known. */
     suspend fun syncEpoch(): String? = null
     /** Remember the Hub's epoch without resetting anything (first time only). */
     suspend fun storeSyncEpoch(epoch: String?) {}
@@ -339,7 +339,7 @@ class SyncEngine(
                                 deferred.add(op)
                                 if (code == "period_closed") transient.add(op.opId)
                             } else {
-                                // H15/G22: a refused hold or weighing may carry the stored Hub
+                                // a refused hold or weighing may carry the stored Hub
                                 // record so the phone shows the real state (for example a hold
                                 // released on the Hub). Apply it without marking the op sent.
                                 if (result.record != null) {

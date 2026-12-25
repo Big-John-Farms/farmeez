@@ -78,7 +78,7 @@ fun TaskDetailScreen(
     onEdit: () -> Unit = {},
     infoEntries: List<TaskInfoEntry> = emptyList(),
     completionEntries: List<CompletionEntry> = emptyList(),
-    // G21 (SRP A2.1): a task with an asset gets a "Record feed" action that opens the
+    // a task with an asset gets a "Record feed" action that opens the
     // prefilled record flow (QuickLog with assetId + FEED + taskId), so feeding a planned pond
     // takes: task row (1) -> task (2) -> Save in the prefilled flow (3). Saving the feed
     // closes that task so the farmer is not asked to feed twice or tick twice.
@@ -133,7 +133,7 @@ fun TaskDetailScreen(
 }
 
 /**
- * SRP A3.3: the detail panel of the tablet task screen. The list stays visible beside it;
+ * the detail panel of the tablet task screen. The list stays visible beside it;
  * selecting another job reloads this panel without pushing a route.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -316,7 +316,7 @@ internal fun TaskDetailContent(
             }
         }
 
-        // G21: only a task whose asset can be fed (an animal, e.g. the fish in a pond)
+        // only a task whose asset can be fed (an animal, e.g. the fish in a pond)
         // gets the one-tap "Record feed" action: the prefilled record flow (QuickLog with
         // assetId + FEED) opens from this button. Other asset types never see a dead flow.
         if (activitiesForType[state.assetType]?.contains(ActivityType.FEED) == true) {
@@ -351,7 +351,7 @@ internal fun TaskDetailContent(
     }
 }
 
-/** G32 (SRP A3.2): the words the phone reads out for a job, in the order shown on screen. */
+/** the words the phone reads out for a job, in the order shown on screen. */
 internal fun jobReadAloudText(
     task: TaskEntity,
     statusLine: String,
@@ -374,7 +374,7 @@ internal fun CompleteTaskDialog(
     onDismiss: () -> Unit,
     onConfirm: (String?, String?) -> Unit
 ) {
-    // SRP A3.3: the typed note survives turning the device while the dialog is open.
+    // the typed note survives turning the device while the dialog is open.
     var workerId by rememberSaveable(task.id) { mutableStateOf(task.assignedWorkerId) }
     var notes by rememberSaveable(task.id) { mutableStateOf("") }
 

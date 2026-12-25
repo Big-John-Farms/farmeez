@@ -1,4 +1,4 @@
-"""Harvest credits and simple sales (M5.1/I16).
+"""Harvest credits and simple sales.
 
 Harvest credits keep the source log/asset provenance, and sales draw down the
 remaining units. A sale is money received: it makes exactly one money-in entry,
@@ -22,9 +22,11 @@ from ..extensions import hooks
 from ..models import Asset, CashEntry, Category, HarvestCredit, Log, Photo, Sale, log_assets
 
 from app.services import idempotency as idem
+from . import money_gate
 from . import stock as stock_svc
 from . import sync as sync_svc
 from . import treatment_holds as holds
+from .farm_day import farm_today
 
 QTY = Decimal("0.001")
 CENT = Decimal("0.01")
@@ -603,7 +605,7 @@ async def create_sale_asset(session: AsyncSession, body, actor=None) -> tuple[Sa
     if asset is None or asset.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such item")
     # The sender's id answers first: a retry must get the first sale back even
-    # if a hold appeared or the item is sold since (Muse P1).
+    # if a hold appeared or the item is sold since.
     await idem.lock_id(session, "sale", body.id)
     if body.id is not None:
         existing = await session.get(Sale, body.id)
@@ -621,17 +623,18 @@ async def create_sale_asset(session: AsyncSession, body, actor=None) -> tuple[Sa
             return existing, None
     await holds.lock_assets(session, [asset.id])
     # The row is locked now: reload it, or two sales of one animal/group both
-    # decide on the state they read before the lock (Muse P0). A row deleted
-    # while waiting for the lock is refused, never sold (H1 review P2).
+    # decide on the state they read before the lock. A row deleted
+    # while waiting for the lock is refused, never sold (review).
     await session.refresh(asset)
     if asset.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such item")
-    if asset.status == "sold":
-        raise HTTPException(status.HTTP_409_CONFLICT, "this item is already sold")
+    await money_gate.assert_can_sell(session, asset)
     await holds.assert_no_holds(session, [asset.id], "sale")
-    # D1 (Max 25 Dec): a direct sale dated on a day a hold covered must not
-    # slip through just because the hold was released after that day.
-    await holds.assert_no_holds_for_day(session, [asset.id], body.day, "sale")
+    # A direct sale dated on a day a hold covered must not slip through just
+    # because the hold was released after that day. A sale dated today happens
+    # now, so a hold released earlier today no longer stops it.
+    moment = datetime.now(UTC) if body.day == farm_today() else None
+    await holds.assert_no_holds_for_day(session, [asset.id], body.day, "sale", moment)
     quantity = q3(body.quantity)
     if quantity <= 0:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "quantity must be more than zero")
@@ -780,10 +783,11 @@ async def convert_old_sales(session: AsyncSession, dry_run: bool = True) -> dict
             row["action"] = "skipped: no amount"
             report.append(row)
             continue
-        blocked = await holds.sale_log_block_reason(session, log)
-        if blocked:
-            row["action"] = "skipped: treatment hold"
-            row["reason"] = blocked
+        waiting = await money_gate.waits(session, log, record=False)
+        if waiting:
+            held = waiting == money_gate.HELD
+            row["action"] = "skipped: treatment hold" if held else "skipped: waiting for a check"
+            row["reason"] = (await holds.log_block_reason(session, log) if held else None) or waiting
             report.append(row)
             continue
         cash = (

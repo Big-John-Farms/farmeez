@@ -1,4 +1,4 @@
-// W43 Help pages: one short offline page per farm job (SRP section 10), EN + TH
+// Help pages: one short offline page per farm job (section 10), EN + TH
 // draft, local pictures, a "?" button on the matching screen and no network calls.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { HELP_JOBS, helpJob, helpText } from "../src/lib/help.ts";
 const read = (p) => readFileSync(join(process.cwd(), p), "utf8");
 const THAI = /[\u0E00-\u0E7F]/;
 
-// The ten jobs from SRP section 10, in order, with the screen that opens "?".
+// The ten jobs from section 10, in order, with the screen that opens "?".
 const MATCHING_SCREEN = [
   ["morning-check", 1, "Overview.tsx", "/"],
   ["feed-pond", 2, "Tasks.tsx", "/tasks"],
@@ -45,7 +45,7 @@ test("ten help pages exist, numbered 1 to 10, with EN and TH draft text and step
     assert.ok(THAI.test(job.goal.th), `${job.id} Thai goal`);
     assert.ok(job.steps.th.some((line) => THAI.test(line)), `${job.id} Thai steps`);
   }
-  // Screens in the list match the SRP job list.
+  // Screens in the list match the job list.
   for (const [id, number, , screen] of MATCHING_SCREEN) {
     const job = helpJob(id);
     assert.equal(job.number, number);

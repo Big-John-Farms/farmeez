@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** G26: a failed outbox op, with the Hub refusal code parsed out of lastError. */
+/** a failed outbox op, with the Hub refusal code parsed out of lastError. */
 data class FailedSyncOp(
     val opId: String,
     val entity: String,
@@ -71,7 +71,7 @@ class SyncStatusRepository @Inject constructor(
             }
         }
 
-    /** G26: "Try again" on a failed item puts that op back to PENDING so the next
+    /** "Try again" on a failed item puts that op back to PENDING so the next
      *  sync retries it (lastError cleared). */
     suspend fun retryFailed(opId: String) {
         database.syncOutboxDao().setState(opId, "PENDING", null)

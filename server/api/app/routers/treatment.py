@@ -1,4 +1,4 @@
-"""Treatment holds API (M4.1/B1): documented withholding + safe release."""
+"""Treatment holds API: documented withholding + safe release."""
 
 import uuid
 from datetime import UTC, datetime
@@ -17,6 +17,7 @@ from ..schemas import (
 )
 from ..services import audit as audit_svc
 from ..services import treatment_holds as svc
+from ..services.farm_day import farm_day
 
 router = APIRouter(prefix="/api", tags=["treatment_holds"])
 
@@ -69,6 +70,10 @@ async def update_treatment_hold(hold_id: uuid.UUID, body: TreatmentHoldUpdate, a
         if not hold:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such treatment hold")
         changes = body.model_dump(exclude_unset=True)
+        change_reason = changes.pop("release_change_reason", None)
+        old_release = hold.release_date
+        new_release = changes.get("release_date", old_release)
+        shorten_reason = svc.require_release_change_reason(old_release, new_release, change_reason)
         before = {
             "product_name": hold.product_name,
             "reason": hold.reason,
@@ -77,18 +82,21 @@ async def update_treatment_hold(hold_id: uuid.UUID, body: TreatmentHoldUpdate, a
             "release_date": str(hold.release_date) if hold.release_date else None,
             "release_source": hold.release_source,
         }
-        hold, asset = await svc.update_hold(session, hold, changes)
+        hold, asset = await svc.update_hold(session, hold, changes, change_reason=change_reason)
+        after = {
+            "product_name": hold.product_name,
+            "reason": hold.reason,
+            "treated_on": str(hold.treated_on),
+            "output_type": hold.output_type,
+            "release_date": str(hold.release_date) if hold.release_date else None,
+            "release_source": hold.release_source,
+        }
+        if shorten_reason:
+            after["release_change"] = svc.release_change_audit(old_release, hold.release_date, shorten_reason)
         await audit_svc.write(
             session, actor, "treatment_hold", str(hold.id), "update",
             before=before,
-            after={
-                "product_name": hold.product_name,
-                "reason": hold.reason,
-                "treated_on": str(hold.treated_on),
-                "output_type": hold.output_type,
-                "release_date": str(hold.release_date) if hold.release_date else None,
-                "release_source": hold.release_source,
-            },
+            after=after,
         )
         await session.commit()
         await session.refresh(hold)
@@ -104,19 +112,31 @@ async def release_treatment_hold(
         hold = await session.get(TreatmentHold, hold_id)
         if not hold:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such treatment hold")
+        old_release = hold.release_date
         hold, asset = await svc.release_hold(session, hold, body, actor)
+        was_early = bool(
+            old_release is not None
+            and hold.released_at is not None
+            and farm_day(hold.released_at) < old_release
+        )
+        after = {
+            "release_review_note": hold.release_review_note,
+            "released_at": hold.released_at.isoformat() if hold.released_at else None,
+            "release_date": hold.release_date.isoformat() if hold.release_date else None,
+            "was_early": was_early,
+        }
+        if was_early:
+            reason = (getattr(body, "reason", None) or "").strip()
+            after["release_change"] = {
+                "old_release_date": old_release.isoformat(),
+                "new_release_date": None,
+                "reason": svc.RELEASE_REASONS.get(reason, reason),
+                "said_by": (getattr(body, "said_by", None) or "").strip() or None,
+            }
         await audit_svc.write(
             session, actor, "treatment_hold", str(hold.id), "release",
-            after={
-                "release_review_note": hold.release_review_note,
-                "released_at": hold.released_at.isoformat() if hold.released_at else None,
-                "release_date": hold.release_date.isoformat() if hold.release_date else None,
-                "was_early": bool(
-                    hold.release_date is not None
-                    and hold.released_at is not None
-                    and hold.released_at.date() < hold.release_date
-                ),
-            },
+            before={"release_date": old_release.isoformat() if old_release else None},
+            after=after,
         )
         await session.commit()
         await session.refresh(hold)

@@ -1,4 +1,4 @@
-// HC7 calendar helpers: a Monday-first month grid, task grouping and the
+// calendar helpers: a Monday-first month grid, task grouping and the
 // planned dates that Go stores in item details.
 
 export function isoDay(d: Date): string {

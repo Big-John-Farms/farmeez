@@ -546,7 +546,7 @@ internal object PullMapper {
     }
 
     /**
-     * G22/H15: maps a Hub treatment_hold row (pull or push result). The longer release
+     * maps a Hub treatment_hold row (pull or push result). The longer release
      * date wins; an unknown date is never replaced by a phone guess; releasedAt only
      * ever comes from the Hub (the phone cannot release or un-release a hold).
      */
@@ -605,7 +605,7 @@ internal object PullMapper {
     }
 
     /**
-     * G23/H15: maps a Hub weigh_sample row (pull or push result) into the shared row store.
+     * maps a Hub weigh_sample row (pull or push result) into the shared row store.
      * Pending local fields stay until their own op is answered; a refused push replaces the
      * local row with the Hub's stored record so the phone shows the truth.
      */

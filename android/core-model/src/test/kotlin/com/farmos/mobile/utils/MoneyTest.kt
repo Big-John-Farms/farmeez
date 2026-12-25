@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G38: hand-worked money examples as tests with the sums in the comment.
+ * hand-worked money examples as tests with the sums in the comment.
  * All amounts are THB. Every expected value is derived by writing out the arithmetic
  * in the comment so a reader can verify the sum without running the code.
  */
@@ -66,7 +66,7 @@ class MoneyTest {
     fun payFeedPurchase_15kgAt22Baht() {
         val qty = 15.0
         val pricePerKg = 22.0
-        val total = qty * pricePerKg // 15 * 22 = 330.00
+        val total = qty * pricePerKg // 
         assertEquals(330.0, total, 1e-9)
         assertEquals("฿330", formatMoney(total))
         assertEquals("330.00", formatSatang(total))
@@ -77,7 +77,7 @@ class MoneyTest {
     fun payVegSale_8_5kgAt35_50Baht() {
         val qty = 8.5
         val pricePerKg = 35.5
-        val total = qty * pricePerKg // 8.5 * 35.5 = 301.75
+        val total = qty * pricePerKg // 
         assertEquals(301.75, total, 1e-9)
         assertEquals("฿301.75", formatMoney(total))
         assertEquals("301.75", formatSatang(total))
@@ -89,17 +89,17 @@ class MoneyTest {
     fun growthRiceYield_4To5_5Tang() {
         val firstTang = 4.0
         val secondTang = 5.5
-        val gainTang = secondTang - firstTang // 5.5 - 4.0 = 1.5 tang gained
+        val gainTang = secondTang - firstTang // 
         assertEquals(1.5, gainTang, 1e-9)
-        val firstKg = firstTang * 15.0 // 4.0 * 15 = 60.0 kg
-        val secondKg = secondTang * 15.0 // 5.5 * 15 = 82.5 kg
-        val gainKg = gainTang * 15.0 // 1.5 * 15 = 22.5 kg gained
+        val firstKg = firstTang * 15.0 // 
+        val secondKg = secondTang * 15.0 // 
+        val gainKg = gainTang * 15.0 // 
         assertEquals(60.0, firstKg, 1e-9)
         assertEquals(82.5, secondKg, 1e-9)
         assertEquals(22.5, gainKg, 1e-9)
-        assertEquals("฿900", formatMoney(firstKg * 15.0))      // 60.0 kg * ฿15 = ฿900
-        assertEquals("฿1,237.50", formatMoney(secondKg * 15.0)) // 82.5 kg * ฿15 = ฿1,237.50
-        assertEquals("฿337.50", formatMoney(gainKg * 15.0))     // 22.5 kg * ฿15 = ฿337.50
+        assertEquals("฿900", formatMoney(firstKg * 15.0))      // 
+        assertEquals("฿1,237.50", formatMoney(secondKg * 15.0)) // 
+        assertEquals("฿337.50", formatMoney(gainKg * 15.0))     // 
     }
 
     @Test

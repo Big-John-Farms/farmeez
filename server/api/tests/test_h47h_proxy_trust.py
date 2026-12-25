@@ -1,4 +1,4 @@
-"""H47h P3-4: pairing throttle trusts X-Forwarded-For only from TRUSTED_PROXIES."""
+"""pairing throttle trusts X-Forwarded-For only from TRUSTED_PROXIES."""
 
 import httpx
 

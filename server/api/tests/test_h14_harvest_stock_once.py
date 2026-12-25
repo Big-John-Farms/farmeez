@@ -1,4 +1,4 @@
-"""H14/B2.9-f: one harvest record feeds stock only up to its harvested amount.
+"""one harvest record feeds stock only up to its harvested amount.
 
 A harvest record (a harvest log) may feed sellable harvest stock more than
 once only while the total for the same product and unit stays within the

@@ -1,4 +1,4 @@
-"""Plain sentences for storage failures (H46 rough conditions).
+"""Plain sentences for storage failures (rough conditions).
 
 A full disk, a read-only card or a backup share that went away used to reach
 the owner as "Internal Server Error" or a Python errno string. These helpers

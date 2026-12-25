@@ -4,7 +4,7 @@ import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
 import com.farmos.mobile.feature.holds.HoldRules
 
 /**
- * G22: a hold as the phone shows it. [status] mirrors the Hub's hold_state words but is
+ * a hold as the phone shows it. [status] mirrors the Hub's hold_state words but is
  * worked out on the phone, so the screen is right with no signal and with no Hub at all.
  */
 enum class HoldStatus { ACTIVE, UNKNOWN, DUE_REVIEW, RELEASED }

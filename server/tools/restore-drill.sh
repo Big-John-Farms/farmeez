@@ -1,5 +1,5 @@
 #!/bin/bash
-# M2.3/A4 restore drill against a disposable database on the test PostgreSQL.
+# restore drill against a disposable database on the test PostgreSQL.
 # Usage: tools/restore-drill.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

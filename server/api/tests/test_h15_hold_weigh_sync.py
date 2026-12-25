@@ -1,4 +1,4 @@
-"""H15 core sync: holds and weighing samples work on a Hub with no extension.
+"""core sync: holds and weighing samples work on a Hub with no extension.
 
 Covers the Hub rules shared with the Hub API: validation, indefinite holds,
 asset/day conflicts, weigh corrections and locks, audit hooks, worker

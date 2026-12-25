@@ -1,4 +1,4 @@
-"""H41/T7: one MQTT login per sensor, Mosquitto-compatible hashes and ACL files."""
+"""one MQTT login per sensor, Mosquitto-compatible hashes and ACL files."""
 
 import asyncio
 import base64
@@ -114,7 +114,7 @@ async def test_make_login_returns_password_once_and_writes_broker_files(client, 
 
 
 async def test_concurrent_create_login_writes_both_rows(client, owner):
-    """P1 race fix: two logins started at once must both reach the auth files.
+    """race fix: two logins started at once must both reach the auth files.
 
     With the commit outside the refresh lock, the second login's fragment
     write could see only its own row, dropping the first login.

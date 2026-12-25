@@ -41,7 +41,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * R1: freeze the phone side of the phone-Hub contract version 1.
+ * freeze the phone side of the phone-Hub contract version 1.
  *
  * Written from the 2026-12-23 code.
  * Any field, entity, action, limit, or refusal-code change below changes the

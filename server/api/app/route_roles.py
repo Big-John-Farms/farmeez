@@ -1,13 +1,13 @@
-"""Declared role for every core API route (M1C F5/A12).
+"""Declared role for every core API route.
 
 The role-matrix test walks app.routes and fails when a route has no entry here.
 Roles:
-  owner, manager  - farm owner and managers (Manager dependency)
-  worker          - any signed-in worker account
-  device          - a paired phone device token (sync push/pull)
-  tv              - a read-only TV board device code (scope board)
-  ingest          - sensor HTTP ingest with the shared X-Ingest-Key header
-  public          - no sign-in required
+  owner, manager - farm owner and managers (Manager dependency)
+  worker - any signed-in worker account
+  device - a paired phone device token (sync push/pull)
+  tv - a read-only TV board device code (scope board)
+  ingest - sensor HTTP ingest with the shared X-Ingest-Key header
+  public - no sign-in required
 """
 
 ANY_USER = ("owner", "manager", "worker")
@@ -25,7 +25,7 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/setup/species", PUBLIC, "core species list for the first-run wizard"),
     ("POST", "/api/setup", PUBLIC, "first-run owner creation"),
     ("POST", "/api/auth/test-login", PUBLIC, "test hubs only; 404 when disabled"),
-    ("GET", "/api/auth/users", PUBLIC, "names for sign-in screen"),
+    ("GET", "/api/auth/users", ANY_USER, "names of people who can sign in (signed-in only)"),
     ("POST", "/api/auth/login", PUBLIC, "username + password/PIN"),
     ("GET", "/api/auth/me", ANY_USER, "own profile"),
     ("PATCH", "/api/auth/me", ANY_USER, "own language/theme/name/password (current password for changes)"),
@@ -37,7 +37,7 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/board", TV_BOARD, "read-only TV payload"),
     ("GET", "/api/board/photos/{photo_id}", TV_BOARD, "board pictures only"),
     ("POST", "/api/board/alerts/{alert_id}/going", TV_BOARD, "the one TV write"),
-    # harvest and sales (B1.1/S4)
+    # harvest and sales
     ("GET", "/api/harvests", MANAGER, "harvest credits"),
     ("POST", "/api/harvests", MANAGER, "create harvest credit"),
     ("POST", "/api/harvests/{harvest_id}/disposition", MANAGER, "record thrown away or kept apart for a held harvest"),
@@ -47,13 +47,13 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/sales/{sale_id}", MANAGER, "sale detail"),
     ("GET", "/api/sales/{sale_id}/receipt.pdf", MANAGER, "sale receipt PDF, not a tax invoice"),
     ("POST", "/api/sales/convert-old", MANAGER, "link old sale records to sales without posting money"),
-    # stock (B1.1/S3)
+    # stock
     ("GET", "/api/stock/moves", MANAGER, "stock moves"),
     ("POST", "/api/stock/moves", MANAGER, "add stock move"),
     ("GET", "/api/stock/levels", MANAGER, "stock levels"),
     ("DELETE", "/api/stock/moves/{move_id}", MANAGER, "remove stock move"),
     ("POST", "/api/stock/moves/{move_id}/restore", MANAGER, "undo stock move remove"),
-    # treatment holds (M4.1/B1): visible to all signed-in users,
+    # treatment holds: visible to all signed-in users,
     # managed by owners/managers
     ("GET", "/api/treatment-holds", ANY_USER, "active/historical treatment holds"),
     ("GET", "/api/treatment-holds/{hold_id}", ANY_USER, "treatment hold detail"),
@@ -61,16 +61,16 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("PATCH", "/api/treatment-holds/{hold_id}", MANAGER, "edit treatment hold"),
     ("POST", "/api/treatment-holds/{hold_id}/release", MANAGER, "release treatment hold after safe review"),
     ("DELETE", "/api/treatment-holds/{hold_id}", MANAGER, "soft-delete treatment hold"),
-    # weighing samples (M4.3/I15)
+    # weighing samples
     ("POST", "/api/weigh-samples", MANAGER, "record weighing sample"),
     ("GET", "/api/weigh-samples", ANY_USER, "weighing trend history"),
-    # crop plans (H21): owner and any role that may manage; workers meet the jobs as tasks
+    # crop plans: owner and any role that may manage; workers meet the jobs as tasks
     ("GET", "/api/crop-plans", MANAGER, "crop plans"),
     ("POST", "/api/crop-plans", MANAGER, "create a plan and its dated jobs"),
     ("POST", "/api/crop-plans/preview", MANAGER, "look at the dates; writes nothing"),
     ("POST", "/api/crop-plans/{plan_id}/finish", MANAGER, "close a plan and count open jobs"),
     ("POST", "/api/crop-plans/{plan_id}/stop", MANAGER, "stop a plan and cancel future jobs"),
-    # overview counts independent of capped lists (A8/A9)
+    # overview counts independent of capped lists
     ("GET", "/api/overview/summary", ANY_USER, "overview database counts"),
     # exports (managers)
     ("GET", "/api/export.csv", MANAGER, "entity CSV export"),
@@ -89,7 +89,11 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("DELETE", "/api/tasks/{task_id}", MANAGER, "soft delete task"),
     ("POST", "/api/tasks/{task_id}/restore", MANAGER, "undo task delete"),
     ("GET", "/api/work-sheet.csv", ANY_USER, "workers see only own work"),
-    # schedules and simple money (M2.5)
+    # records whose money waits for the owner or a manager
+    ("GET", "/api/reviews", MANAGER, "records that wait for a decision"),
+    ("POST", "/api/reviews/{log_id}/approve", MANAGER, "count this record's money once"),
+    ("POST", "/api/reviews/{log_id}/reject", MANAGER, "keep the record without money"),
+    # schedules and simple money
     ("GET", "/api/schedules", ANY_USER, "repeating tasks"),
     ("GET", "/api/schedules/{schedule_id}", ANY_USER, "repeating task"),
     ("POST", "/api/schedules", MANAGER, "create schedule"),

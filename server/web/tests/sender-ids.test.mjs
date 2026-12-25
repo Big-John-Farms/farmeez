@@ -1,4 +1,4 @@
-// Sender-made ids (B2.2/C2): each create form keeps one UUID per open form and
+// Sender-made ids: each create form keeps one UUID per open form and
 // sends it on every attempt, so a double tap or a retry after a timeout makes
 // one record, not two. Static checks only: the wiring, not a browser.
 import { test } from "node:test";

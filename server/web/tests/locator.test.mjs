@@ -1,4 +1,4 @@
-// C4: farm sketch geometry and the plant row/tree plot finder (run with node --experimental-strip-types --test).
+// farm sketch geometry and the plant row/tree plot finder (run with node --experimental-strip-types --test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

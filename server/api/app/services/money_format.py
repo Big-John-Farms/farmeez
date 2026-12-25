@@ -1,4 +1,4 @@
-"""G1/G2: money is THB everywhere and is always displayed one way, in whole baht:
+"""money is THB everywhere and is always displayed one way, in whole baht:
 ฿1,250. The records keep the satang. The currency code lives in one constant so a
 later currency can replace it without touching call sites."""
 

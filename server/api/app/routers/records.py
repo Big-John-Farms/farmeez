@@ -33,7 +33,7 @@ def _asset_out(asset: Asset, user) -> AssetOut:
     return out
 
 
-# C3: basic read-only care list in core, so the item care card works without extensions.
+# basic read-only care list in core, so the item care card works without extensions.
 @router.get("/care/species")
 async def care_species(_: CurrentUser) -> list[dict]:
     return species_service.species_rows()
@@ -147,7 +147,7 @@ async def upload_photo(
 async def get_photo(photo_id: uuid.UUID, user: CurrentUser, thumb: bool = False) -> FileResponse:
     async with SessionLocal() as session:
         if privacy.is_restricted(user):
-            # Money receipt photos never reach helpers (M2.5: money is core).
+            # Money receipt photos never reach helpers (money is core).
             receipt = (await session.execute(
                 select(CashEntry.id).where(CashEntry.photo_id == photo_id).limit(1)
             )).first()
@@ -252,7 +252,7 @@ async def update_asset(asset_id: uuid.UUID, body: AssetUpdate, user: CurrentUser
         before_details = json.loads(json.dumps(asset.details or {}))
         updates = body.model_dump(exclude_unset=True)
         if privacy.is_restricted(user):
-            # helpers on the web may only update
+            # (owner, 21 Dec 2026): helpers on the web may only update
             # condition and notes, matching the phone sync allow-list. Creating
             # items and changing identity, place, details, photo or archive
             # state belongs to owners/managers.
@@ -308,7 +308,7 @@ async def asset_logs(asset_id: uuid.UUID, user: CurrentUser, limit: int = Query(
 async def labels_sheet(
     request: Request, _: CurrentUser, ids: Annotated[list[uuid.UUID], Query()]
 ) -> Response:
-    """A4 sheet of QR labels for the given items, in the order given."""
+    """sheet of QR labels for the given items, in the order given."""
     if not ids or len(ids) > 240:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "choose 1 to 240 items")
     async with SessionLocal() as session:

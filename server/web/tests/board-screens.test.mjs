@@ -1,4 +1,4 @@
-// W26 TV and tablet: screen order from Settings, crops rows and paging, and the
+// TV and tablet: screen order from Settings, crops rows and paging, and the
 // smallest board text at TV and tablet widths.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -50,7 +50,7 @@ test("board reads the stored order and Settings can change it", () => {
   assert.match(settings, /board_screens: next/);
 });
 
-test("TV board shows expiry day count for stock_expiry alerts (W44)", () => {
+test("TV board shows expiry day count for stock_expiry alerts", () => {
   const board = readFileSync(join(process.cwd(), "src", "pages", "Board.tsx"), "utf8");
   // stock_expiry must not hide the day count: show expires/expired days like other expiry lines.
   assert.match(board, /need\.point === "stock_expiry"[\s\S]*expiresInDays/);

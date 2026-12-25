@@ -1,6 +1,6 @@
-"""Backup archive manifest, validation and comparison helpers (M2.3/A4).
+"""Backup archive manifest, validation and comparison helpers.
 
-A backup is a .tar.gz with ``manifest.json``, ``db.dump`` and ``photos/``.
+A backup is a.tar.gz with ``manifest.json``, ``db.dump`` and ``photos/``.
 The manifest records the database snapshot, schema migrations, settings digest
 and attachment checksums so a restore can be verified against the archive
 before an owner switches the live Hub (and restore into an isolated target).
@@ -36,7 +36,7 @@ DUMP_NAME = "db.dump"
 PHOTOS_DIR = "photos"
 CHUNK = 1024 * 1024
 
-# Password-locked backup container (H42 / SRP B4.2). The whole tar.gz stream
+# Password-locked backup container. The whole tar.gz stream
 # (manifest, dump and photos) is encrypted in 1 MiB AES-256-GCM chunks. Each
 # chunk and the end of the stream are authenticated, and the header is bound
 # into every chunk's AAD, so a wrong password, a changed byte, a reordered
@@ -75,7 +75,7 @@ def pg_env(url: str | None = None) -> tuple[str, dict]:
     """Return a password-free connection URL and env with PGPASSWORD set.
 
     PostgreSQL tools accept the password from PGPASSWORD, keeping it out of
-    process arguments (T8). The full URL is still used by asyncpg in memory.
+    process arguments. The full URL is still used by asyncpg in memory.
     """
     target = url or get_settings().database_url
     parsed = make_url(target)
@@ -126,7 +126,7 @@ def _json_digest(value: Any) -> str:
 
 
 def is_encrypted(path: Path) -> bool:
-    """True when the file is a password-locked backup container (H42)."""
+    """True when the file is a password-locked backup container."""
     with path.open("rb") as fh:
         return fh.read(len(ENC_MAGIC)) == ENC_MAGIC
 

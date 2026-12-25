@@ -189,7 +189,7 @@ class EditAssetViewModel @Inject constructor(
         }
     }
 
-    // C1: archive is immediate with a 10 s Undo bar (no are-you-sure dialog).
+    // archive is immediate with a 10 s Undo bar (no are-you-sure dialog).
     fun archive() {
         val a = _asset.value ?: return
         viewModelScope.launch {

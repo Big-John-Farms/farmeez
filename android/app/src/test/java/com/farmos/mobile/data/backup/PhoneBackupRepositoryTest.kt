@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * A2.7 (G31) phone-only backup with a fake folder (no folder picker in a unit test):
+ * phone-only backup with a fake folder (no folder picker in a unit test):
  * the chosen folder is remembered, a file lands there, it is only refreshed after 7 days,
  * old files are pruned, a lost folder is said in plain words, and a file from the folder
  * restores every record on a "new phone".
@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
 class PhoneBackupRepositoryTest {
 
     private val day = TimeUnit.DAYS.toMillis(1)
-    private val t0 = 1_766_470_000_000L // a fixed moment; file names truncate to seconds
+    private val t0 = 1_766_470_000_000L // 
     private val folder: Uri = Uri.parse("content://test.docs/tree/backups")
 
     private lateinit var context: Context

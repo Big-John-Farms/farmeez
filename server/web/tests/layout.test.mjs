@@ -1,4 +1,4 @@
-// F7 layout checks at 390 px: no sideways page scroll, no cut tables, main touch
+// layout checks at 390 px: no sideways page scroll, no cut tables, main touch
 // targets at least 44 px. Runs when HUB_URL and CHROME_PATH are set.
 import { test } from "node:test";
 import assert from "node:assert/strict";

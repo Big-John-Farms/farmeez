@@ -23,8 +23,8 @@ android {
     namespace = "com.farmos.mobile"
     compileSdk = 36
 
-    // HC1: a side-by-side test build of the core app ("Farmeez Go Basic",
-    // app.farmeez.go.basic) so one phone can hold two builds at the same time.
+    // a side-by-side test build of the core app ("Farmeez Go Basic",
+    // app.farmeez.go.basic) so the can hold it and the extension build at the same time.
     // Release IDs are unchanged: this only applies with -PfarmeezBasic=true.
     val basicTestBuild = providers.gradleProperty("farmeezBasic").orNull == "true"
 
@@ -58,7 +58,7 @@ android {
                 keyPassword = releaseKeystore.getProperty("keyPassword")
             }
         }
-        // G12a: a throwaway TEST key for the release smoke build, made on alt and never a
+        // a throwaway TEST key for the release smoke build, made on alt and never a
         // real key. The .jks is gitignored (*.jks); regenerate it with:
         //   keytool -genkeypair -keystore keystore/throwaway-test.jks -storetype JKS \
         //     -storepass throwaway-not-a-real-key -keypass throwaway-not-a-real-key \
@@ -78,10 +78,10 @@ android {
     buildTypes {
         release {
             // The real upload key comes from an untracked keystore.properties (see
-            // docs/STORE_READINESS). For the smoke-test build G12a signs with the throwaway
+            // docs/STORE_READINESS). For the smoke-test build signs with the throwaway
             // test key when no real key is present — never a real key in this path.
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.findByName("throwawayTest")
-            // G12a: code shrinking on for the release build (SRP A1.4 / T17). Keep rules for
+            // code shrinking on for the release build. Keep rules for
             // Room, Hilt, kotlinx-serialization and Ktor are in proguard-rules.pro.
             isMinifyEnabled = true
             isShrinkResources = true
@@ -119,7 +119,7 @@ android {
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
-    // G37: loud warning when assembling release without any signing key.
+    // loud warning when assembling release without any signing key.
     tasks.register("validateReleaseSigning") {
         doLast {
             val hasRelease = signingConfigs.findByName("release") != null
@@ -212,7 +212,7 @@ dependencies {
     // Logging (docs/05 §1 — Timber)
     implementation(libs.timber)
 
-    // QR generation (labels) and decoding (scanner) — Step 19, G11
+    // QR generation (labels) and decoding (scanner) — Step 19,
     implementation(libs.zxing.core)
 
     // Testing (docs/05 §8)

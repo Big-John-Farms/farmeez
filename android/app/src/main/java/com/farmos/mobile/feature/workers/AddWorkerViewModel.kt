@@ -32,7 +32,7 @@ class AddWorkerViewModel @Inject constructor(
 
     private var workerId: String? = null
 
-    // SRP A3.3: typed worker fields survive turning the device and activity recreation.
+    // typed worker fields survive turning the device and activity recreation.
     private val _name = SavedFormField(savedStateHandle, KEY_WORKER_NAME, "")
     val name: StateFlow<String> = _name.flow
     private val _nickname = SavedFormField(savedStateHandle, KEY_WORKER_NICKNAME, "")
@@ -156,7 +156,7 @@ class AddWorkerViewModel @Inject constructor(
     }
 }
 
-// SRP A3.3: SavedStateHandle keys for the worker form.
+// SavedStateHandle keys for the worker form.
 private const val KEY_WORKER_NAME = "worker_form_name"
 private const val KEY_WORKER_NICKNAME = "worker_form_nickname"
 private const val KEY_WORKER_PHONE = "worker_form_phone"

@@ -1,5 +1,5 @@
 # Smart Farm version catalog — single source of truth for dependency versions.
-# Updated 2026-12-23 (G35): stable versions checked against the makers' pages;
+# Updated 2026-12-23: stable versions checked against the makers' pages;
 # coherent set for JDK 21 + Android SDK. Re-verify before any major upgrade.
 
 [versions]

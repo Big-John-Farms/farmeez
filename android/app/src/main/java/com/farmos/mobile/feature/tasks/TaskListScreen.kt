@@ -83,7 +83,7 @@ fun TaskListScreen(
     val uiState by viewModel.uiState.collectAsState()
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
     val layout = rememberWindowLayout()
-    // SRP A3.3: on a tablet the list and detail sit side by side; tapping a job selects
+    // on a tablet the list and detail sit side by side; tapping a job selects
     // it in the detail panel instead of pushing a separate screen.
     var selectedTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     val openTask: (String) -> Unit = if (layout.isTwoPane) {

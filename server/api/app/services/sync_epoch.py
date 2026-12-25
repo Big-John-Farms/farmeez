@@ -2,9 +2,9 @@
 
 Kept in a small file under DATA_DIR, outside the database backup: a fresh
 replacement Hub (new DATA_DIR) starts a new random epoch, and a browser
-restore must call rotate_sync_epoch() after switching databases. Phones that
+restore must call rotate_sync_epoch after switching databases. Phones that
 see a different epoch reset their cursor and re-offer local rows instead of
-silently missing changes after a backup restore (T1/A4).
+silently missing changes after a backup restore.
 """
 
 from __future__ import annotations

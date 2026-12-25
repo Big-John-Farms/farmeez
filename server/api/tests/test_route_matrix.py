@@ -1,6 +1,6 @@
-"""M1C F5 build check: every core API route declares a role.
+"""M1C build check: every core API route declares a role.
 
-W12 (SRP B2.5): the matrix is not only declared, it is walked. Every route is
+the matrix is not only declared, it is walked. Every route is
 called as signed out, a worker, a manager, a TV board code, a paired phone
 token and the same phone token after it was revoked. A route whose real answer
 differs from its declared roles fails here, so a new route cannot open a door

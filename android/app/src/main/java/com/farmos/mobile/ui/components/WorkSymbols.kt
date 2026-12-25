@@ -12,7 +12,7 @@ import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.ui.theme.LocalFarmeezColors
 
 /**
- * The same work symbols as the Farmeez Hub web console (M1B.3 / H2).
+ * The same work symbols as the Farmeez Hub web console.
  *
  * One shape, one meaning: the 14 Lucide-style shapes below match
  * web/src/ui/workSymbols.tsx. Every screen in the phone app uses

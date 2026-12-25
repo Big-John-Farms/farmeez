@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** G8b core hooks: extension row handlers see pull/push rows; preflight runs before push. */
+/** core hooks: extension row handlers see pull/push rows; preflight runs before push. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SyncRowHookTest {

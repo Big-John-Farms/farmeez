@@ -10,7 +10,7 @@ import java.util.UUID
 // payType/payRate are unused columns, kept so existing databases still open. All nullable.
 @Entity(
     tableName = "workers",
-    // G12b: worker pickers list active workers by name.
+    // worker pickers list active workers by name.
     indices = [Index("active", "name")]
 )
 data class WorkerEntity(

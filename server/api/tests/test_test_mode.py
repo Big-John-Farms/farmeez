@@ -1,4 +1,4 @@
-"""HC2: FARMEEZ_TEST_NO_LOGIN opens the console as owner; off keeps the sign-in."""
+"""FARMEEZ_TEST_NO_LOGIN opens the console as owner; off keeps the sign-in."""
 
 from app.config import get_settings
 

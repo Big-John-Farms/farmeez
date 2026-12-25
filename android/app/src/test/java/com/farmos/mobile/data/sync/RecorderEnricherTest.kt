@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** G7 core hook: contributed payload enrichers run before diffing/recording. */
+/** core hook: contributed payload enrichers run before diffing/recording. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class RecorderEnricherTest {

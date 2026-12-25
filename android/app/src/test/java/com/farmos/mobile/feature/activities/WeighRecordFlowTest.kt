@@ -49,7 +49,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G23 proof on the Weight form: 5 animals and 25 kg save a 5 kg average as one weigh_sample
+ * proof on the Weight form: 5 animals and 25 kg save a 5 kg average as one weigh_sample
  * op (no generic log), missing/zero numbers are refused, and earlier samples feed the line.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

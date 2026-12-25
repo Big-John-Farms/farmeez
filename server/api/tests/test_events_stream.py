@@ -1,4 +1,4 @@
-"""Audit A1: open live-event streams must not hold database connections."""
+"""Audit: open live-event streams must not hold database connections."""
 
 import asyncio
 import socket

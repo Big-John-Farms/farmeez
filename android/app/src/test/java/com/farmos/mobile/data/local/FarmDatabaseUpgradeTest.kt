@@ -16,19 +16,19 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// G12a proof (SRP A1.4 / T17): upgrading an installed farm database to the current schema
+// proof: upgrading an installed farm database to the current schema
 // keeps every row. Each test builds the database at an OLD version with the exported schema,
 // puts a row in the two record tables, then opens it with Room and the real migrations — Room
-// runs old -> 10 on first access. fallbackToDestructiveMigration is never used, so a migration
+// runs old -> 11 on first access. fallbackToDestructiveMigration is never used, so a migration
 // that loses or cannot carry a row fails the test instead of silently wiping the farm.
 // Migrations only add columns and tables, so the v4-proven column sets below exist at every
-// version 5..10.
+// version 5..11.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class FarmDatabaseUpgradeTest {
     @Before
     fun requireSupportedHost() {
-        // D8: MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
+        // MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
         Assume.assumeFalse(
             "Room migration fixture requires a POSIX host path",
             System.getProperty("os.name").orEmpty().startsWith("Windows")
@@ -60,6 +60,9 @@ class FarmDatabaseUpgradeTest {
                 "INSERT INTO activities (id, assetId, activityType, startedAt, isSuperseded, isSynced, createdAt) " +
                     "VALUES ('keep-act', 'keep-a', 'PLANT', 1, 0, 0, 1)"
             )
+            db.execSQL(
+                "INSERT INTO activity_related_assets (activityId, assetId) VALUES ('keep-act', 'keep-a')"
+            )
         }
         // Open with Room and the real migrations; touching the database runs old -> 10.
         val room = Room.databaseBuilder(context, FarmDatabase::class.java, name)
@@ -79,8 +82,12 @@ class FarmDatabaseUpgradeTest {
                 "activity row kept upgrading from version $sourceVersion",
                 1, count(db, "SELECT count(*) FROM activities WHERE id='keep-act'")
             )
+            assertEquals(
+                "related asset row kept upgrading from version $sourceVersion",
+                1, count(db, "SELECT count(*) FROM activity_related_assets WHERE activityId='keep-act' AND assetId='keep-a'")
+            )
             assertEquals(FARM_DATABASE_VERSION, db.version)
-            // G37: every table still exists after upgrade (schema preservation, all tables covered).
+            // every table still exists after upgrade (schema preservation, all tables covered).
             val allTables = listOf(
                 "activities", "activity_inventory_usage", "activity_quantities",
                 "activity_related_assets", "animal_details", "assets", "audit_log",
@@ -97,8 +104,8 @@ class FarmDatabaseUpgradeTest {
                 )
             }
 
-            // G12b: the index migration only adds indices; each one is present after upgrade.
-            for (index in G12B_INDICES) {
+            // and: the index migrations only add indices; each one is present after upgrade.
+            for (index in G12B_INDICES + A15_INDICES) {
                 assertEquals(
                     "index $index present after upgrade from version $sourceVersion",
                     1,
@@ -108,7 +115,7 @@ class FarmDatabaseUpgradeTest {
         }
     }
 
-    // G37: named reason per table why row-level upgrade checks are not performed.
+    // named reason per table why row-level upgrade checks are not performed.
     // Migrations only add columns and tables (never drop or rename), so SQLite's ALTER TABLE
     // preserves every row in every table. Row-level checks above (assets + activities) prove
     // data survives for the core record tables. For the remaining tables, a row-insertion
@@ -156,14 +163,20 @@ class FarmDatabaseUpgradeTest {
     @Test fun upgradeFrom7KeepsEveryRow() { upgradeKeepsEveryRow(7) }
     @Test fun upgradeFrom8KeepsEveryRow() { upgradeKeepsEveryRow(8) }
     @Test fun upgradeFrom9KeepsEveryRow() { upgradeKeepsEveryRow(9) }
+    @Test fun upgradeFrom10KeepsEveryRow() { upgradeKeepsEveryRow(10) }
 
     companion object {
-        // G12b indices created by MIGRATION_9_10 (Room's generated names).
+        // indices created by MIGRATION_9_10 (Room's generated names).
         val G12B_INDICES = listOf(
             "index_photos_remoteState_takenAt",
             "index_notifications_type_relatedAssetId",
             "index_weather_cache_fetchedAt",
             "index_workers_active_name"
+        )
+
+        // index created by MIGRATION_10_11 (Room's generated name).
+        val A15_INDICES = listOf(
+            "index_activity_related_assets_assetId"
         )
     }
 }

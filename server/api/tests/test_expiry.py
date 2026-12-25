@@ -1,4 +1,4 @@
-"""H4: stock expiry warnings - one alert per item, warning only, resolved when they stop applying."""
+"""stock expiry warnings - one alert per item, warning only, resolved when they stop applying."""
 
 import uuid
 from datetime import UTC, date, datetime, time, timedelta

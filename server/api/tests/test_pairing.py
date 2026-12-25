@@ -1,4 +1,4 @@
-"""WP-H3: pairing codes, device tokens, CA fingerprint and revocation."""
+"""WP-: pairing codes, device tokens, CA fingerprint and revocation."""
 
 import hashlib
 import uuid
@@ -281,7 +281,7 @@ async def test_short_name_first_name_and_nickname(client, owner):
     r = await client.patch("/api/auth/me", headers=owner, json={"nickname": ""})
     assert r.status_code == 200 and r.json()["nickname"] is None and r.json()["short_name"] == "Somchai"
     # The login screen list carries the short name too.
-    users = (await client.get("/api/auth/users")).json()
+    users = (await client.get("/api/auth/users", headers=owner)).json()
     assert any(u["username"] == "farmowner" and u["short_name"] == "Somchai" for u in users)
     # Restore the fixture name for other tests.
     await client.patch("/api/auth/me", headers=owner, json={"display_name": "Somchai"})

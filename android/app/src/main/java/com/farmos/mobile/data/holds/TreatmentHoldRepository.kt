@@ -30,7 +30,7 @@ sealed interface HoldSaveResult {
 }
 
 /**
- * G22: offline-first treatment holds. Writes and their outbox op share one Room
+ * offline-first treatment holds. Writes and their outbox op share one Room
  * transaction; a phone can create a hold and make it longer, never shorten, release,
  * delete or fill in an unknown date. Only the Hub sets releasedAt.
  */

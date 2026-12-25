@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit
 // they are unit-testable on the JVM without a camera or a device. QR codes are
 // orientation-invariant (finder patterns), so no rotation handling is needed here.
 //
-// G11 review P2/P1: the heavy ZXing decode never runs on the caller's (main) thread, and the
+// review: the heavy ZXing decode never runs on the caller's (main) thread, and the
 // work queue is BOUNDED. analyze() copies the frame's pixels and closes the ImageProxy on the
 // calling thread (cheap), then decodes on a single background thread with a queue of 1 — a
 // frame still in flight means later frames are dropped, so a slow phone cannot pile frames up
@@ -51,8 +51,8 @@ class QrCodeAnalyzer(
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
-        if (hasMatched || closed) { imageProxy.close(); return } // stop after first hit / after close
-        val frame = extractFrame(imageProxy) // copy the pixels off the proxy (cheap), then close
+        if (hasMatched || closed) { imageProxy.close(); return } // 
+        val frame = extractFrame(imageProxy) // 
         imageProxy.close()
         if (frame == null) return
         try {
@@ -63,11 +63,11 @@ class QrCodeAnalyzer(
                         is Frame.Rgba -> QrDecoder.decodeArgb(frame.argb, frame.width, frame.height)
                     }
                 } catch (_: Exception) {
-                    null // a bad frame is not a match; keep scanning
+                    null // 
                 }
                 if (code != null && !hasMatched && !closed) {
                     hasMatched = true
-                    main.post { if (!closed) onQrCodeDetected(code) } // callback stays on the UI thread
+                    main.post { if (!closed) onQrCodeDetected(code) } // 
                 }
             }
         } catch (_: RejectedExecutionException) {

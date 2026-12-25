@@ -4,7 +4,7 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// G14 proof: the shared rule modules stay free of Android. A rule that needs a Context, a
+// proof: the shared rule modules stay free of Android. A rule that needs a Context, a
 // Bitmap or any android.* type is not a pure rule — it belongs in the app, not in core-model
 // or sync-core. This test walks both modules' main sources and fails on any "import android."
 // line. (androidx.* is allowed and is not matched: "android." needs the dot, "androidx." has

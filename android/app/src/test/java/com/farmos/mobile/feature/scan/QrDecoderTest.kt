@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// G11 proof: the ZXing decode (QrDecoder, the same code QrCodeAnalyzer uses for camera
+// proof: the ZXing decode (QrDecoder, the same code QrCodeAnalyzer uses for camera
 // frames) is fed 30 made-up pictures — small, dark, turned, a Hub pairing code and item
 // labels — and the decode table is printed for the lane log. QR codes are orientation-
 // invariant, so every turned picture must decode; the deliberately dark and tiny ones are
@@ -24,7 +24,7 @@ class QrDecoderTest {
     )
 
     private fun pairingUri(): String {
-        val ca = "0123456789abcdef".repeat(4) // 64 hex chars, like a real pairing payload
+        val ca = "0123456789abcdef".repeat(4) // 
         val json = "{" +
             "\"v\":1," +
             "\"hub\":\"https://farm.example.com\"," +
@@ -108,7 +108,7 @@ class QrDecoderTest {
             val (side, px) = render(p.content, p.sizePx, p.rotate, p.brightness)
             val ok = QrDecoder.decodeArgb(px, side, side) != null
             if (ok) decoded++
-            // G11 review P2: the "reasonable" threshold is stated up front, not fitted after
+            // review: the "reasonable" threshold is stated up front, not fitted after
             // the fact. A picture is reasonable when brightness > 0.4 and size > 80 px;
             // rotation must never matter. The hard cases (<= 80 px or <= 0.4 brightness) are
             // reported, not asserted. Density note: a long payload (a pairing URI) has more QR
@@ -133,7 +133,7 @@ class QrDecoderTest {
 
     @Test
     fun luminancePlane_decodes_withRowStridePadding() {
-        // G11 review P2: the production camera path reads the Y plane (QrDecoder.decodeLuminance),
+        // review: the production camera path reads the Y plane (QrDecoder.decodeLuminance),
         // not decodeArgb. Build a Y plane wider than the image (rowStride > width) with garbage
         // padding, and prove the tight() copy still decodes it.
         val content = "FARM-DEADBEEF"
@@ -146,7 +146,7 @@ class QrDecoderTest {
             for (x in 0 until n) {
                 plane[y * rowStride + x] = (if (matrix[x, y]) 0 else 255).toByte()
             }
-            for (x in n until rowStride) plane[y * rowStride + x] = 127 // garbage padding
+            for (x in n until rowStride) plane[y * rowStride + x] = 127 // 
         }
         assertEquals(content, QrDecoder.decodeLuminance(plane, n, n, rowStride))
     }

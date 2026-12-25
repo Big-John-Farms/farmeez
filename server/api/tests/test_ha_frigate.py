@@ -1,4 +1,4 @@
-"""WP-H7: HA discovery payloads/diagnostics and Frigate events (fake MQTT)."""
+"""WP-: HA discovery payloads/diagnostics and Frigate events (fake MQTT)."""
 
 import json
 from datetime import UTC, datetime, timedelta

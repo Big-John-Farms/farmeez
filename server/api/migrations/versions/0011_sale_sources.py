@@ -1,4 +1,4 @@
-"""A sale can come from a harvest, a stock item or a live animal (B2.3/B2.4)
+"""A sale can come from a harvest, a stock item or a live animal
 
 Revision ID: 0011_sale_sources
 Revises: 0010_harvest_hold_ack

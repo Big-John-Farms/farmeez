@@ -1,4 +1,4 @@
-"""H47h P3-2: image digest pins + Mosquitto hardening (runnable check).
+"""image digest pins + Mosquitto hardening (runnable check).
 
 Every pulled container image in the compose files and Dockerfiles must be
 pinned by digest (locally built images with a `build:` key are exempt), and

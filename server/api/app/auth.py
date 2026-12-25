@@ -104,9 +104,9 @@ async def authenticate(request: Request, session: AsyncSession, t: str | None = 
         raise HTTPException(status.HTTP_403_FORBIDDEN, "read_only_token")
     if scope == "board":
         path = request.url.path.rstrip("/") or "/"
-        # F1/B4: the one narrow write a TV code may make is "I am going" (saved with time).
+        # the one narrow write a TV code may make is "I am going" (saved with time).
         going = request.method == "POST" and re.fullmatch(r"/api/board/alerts/\d+/going", path) is not None
-        # F2/A6: a TV code may load pictures that are on the board, through the board address only.
+        # a TV code may load pictures that are on the board, through the board address only.
         board_photo = request.method == "GET" and re.fullmatch(r"/api/board/photos/[^/]+", path) is not None
         if not (going or board_photo) and (request.method not in ("GET", "HEAD", "OPTIONS") or path not in ("/api/board", "/api/events")):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "board_token_scope")
@@ -178,6 +178,28 @@ async def current_device(request: Request, user: CurrentUser) -> SyncDevice:
 
 
 CurrentDevice = Annotated[SyncDevice, Depends(current_device)]
+
+
+def can_manage_user(actor: User, target_role: str | None, target_id: uuid.UUID | None = None) -> bool:
+    """Whether an actor may manage an account with this role (and id, for existing users).
+
+    The owner manages every account. Any other managing role manages only helpers
+    (roles that cannot manage) and their own account; acting on an owner or another
+    manager, creating one, or promoting someone to manager needs the owner.
+    """
+    actor_role = getattr(actor, "role", None)
+    if actor_role == "owner":
+        return True
+    if not hooks.can_manage(actor_role):
+        return False
+    if target_role is None:
+        return False
+    if target_role == "owner" or hooks.can_manage(target_role):
+        # Creating a privileged account, or acting on another manager, needs the owner.
+        if target_id is None or target_role != actor_role:
+            return False
+        return str(target_id) == str(getattr(actor, "id", None))
+    return True
 
 
 def require_role(*roles: str):

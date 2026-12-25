@@ -1,4 +1,4 @@
-// W43: the "?" button on a farm screen opens its offline help page.
+// the "?" button on a farm screen opens its offline help page.
 import { Link } from "react-router";
 import { helpJob, helpText } from "../lib/help";
 import { useT } from "../lib/i18n";

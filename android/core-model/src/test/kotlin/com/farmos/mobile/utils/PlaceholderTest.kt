@@ -8,7 +8,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 /**
- * G40: hand-worked tests for Placeholder.kt — uuid5 (RFC 4122 UUIDv5 / Python uuid.uuid5)
+ * hand-worked tests for Placeholder.kt — uuid5 (RFC 4122 UUIDv5 / Python uuid.uuid5)
  * and wholeFarmAssetId. Every expected value is computed by hand in the comment.
  */
 class PlaceholderTest {

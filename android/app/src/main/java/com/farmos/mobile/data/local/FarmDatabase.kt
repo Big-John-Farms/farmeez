@@ -53,9 +53,9 @@ import com.farmos.mobile.data.local.entity.SyncOutboxEntity
 import com.farmos.mobile.data.local.entity.WeatherCacheEntity
 import com.farmos.mobile.data.local.entity.WorkerEntity
 
-const val FARM_DATABASE_VERSION = 10
+const val FARM_DATABASE_VERSION = 11
 
-// docs/01 §9 — 25 entities at version 10. Migrations from v1 onward per ChatGPT's versioning rule; never
+// docs/01 §9 — 25 entities at version 11. Migrations from v1 onward per ChatGPT's versioning rule; never
 // fallbackToDestructiveMigration() in release — a farmer's only copy of their data lives here.
 @Database(
     entities = [
@@ -179,7 +179,7 @@ abstract class FarmDatabase : RoomDatabase() {
             }
         }
 
-        // build67 / G5 audit — outbox stores the last attempt time (tried ops are never coalesced
+        // build67 / audit — outbox stores the last attempt time (tried ops are never coalesced
         // into new edits). Additive column with default 0; existing rows keep their state.
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -187,7 +187,7 @@ abstract class FarmDatabase : RoomDatabase() {
             }
         }
 
-        // G8b — generic extension row store (extension-synced rows + local upload queue).
+        // generic extension row store (extension-synced rows + local upload queue).
         // Additive table only; existing rows untouched.
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -209,7 +209,7 @@ abstract class FarmDatabase : RoomDatabase() {
             }
         }
 
-        // G22 — treatment holds ("do not sell until") synced with the Hub. Additive table
+        // treatment holds ("do not sell until") synced with the Hub. Additive table
         // only; existing rows untouched.
         val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -229,7 +229,7 @@ abstract class FarmDatabase : RoomDatabase() {
             }
         }
 
-        // G12b index audit (SRP A15 / T17) — the hot queries below scanned whole tables:
+        // index audit — the hot queries below scanned whole tables:
         // photo upload sweep (remoteState + takenAt), notification dedupe (type + relatedAssetId),
         // weather cache newest/prune (fetchedAt), active worker list (active + name).
         // Additive only: CREATE INDEX leaves every row in place.
@@ -242,6 +242,14 @@ abstract class FarmDatabase : RoomDatabase() {
             }
         }
 
+        // activity_related_assets had no index starting with assetId, so lookups and
+        // cascades by asset scanned the whole join table. Additive index only; rows untouched.
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_activity_related_assets_assetId` ON `activity_related_assets` (`assetId`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -251,7 +259,8 @@ abstract class FarmDatabase : RoomDatabase() {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9,
-            MIGRATION_9_10
+            MIGRATION_9_10,
+            MIGRATION_10_11
         )
 
     }

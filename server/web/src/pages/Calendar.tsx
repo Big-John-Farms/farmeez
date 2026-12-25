@@ -47,7 +47,7 @@ function sortWork(rows: Log[]) {
   });
 }
 
-// A4: Day / Week / Month calendar with one standard symbol set.
+// Day / Week / Month calendar with one standard symbol set.
 export function Calendar() {
   const { s, lang } = useT();
   const { user } = useUser();

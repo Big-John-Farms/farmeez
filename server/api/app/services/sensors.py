@@ -63,13 +63,13 @@ async def ingest(session: AsyncSession, serial: str, data: dict, recorded_at: da
     firmware = data.get("firmware") or data.get("firmware_ver") or data.get("fw")
 
     # One writer per serial: a brand-new device has no row to lock, so two first
-    # readings would both insert it and one would lose on the primary key (Muse P0).
+    # readings would both insert it and one would lose on the primary key.
     await session.execute(
         text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": f"sensor:{serial}"}
     )
     # Locked: two readings at the same moment must not raise the same alarm twice.
     device = await session.get(Device, serial, with_for_update=True)
-    # F1/A1: only a reading newer than the last one may change alarms, last_seen or
+    # only a reading newer than the last one may change alarms, last_seen or
     # online state. Late, repeated or out-of-order readings are dropped whole.
     if device is not None and device.last_seen is not None and now <= device.last_seen:
         await session.commit()
@@ -183,7 +183,7 @@ async def latest_value(session: AsyncSession, serial: str, point: str) -> float 
 
 
 async def close_alerts_limit_off(session: AsyncSession, serial: str, point: str, now: datetime) -> list[int]:
-    """F1/A3: turning a limit off closes its open alerts and the message says why."""
+    """turning a limit off closes its open alerts and the message says why."""
     rows = (
         await session.execute(
             select(Alert).where(

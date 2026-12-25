@@ -1076,14 +1076,15 @@ fun FarmDatePickerDialog(
     initialMillis: Long?,
     onDismiss: () -> Unit,
     onPick: (Long) -> Unit,
-    utcDate: Boolean = false
+    utcDate: Boolean = false,
+    zone: java.time.ZoneId? = null
 ) {
     val c = LocalFarmeezColors.current
     val t = LocalFarmText.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales.get(0)
-    val zone = if (utcDate) java.time.ZoneOffset.UTC else java.time.ZoneId.systemDefault()
+    val dateZone = zone ?: if (utcDate) java.time.ZoneOffset.UTC else java.time.ZoneId.systemDefault()
     val start = (initialMillis ?: System.currentTimeMillis())
-        .let { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+        .let { java.time.Instant.ofEpochMilli(it).atZone(dateZone).toLocalDate() }
     var day by remember { mutableStateOf(start.dayOfMonth) }
     var month by remember { mutableStateOf(start.monthValue) }
     var year by remember { mutableStateOf(start.year) }
@@ -1117,7 +1118,7 @@ fun FarmDatePickerDialog(
         confirmButton = {
             TextButton(onClick = {
                 val picked = java.time.LocalDate.of(year, month, safeDay)
-                    .atStartOfDay(zone).toInstant().toEpochMilli()
+                    .atStartOfDay(dateZone).toInstant().toEpochMilli()
                 onPick(picked)
             }) { Text(stringResource(R.string.date_confirm), color = c.d5tint) }
         },

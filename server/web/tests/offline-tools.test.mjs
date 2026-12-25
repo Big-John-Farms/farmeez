@@ -1,4 +1,4 @@
-// D21/M5.4: offline Support Finder checklist + local share card are self-contained
+// offline Support Finder checklist + local share card are self-contained
 // and do not auto-post. Their scripts are local same-origin files because the
 // Hub CSP allows script-src 'self' (no inline scripts or inline handlers).
 import { test } from "node:test";

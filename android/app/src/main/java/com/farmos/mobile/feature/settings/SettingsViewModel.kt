@@ -55,7 +55,7 @@ class SettingsViewModel @Inject constructor(
     val failedOps: StateFlow<List<FailedSyncOp>> = syncStatusRepository.failedOps
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** G26: "Try again" on a failed item puts that op back to PENDING (next sync retries it). */
+    /** "Try again" on a failed item puts that op back to PENDING (next sync retries it). */
     fun retryFailed(opId: String) = viewModelScope.launch {
         syncStatusRepository.retryFailed(opId)
     }

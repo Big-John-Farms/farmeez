@@ -108,7 +108,7 @@ class SeedDataInitializer @Inject constructor(
         )
     }
 
-    /** Demo: sample farm data with no Hub account or credentials.
+    /** store demo: sample farm data with no Hub account or credentials.
      * Returns false when the phone already has farm data: demo must never be
      * entered over real records (its exit would then delete them). */
     suspend fun seedDemo(): Boolean {

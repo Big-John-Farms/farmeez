@@ -1,4 +1,4 @@
-"""Stock moves and levels (B1.1/S3).
+"""Stock moves and levels.
 
 One stock number: the moves are the truth and the item's amount is rebuilt from
 them. A count below zero is kept and flagged ("count this item"), never refused:

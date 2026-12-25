@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * B6: keeps the just-saved recording deletable for 10 seconds after the Record screen has
+ * keeps the just-saved recording deletable for 10 seconds after the Record screen has
  * already navigated back to Today (the RecordAmount ViewModel is cleared by that hop).
  */
 @Singleton
@@ -29,16 +29,16 @@ class RecordUndoManager @Inject constructor(
     private val photoStorage: PhotoStorageManager,
     private val database: FarmDatabase
 ) {
-    data class PendingUndo(val activityId: String)
+    data class PendingUndo(val activityId: String, val messageRes: Int? = null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _undo = MutableStateFlow<PendingUndo?>(null)
     val undo: StateFlow<PendingUndo?> = _undo.asStateFlow()
     private var timer: Job? = null
 
-    fun offer(activityId: String) {
+    fun offer(activityId: String, messageRes: Int? = null) {
         timer?.cancel()
-        _undo.value = PendingUndo(activityId)
+        _undo.value = PendingUndo(activityId, messageRes)
         timer = scope.launch {
             delay(10_000)
             if (_undo.value?.activityId == activityId) _undo.value = null

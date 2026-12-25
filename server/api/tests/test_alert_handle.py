@@ -1,4 +1,4 @@
-"""Finishing an alert like a task (Hub feedback round 1, B1)."""
+"""Finishing an alert like a task (Hub feedback round 1)."""
 
 import asyncio
 import uuid

@@ -25,6 +25,8 @@ type OverviewSummary = {
   alerts: { open: number; critical: number };
 };
 
+import type { ReviewRow } from "../lib/reviews";
+
 export function Overview() {
   const { s, lang } = useT();
   const { user } = useUser();
@@ -44,6 +46,8 @@ export function Overview() {
   const holds = useLoad(() => api<HoldRow[]>("/api/treatment-holds?active_only=true"), [], []);
   // Phones are a manager's business; a worker simply has no phone list.
   const phones = useLoad(() => (manager ? api<PhoneRow[]>("/api/pair/devices") : Promise.resolve([] as PhoneRow[])), [manager], []);
+  // Kept records whose money waits for a decision.
+  const reviews = useLoad(() => (manager ? api<ReviewRow[]>("/api/reviews") : Promise.resolve([] as ReviewRow[])), [manager], ["log"]);
   const [open, setOpen] = useState<Log | null>(null);
   const tp = useTaskPanel((t) => setOpen(t));
   const [finishing, setFinishing] = useState<{ alert: Alert; title: string; sub: string; stock: boolean } | null>(null);
@@ -104,6 +108,11 @@ export function Overview() {
       sub: [h.product_name, h.asset_code].filter(Boolean).join(" · "),
       to: "/holds", action: s.checkHold,
     });
+  if (reviews.data?.length)
+    needs.push({
+      kind: "review", key: "reviews", tone: "warn", icon: "money", title: s.pleaseCheckCount.replace("{n}", String(reviews.data.length)),
+      sub: s.pleaseCheckWhy, to: "/please-check", action: s.pleaseCheck,
+    });
   for (const a of low) {
     const d = innerDetails(a);
     const al = (alerts.data ?? []).find((x) => x.device_serial === `stock:${a.id}` && !x.resolved_at);
@@ -152,7 +161,7 @@ export function Overview() {
   const urgent = ordered.filter((n) => n.tone === "bad").length;
   // A failed or not-yet-loaded check is unknown, never all-clear. useLoad keeps
   // last data on error and clears the error on success, so retry recovers.
-  const critical = [alerts, tasks, assets, devices, summary, holds, ...(manager ? [health, phones] : [])];
+  const critical = [alerts, tasks, assets, devices, summary, holds, ...(manager ? [health, phones, reviews] : [])];
   const checkedAt = critical.reduce<number | null>((max, x) => (x.at != null && (max == null || x.at > max) ? x.at : max), null);
   const time = checkedAt != null ? new Date(checkedAt).toLocaleTimeString(lang === "th" ? "th-TH-u-ca-gregory" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : null;
   const checkFailed = critical.some((x) => x.error);

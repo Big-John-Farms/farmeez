@@ -111,7 +111,7 @@ fun TodayScreen(
                     )
                 }
             }
-            // HC2: unpaired phones get one clear way into Hub pairing (dismissable).
+            // unpaired phones get one clear way into Hub pairing (dismissable).
             if (!prefs.demoMode && !hubStatus.paired && !prefs.hubCardDismissed) {
                 D5Group(Modifier.padding(top = 12.dp)) {
                     D5Row(
@@ -169,7 +169,7 @@ fun TodayScreen(
                     }
                 }
             }
-            // G21: work first (late, to do, done); Upcoming and Recent sit below the work.
+            // work first (late, to do, done); Upcoming and Recent sit below the work.
             if (extra.upcoming.isNotEmpty()) {
                 D5SectionHeader(stringResource(R.string.calendar_upcoming))
                 D5Group {
@@ -204,7 +204,7 @@ fun TodayScreen(
                     }
                 }
             }
-            // G21 (SRP A2.1): counts last, after the work and the below-the-fold lists.
+            // counts last, after the work and the below-the-fold lists.
             D5SectionHeader(stringResource(R.string.d5_farm_today))
             D5Group {
                 D5Row(
@@ -246,7 +246,11 @@ fun TodayScreen(
         }
         D5UndoBar(
             visible = undo != null || recordUndo != null,
-            message = stringResource(R.string.d5_saved),
+            message = if (undo == null && recordUndo?.messageRes != null) {
+                stringResource(recordUndo!!.messageRes!!)
+            } else {
+                stringResource(R.string.d5_saved)
+            },
             undoLabel = stringResource(R.string.d5_undo),
             onUndo = {
                 if (undo != null) viewModel.undoFinish() else viewModel.undoRecord()

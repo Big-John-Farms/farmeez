@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * A2.7 (G31) folder-backup rules without Android: file names, the 7-day reminder edge and
+ * folder-backup rules without Android: file names, the 7-day reminder edge and
  * the weekly decision. The boundary is tested at 23:59:59 and 00:00:00 of the seventh day.
  */
 class PhoneBackupTest {

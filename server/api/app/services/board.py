@@ -1,4 +1,4 @@
-"""TV board data: one read-only payload for the wall screen (plan M3.3 / W2b).
+"""TV board data: one read-only payload for the wall screen.
 
 The board shows what a farmer needs from across the room: what needs
 attention, today's work with people and done times, power and water, the
@@ -159,7 +159,7 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
         .order_by(Log.due_date, Log.due_time.asc().nulls_last(), Log.title)
         .limit(60)
     )).scalars().all())
-    # F2/B2: jobs are tasks (they carry a due date), not every record logged today.
+    # jobs are tasks (they carry a due date), not every record logged today.
     done_today = list((await session.execute(
         select(Log)
         .where(
@@ -217,7 +217,7 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
             "severity": limits[2] if limits else None,
             "limits_on": limits is not None,
         }
-        # F2/A5: interval first, then stale, then status — worked out once, in order.
+        # interval first, then stale, then status — worked out once, in order.
         # (Before: stale used a 300 s default before the interval was known, and the
         # status was never recomputed after the interval arrived.)
         row["interval_s"] = (r.recorded_at - prev).total_seconds() if prev is not None else None
@@ -296,6 +296,8 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
             continue
         if qty is not None and minimum is not None and qty < minimum:
             low_stock.append({"name": _asset_name(a, lang), "quantity": qty, "unit": d.get("unit") or "", "minimum": minimum})
+    # The emptiest first; a zero limit is only passed by a count below zero.
+    low_stock.sort(key=lambda item: item["quantity"] / item["minimum"] if item["minimum"] > 0 else -1)
     for item in low_stock[:3]:
         # Always show the item itself: a low-stock alert row is not guaranteed
         # to be on the board (it was skipped silently before).
@@ -399,7 +401,7 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
         "harvest": harvest[:6],
         "cards": cards,
         "counts": counts,
-        "cameras": [],  # cameras arrive with W2c; the screen is skipped until then
+        "cameras": [],  # cameras arrive with; the screen is skipped until then
         # The TV token is shared-room read-only: no farm or asset GPS here. The
         # console map page reads those from /api/settings and /api/assets.
         "map": {

@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 class BackupV4RestoreTest {
     @Before
     fun requireSupportedHost() {
-        // D8: MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
+        // MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
         Assume.assumeFalse(
             "Room migration fixture requires a POSIX host path",
             System.getProperty("os.name").orEmpty().startsWith("Windows")
@@ -160,7 +160,7 @@ class BackupV4RestoreTest {
         val newer = File(context.cacheDir, "newer-backup.zip")
         ZipOutputStream(FileOutputStream(newer)).use { zip ->
             zip.putNextEntry(ZipEntry("database.db"))
-            zip.write(backup.readBytes()) // any bytes; schema check runs after the zip read
+            zip.write(backup.readBytes()) // 
             zip.closeEntry()
             zip.putNextEntry(ZipEntry("settings.json"))
             zip.write("""{"schemaVersion":${FARM_DATABASE_VERSION + 1}}""".toByteArray())

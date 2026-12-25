@@ -1,4 +1,4 @@
-"""Farm-day helper (M1C F4/A10): one place that turns timestamps into the farm's date."""
+"""Farm-day helper: one place that turns timestamps into the farm's date."""
 
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo

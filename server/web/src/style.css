@@ -187,7 +187,7 @@ label.photo-btn { flex: 0 0 auto; flex-direction: row; margin: 0; min-height: 46
 .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: var(--on-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; }
 .pin { font-size: 1.8rem; letter-spacing: 0.5em; text-align: center; }
 
-/* H5 desktop console layout (min-width 1024) and TV board */
+/* desktop console layout (min-width 1024) and TV board */
 .shell { display: flex; max-width: none; margin: 0; padding: 0; }
 .sidebar {
   width: 232px; flex: none; min-height: 100vh; position: sticky; top: 0; align-self: flex-start;
@@ -300,12 +300,12 @@ label { font-size: 15px; color: var(--muted); }
 .side-brand img { max-width: 200px; }
 .board { background: #07170A; color: #F4F0E3; }
 
-/* HC2: pairing QR on the Phones page */
+/* pairing QR on the Phones page */
 .pair-card { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .pair-qr { width: min(320px, 80vw); height: auto; background: #fff; border-radius: 10px; padding: 8px; }
 .pair-code { font-size: 28px; font-weight: 700; letter-spacing: 4px; }
 
-/* HC4: item detail extras, archive Undo toast, list count */
+/* item detail extras, archive Undo toast, list count */
 .count { font-size: 14px; font-weight: 400; margin-left: 6px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 40; }
 .toast .btn { color: var(--bg); }
@@ -314,7 +314,7 @@ label { font-size: 15px; color: var(--muted); }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .plain { list-style: none; padding: 0; margin: 4px 0; }
 
-/* HC8 overview rows and sensor tiles */
+/* overview rows and sensor tiles */
 .count-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .count-row:last-child { border-bottom: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
@@ -326,14 +326,14 @@ label { font-size: 15px; color: var(--muted); }
 .profit-bar i { display: block; height: 100%; background: var(--primary); }
 .profit-bar i.warn { background: var(--red, #d0563a); }
 
-/* HC6 farm map: tiles draw on top; the grid stays visible when offline. */
+/* farm map: tiles draw on top; the grid stays visible when offline. */
 .map-canvas { height: min(70vh, 640px); border-radius: var(--radius); overflow: hidden;
   background-color: var(--surface);
   background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 40px 40px; }
 .map-pin-house { color: #2e7d32; }
 
-/* HC7 calendar: Monday-first month grid, dots for tasks and planned dates. */
+/* calendar: Monday-first month grid, dots for tasks and planned dates. */
 .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 4px; text-align: center; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .cal-cell { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -345,7 +345,7 @@ label { font-size: 15px; color: var(--muted); }
 .cal-dots { font-size: 11px; letter-spacing: 2px; color: var(--primary); }
 .cal-cell.sel .cal-dots { color: inherit; }
 
-/* M1: console frame and shared parts */
+/* console frame and shared parts */
 /* --money-in / --money-out come from the theme tokens (tools/tokens_to_css.py) */
 .ic { flex: none; }
 .shell .sidebar { height: 100vh; overflow-y: auto; gap: 8px; }
@@ -477,7 +477,7 @@ select, input, textarea, label { min-width: 0; max-width: 100%; }
 .card.alert.waiting { opacity: 0.85; }
 @media (max-width: 520px) { .alert-choices { grid-template-columns: minmax(0, 1fr); } }
 /* ===== Helper A (feedback round 1): language button, themes, calendar, work symbols ===== */
-/* A1 language button */
+/* language button */
 .lang-switch { display: inline-flex; flex: none; gap: 3px; padding: 3px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); }
 .lang-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px;
   background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
@@ -505,7 +505,7 @@ select, input, textarea, label { min-width: 0; max-width: 100%; }
   .topbar .lang-switch button.on span { display: none; }
 }
 
-/* A2 themes: logo plate, theme picker, the Fun-theme strip */
+/* themes: logo plate, theme picker, the Fun-theme strip */
 :root { --bunting: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='18' viewBox='0 0 80 18'%3E%3Cpath d='M0 1.5h80' stroke='%23ffffff' stroke-opacity='.7' stroke-width='1.6'/%3E%3Cpath d='M3 1.5h15l-7.5 14z' fill='%23FF4FA3'/%3E%3Cpath d='M23 1.5h15l-7.5 14z' fill='%23FFD21F'/%3E%3Cpath d='M43 1.5h15l-7.5 14z' fill='%2320D3CE'/%3E%3Cpath d='M63 1.5h15l-7.5 14z' fill='%23FF8A1F'/%3E%3C/svg%3E"); }
 .side-brand img, .wordmark, .board-logo { border-radius: 14px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
 :root:is([data-theme="fun"], [data-theme="songkran"], [data-theme="loykrathong"], [data-theme="nightmarket"], [data-theme="muaythai"]) .sidebar::before { content: ""; flex: none; height: 18px; margin: -18px -12px -2px; background: var(--bunting) repeat-x left center / 80px 18px; }
@@ -532,7 +532,7 @@ select, input, textarea, label { min-width: 0; max-width: 100%; }
 .theme-demo u { width: 20px; height: 20px; border-radius: 50%; background: var(--status-ok); margin-left: auto; text-decoration: none; }
 :root[data-mode="light"] .card, :root[data-mode="light"] .person { border: 1px solid var(--line); }
 
-/* A3 work symbols */
+/* work symbols */
 .wsym { display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle; color: var(--wc); padding: 2px; border-radius: 8px;
   background: color-mix(in srgb, var(--wc) 15%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--wc) 45%, transparent); line-height: 0; }
 .wsym.planned { border-style: dashed; background: transparent; }
@@ -543,7 +543,7 @@ select, input, textarea, label { min-width: 0; max-width: 100%; }
 .wlegend ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; }
 .wlegend li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; }
 
-/* A4 calendar day / week / month (helper A) */
+/* calendar day / week / month (helper A) */
 .cal-nav { flex-wrap: wrap; gap: 6px; }
 .cal-titlebar h2 { margin: 12px 0 6px; font-size: 20px; }
 .cal-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 8px 0 4px; text-align: center; }
@@ -627,14 +627,14 @@ a.cal-title:hover { text-decoration: underline; }
   .cal-cell { min-height: 70px; }
 }
 
-/* C1 cartoon item pictures (helper C) */
+/* cartoon item pictures (helper C) */
 .item-pic { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; background: transparent; }
 .item-pic svg { width: 100%; height: 100%; display: block; }
 .item-pic .photo { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-/* A4: full titles wrap in day lists; long titles stay readable on phones. */
+/* full titles wrap in day lists; long titles stay readable on phones. */
 .cal-daybelow .cal-title, .cal-day .cal-title { white-space: normal; overflow-wrap: anywhere; }
 
-/* C: item page, care card, farm locator and plot finder (C2-C4) */
+/* C: item page, care card, farm locator and plot finder */
 .c2-page { max-width: 1220px; }
 .c2-hero { display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); gap: 22px; align-items: start; }
 .c2-pic { width: 100%; max-width: 420px; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden; background: var(--raised); border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; }
@@ -900,7 +900,7 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
   .report-actions .btn { flex: 1 1 100%; }
 }
 
-/* ===== Helper B (feedback round 1): TV board (plan M3.3 / W2b) ===== */
+/* ===== Helper B (feedback round 1): TV board ===== */
 .board-tv { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.7em;
   padding: 1.1em 1.3em 0.6em; background: var(--bg); color: var(--ink);
   font-size: clamp(28px, 1.5vw, 64px); line-height: 1.22; overflow: hidden; }
@@ -1051,7 +1051,7 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
   .btv-hint, .btv-when span { display: none; }
 }
 
-/* S4 shared form parts, data table and settings panels */
+/* shared form parts, data table and settings panels */
 .ui-form { display: flex; flex-direction: column; gap: 12px; }
 .ui-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ui-form-grid.one { grid-template-columns: minmax(0, 1fr); }
@@ -1072,7 +1072,7 @@ textarea.ui-input { min-height: 86px; resize: vertical; }
 .ui-dt-table th { color: var(--muted); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .ui-dt-sort { background: none; border: 0; color: inherit; font: inherit; padding: 4px 0; min-height: 32px; cursor: pointer; }
 .ui-dt-card { display: none; }
-/* R3: the sales table carries many columns; keep numbers and names whole on desk screens. */
+/* the sales table carries many columns; keep numbers and names whole on desk screens. */
 .sales-page .ui-dt-table th, .sales-page .ui-dt-table td { white-space: nowrap; overflow-wrap: normal; padding: 6px 4px; }
 .sales-page .ui-dt-table th { font-size: 0.72rem; }
 .sales-page .ui-dt-table td { font-size: 0.8rem; }
@@ -1103,11 +1103,11 @@ textarea.ui-input { min-height: 86px; resize: vertical; }
   .ui-summary-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* S4: keep legacy extension tables inside their shared cards */
+/* keep legacy extension tables inside their shared cards */
 .ui-card .table { width: 100%; }
 .ui-card .table td:last-child { display: table-cell; }
 
-/* ===== F7: shared History filters, care plans, people at 390, touch targets ===== */
+/* =====: shared History filters, care plans, people at 390, touch targets ===== */
 .ui-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .ui-filters .ui-input { flex: 1 1 150px; width: auto; min-width: 0; font-size: 15px; padding: 8px 10px; }
 .ui-filters input[type="date"] { flex: 0 1 165px; }
@@ -1472,7 +1472,7 @@ button.avatar { min-width: 44px; min-height: 44px; }
 button.cal-num4 { min-height: 44px; }
 button.cal-quad { min-height: 44px; }
 
-/* W43: offline help pages, one for each farm job. */
+/* offline help pages, one for each farm job. */
 .help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .help-card { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-height: 44px; color: var(--ink); text-decoration: none; }
 .help-card:hover { border-color: var(--primary); }

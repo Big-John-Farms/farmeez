@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G40: hand-worked tests for GeoJson.kt — GeoJsonCodec (encode/decode round trip)
+ * hand-worked tests for GeoJson.kt — GeoJsonCodec (encode/decode round trip)
  * and ringAreaSquareMeters (spherical excess area, same formula as the Hub).
  * Every expected value is computed by hand in the comment.
  */
@@ -58,7 +58,7 @@ class GeoJsonCodecTest {
         )
         val area = ringAreaSquareMeters(ring)
         assertNotNull(area)
-        assertEquals(12363718145.18, area!!, 1000.0) // within 1 km²
+        assertEquals(12363718145.18, area!!, 1000.0) // 
     }
 
     // ringAreaSquareMeters: tiny 0.001-degree box near origin
@@ -73,7 +73,7 @@ class GeoJsonCodecTest {
         )
         val area = ringAreaSquareMeters(ring)
         assertNotNull(area)
-        assertEquals(12364.3459, area!!, 1.0) // within 1 sq m
+        assertEquals(12364.3459, area!!, 1.0) // 
     }
 
     // ringAreaSquareMeters: fewer than 3 points -> null

@@ -1,4 +1,4 @@
-// D23 worker item permissions (web UI): non-managers cannot create or edit
+// worker item permissions (web UI): non-managers cannot create or edit
 // items, add an item photo, or archive; they get a limited condition+notes
 // panel whose PATCH body carries only those two keys.
 import { test } from "node:test";

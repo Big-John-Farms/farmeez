@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G40: hand-worked tests for HubHttpClient.kt — HubJson config and factory functions.
+ * hand-worked tests for HubHttpClient.kt — HubJson config and factory functions.
  */
 class HubHttpClientTest {
 
@@ -59,6 +59,6 @@ class HubHttpClientTest {
         }
         assertNotNull(api)
         // tokenProvider is stored and called on first request; just verify it's set
-        assertEquals(0, tokenCalls) // not called yet
+        assertEquals(0, tokenCalls) // 
     }
 }

@@ -110,6 +110,9 @@ class Hooks:
         # Called after a new sale is saved and before the commit:
         # hook(session, sale, user) -> None
         self.sale_created: list[Any] = []
+        # Called before a removed cash entry is restored: hook(session, entry, user).
+        # Raise HTTPException to refuse the restore.
+        self.cash_entry_restore: list[Any] = []
 
     def allowed_roles(self) -> set[str]:
         return {"owner"} | {role.name for role in self.user_roles}
@@ -123,6 +126,8 @@ class Hooks:
 
 hooks = Hooks()
 loaded_extensions: list[Extension] = []
+extension_load_failed: bool = False
+extension_upgrade_failed: bool = False
 
 
 async def run_extension_migrations() -> None:
@@ -131,13 +136,17 @@ async def run_extension_migrations() -> None:
     Core startup calls this; with no extension registered it does nothing.
     Each runner may be a plain callable or a coroutine function. A failing
     runner is logged and does not stop the core from starting."""
+    global extension_upgrade_failed
+    failed = False
     for runner in hooks.migration_runners:
         try:
             result = runner()
             if inspect.isawaitable(result):
                 await result
         except Exception:  # noqa: BLE001 - core must start even if an extension migration fails
+            failed = True
             log.exception("extension migration runner failed")
+    extension_upgrade_failed = failed or extension_load_failed
 
 
 def pairing_allowed(user: Any, action: str) -> bool:
@@ -169,6 +178,7 @@ def _entry_point_extensions():
 
 def load_extensions(app: FastAPI) -> list[Extension]:
     """Discover and register extensions. Missing extensions leave core alone."""
+    global extension_load_failed
     if loaded_extensions:
         return list(loaded_extensions)
     for ext in _entry_point_extensions():
@@ -177,6 +187,7 @@ def load_extensions(app: FastAPI) -> list[Extension]:
             ext.register(app, hooks)
         except Exception:  # noqa: BLE001 - log and keep core running
             log.exception("extension %s failed to register", name)
+            extension_load_failed = True
             continue
         loaded_extensions.append(ext)
         log.info("loaded extension %s (capabilities: %s)", name, ",".join(sorted(ext.capabilities)))

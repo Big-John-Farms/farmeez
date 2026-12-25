@@ -41,7 +41,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * SRP A3.3: "no typing lost when turned". ViewModel form fields are stored in
+ * "no typing lost when turned". ViewModel form fields are stored in
  * SavedStateHandle; recreating each ViewModel from a copy of the saved handle mirrors what
  * Android does on activity/configuration recreation and process death. Private
  * QuickLogViewModel/TaskRepository wiring mirrors the existing QuickLogRecordFlowTest.

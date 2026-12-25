@@ -1,6 +1,6 @@
-"""H47 security pass proofs: hostile uploads, QR/code pages, sign-in throttle.
+"""security pass proofs: hostile uploads, QR/code pages, sign-in throttle.
 
-The concurrent-throttle cases are regressions for the H47 fix: before it, 20
+The concurrent-throttle cases are regressions for the fix: before it, 20
 parallel wrong PINs/passwords/codes were all tried (20 x 401); now only the
 FREE_TRIES allowed attempts run and the rest get 429 at once.
 """

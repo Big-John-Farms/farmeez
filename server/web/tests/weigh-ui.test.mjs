@@ -1,4 +1,4 @@
-// Weighing samples UI (M4.3/I15): the item weighing section, its trend table
+// Weighing samples UI: the item weighing section, its trend table
 // and the manager-only add form. Static checks only: the strings and wiring
 // that keep workers read-only and validate count and weight before saving.
 import { test } from "node:test";

@@ -1,4 +1,4 @@
-// Pure rules for the crop plan page (W21): progress, the next job and dates.
+// Pure rules for the crop plan page: progress, the next job and dates.
 // No React and no fetch here, so the rules can be tested on their own.
 
 export type CropJob = {

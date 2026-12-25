@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 /**
- * G26 proof: the refusal catalog covers EVERY code the Hub sync service sends, every code
+ * proof: the refusal catalog covers EVERY code the Hub sync service sends, every code
  * has its own plain-word sentence, and an unknown code falls back to one generic sentence.
  * The codes were read from the Hub's services/sync.py on 2026-12-23 (SyncReject(...) codes
  * plus the {"code": ...} error payloads: code_reassigned, conflict, error).

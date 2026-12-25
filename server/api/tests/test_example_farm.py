@@ -1,4 +1,4 @@
-"""W28b: the example farm is labeled, added once, and removed without touching real records."""
+"""the example farm is labeled, added once, and removed without touching real records."""
 
 import asyncio
 

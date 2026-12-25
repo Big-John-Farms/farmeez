@@ -1,4 +1,4 @@
-"""One simple crop plan and its dated jobs (H21)
+"""One simple crop plan and its dated jobs
 
 Revision ID: 0015_crop_plans
 Revises: 0013_schedule_deleted

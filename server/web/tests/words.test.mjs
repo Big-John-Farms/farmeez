@@ -1,4 +1,4 @@
-// F6/B5-B11 checks in the web test suite: person names go through personName,
+// checks in the web test suite: person names go through personName,
 // the Thai word list is applied, and English text is American English.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -76,7 +76,7 @@ test("English text on screen and in exports is American English", () => {
     });
   };
   for (const path of files(ROOT, [".ts", ".tsx", ".css"])) {
-    if (path.endsWith(join("lib", "values.ts"))) continue; // unit input aliases (litre), not shown on screen
+    if (path.endsWith(join("lib", "values.ts"))) continue; // 
     scan(path, path);
   }
   const logs = readFileSync(join(API, "routers", "logs.py"), "utf8");

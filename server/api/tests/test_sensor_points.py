@@ -1,4 +1,4 @@
-"""B3 sensor card support: point names/units, latest interval and device labels."""
+"""sensor card support: point names/units, latest interval and device labels."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
@@ -49,7 +49,7 @@ async def test_previous_reading_is_the_second_distinct_timestamp(client, owner):
     assert r.status_code == 201, r.text
     rows = [x for x in (await client.get("/api/sensors/latest", headers=owner)).json()
             if x["serial"] == "PREV_KIT" and x["point"] == "ph"]
-    # F1/A1 drops the repeated timestamp, so only the newest distinct reading is stored.
+    # drops the repeated timestamp, so only the newest distinct reading is stored.
     assert len(rows) == 1, rows
     row = rows[0]
     assert row["value"] == 6.3 and row["recorded_at"].startswith((t0 + timedelta(minutes=2)).isoformat()[:19])
@@ -57,7 +57,7 @@ async def test_previous_reading_is_the_second_distinct_timestamp(client, owner):
     assert row["interval_s"] == 60.0
 
     # Legacy data can still contain two rows at the same newest timestamp (before the
-    # F1/A1 guard). The query must return exactly one row per point, newest id first.
+    # guard). The query must return exactly one row per point, newest id first.
     from app.db import SessionLocal
     from app.models import Reading
     from app.services import sensors as sensor_service
@@ -164,7 +164,7 @@ def test_demo_sensor_kit_modes():
 
 async def test_two_first_readings_for_a_new_serial_do_not_collide(client):
     """A brand-new device has no row to lock: without the per-serial advisory
-    lock both requests insert it and one loses on the primary key (Muse P0)."""
+    lock both requests insert it and one loses on the primary key."""
     t0 = datetime.now(UTC)
     first, second = await asyncio.gather(
         client.post("/api/sensors", headers=INGEST, json={

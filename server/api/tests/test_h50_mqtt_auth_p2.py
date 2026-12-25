@@ -1,10 +1,10 @@
-"""H50: H41 auth/broker P2 bundle.
+""" auth/broker bundle.
 
 Covers:
-- repeatable Mosquitto entrypoint rebuild + reload + exit-status behavior
-- create_login does not commit DB row when broker files cannot be written
-- create_login refuses silently-missing MQTT_AUTH_DIR (not silent)
-- login_created_at is refreshed when a login is replaced
+repeatable Mosquitto entrypoint rebuild + reload + exit-status behavior
+create_login does not commit DB row when broker files cannot be written
+create_login refuses silently-missing MQTT_AUTH_DIR (not silent)
+login_created_at is refreshed when a login is replaced
 """
 
 import os

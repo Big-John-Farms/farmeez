@@ -59,7 +59,7 @@
     <string name="theme_loykrathong">ลอยกระทง</string>
     <string name="theme_nightmarket">ตลาดนัด</string>
     <string name="theme_muaythai">มวยไทย</string>
-    <!-- TH-REVIEW: display preference names (WP-T1) -->
+    <!-- TH-REVIEW: display preference names (WP) -->
     <string name="settings_mode">โหมด</string>
     <string name="mode_dark">มืด</string>
     <string name="mode_light">สว่าง</string>
@@ -399,9 +399,9 @@
     <string name="d5_read_aloud">อ่านให้ฟัง</string>
     <string name="d5_less">ลด</string>
     <string name="d5_more">เพิ่ม</string>
-    <!-- TH-REVIEW: G9 strings below need native-speaker check -->
-    <!-- TH-REVIEW: G8 strings below need native-speaker check -->
-    <!-- TH-REVIEW: G7 strings below need native-speaker check -->
+    <!-- TH-REVIEW: strings below need native-speaker check -->
+    <!-- TH-REVIEW: strings below need native-speaker check -->
+    <!-- TH-REVIEW: strings below need native-speaker check -->
     <string name="task_start">เริ่มงาน</string>
     <!-- TH-REVIEW -->
     <string name="task_record_feed">บันทึกการอาหาร</string>
@@ -503,12 +503,12 @@
     <string name="backup_saved">บันทึกสำเนาข้อมูลสำรองแล้ว</string>
     <string name="backup_import_error">อ่านไฟล์สำรองไม่สำเร็จ: %1$s</string>
     <string name="backup_save_error">บันทึกไฟล์สำรองไม่สำเร็จ: %1$s</string>
-    <!-- TH-REVIEW: A5 restore dialog shows items, records and date -->
+    <!-- TH-REVIEW: restore dialog shows items, records and date -->
     <string name="backup_restore_checking">กำลังตรวจสอบข้อมูลสำรอง…</string>
     <string name="backup_restore_contents">ภายใน: %1$d รายการ, %2$d บันทึก. สร้างเมื่อ %3$s</string>
     <string name="backup_restore_zero_records">ข้อมูลสำรองนี้มี 0 บันทึก การกู้คืนจะแทนที่ทั้งหมดด้วยข้อมูลสำรองว่าง</string>
     <string name="backup_restore_refused">ไม่สามารถกู้คืนข้อมูลสำรองนี้ได้: %1$s</string>
-    <!-- TH-REVIEW: G31 phone backup to a folder -->
+    <!-- TH-REVIEW: phone backup to a folder -->
     <string name="phone_backup_section">สำรองข้อมูลลงโฟลเดอร์</string>
     <string name="phone_backup_hint">เลือกโฟลเดอร์ในเครื่องนี้ การ์ด SD หรือไดรฟ์ USB ระบบจะเขียนไฟล์สำรองใหม่ลงที่นั่นทุกสัปดาห์</string>
     <string name="phone_backup_no_folder">ยังไม่ได้เลือกโฟลเดอร์</string>
@@ -582,7 +582,7 @@
         <item>ชิ้น</item>
     </string-array>
 
-    <!-- G4: Farmeez Hub pairing (TH-REVIEW) -->
+    <!-- Farmeez Hub pairing (TH-REVIEW) -->
     <string name="settings_section_hub">ฟาร์มีซ ฮับ</string>
     <string name="hub_not_paired">ยังไม่ได้จับคู่</string>
     <string name="hub_connect_title">เชื่อมต่อ Farmeez Hub</string>
@@ -638,7 +638,7 @@
     <string name="hub_pair_scanning">กำลังเชื่อมต่อกับฮับ…</string>
     <string name="hub_pair_saving">กำลังจับคู่…</string>
 
-    <!-- G5: sync status, first-sync dialog, settings Hub details (TH-REVIEW) -->
+    <!-- sync status, first-sync dialog, settings Hub details (TH-REVIEW) -->
     <string name="hub_last_sync">ซิงก์ล่าสุด: %1$s</string>
     <string name="hub_never_synced">ยังไม่ได้ซิงก์</string>
     <string name="hub_waiting_count">รอส่ง: %1$d</string>
@@ -727,7 +727,7 @@
     <string name="workers_hub_subtitle">คนงาน ข้อมูลติดต่อ รูปภาพ และค่าจ้าง</string>
     <string name="cash_photo_added">เพิ่มรูปใบเสร็จแล้ว</string>
     <string name="money_worker_blocked">การเงินสำหรับเจ้าของฟาร์มหรือผู้จัดการเท่านั้น</string>
-    <!-- G26: plain-word refusal sentences (the raw "code: detail" never reaches the screen) -->
+    <!-- plain-word refusal sentences (the raw "code: detail" never reaches the screen) -->
     <!-- TH-REVIEW -->
     <string name="refusal_already_done">การเปลี่ยนแปลงนี้ทำเหมือนกับที่ทำบนฮับแล้ว</string>
     <!-- TH-REVIEW -->
@@ -758,7 +758,7 @@
     <string name="refusal_error">ฮับไม่สามารถบันทึกบันทึกนี้ได้</string>
     <!-- TH-REVIEW -->
     <string name="refusal_unknown">ฮับไม่สามารถรับบันทึกนี้ได้</string>
-    <!-- G22: hold and weighing sync refusal sentences -->
+    <!-- hold and weighing sync refusal sentences -->
     <!-- TH-REVIEW -->
     <string name="refusal_hold_shorter">ฮับคงวันที่เว้นระยะยาที่นานกว่าไว้</string>
     <!-- TH-REVIEW -->
@@ -769,7 +769,7 @@
     <string name="refusal_day_mismatch">บันทึกนี้เป็นของวันอื่นบนฮับ</string>
     <!-- TH-REVIEW -->
     <string name="refusal_period_closed">งวดเงินนี้ปิดอยู่บนฮับ ระบบจะส่งให้ภายหลัง</string>
-    <!-- G22: treatment holds on the phone ("do not sell until") -->
+    <!-- treatment holds on the phone ("do not sell until") -->
     <!-- TH-REVIEW -->
     <string name="hold_section_title">ห้ามขายจนถึง</string>
     <!-- TH-REVIEW -->
@@ -826,6 +826,10 @@
     <string name="hold_blocking_question">ต้องการบันทึก %1$s นี้ต่อไปหรือไม่?</string>
     <!-- TH-REVIEW -->
     <string name="hold_record_anyway">บันทึกต่อไป</string>
+    <!-- TH-REVIEW -->
+    <string name="record_saved_hold_review">บันทึกไว้ให้เจ้าของตรวจสอบแล้ว สัตว์ไม่ได้ถูกขายและยังไม่มีการเพิ่มเงิน</string>
+    <!-- TH-REVIEW -->
+    <string name="record_saved_owner_wait">บันทึกแล้ว รอเจ้าของตรวจสอบ</string>
     <!-- TH-REVIEW -->
     <string name="hold_output_meat">เนื้อ</string>
     <!-- TH-REVIEW -->
@@ -918,7 +922,7 @@
     <string name="weigh_error_note_long">หมายเหตุยาวเกินไป</string>
     <!-- TH-REVIEW -->
     <string name="weigh_error_exists">การชั่งนี้ถูกบันทึกไว้แล้วด้วยตัวเลขอื่น</string>
-    <!-- TH-REVIEW: G24 harvest and simple sale -->
+    <!-- TH-REVIEW: harvest and simple sale -->
     <string name="activity_sale_quantity">จำนวนที่ขาย</string>
     <string name="activity_sale_money">เงินที่ได้รับ (บาท)</string>
     <string name="activity_save_sale_quantity">กรอกจำนวนที่ขาย (มากกว่าศูนย์)</string>
@@ -933,12 +937,12 @@
     <string name="sale_oversell_heads_body">กลุ่มนี้มีสัตว์เพียง %1$d ตัว จะขาย %2$d ตัวต่อหรือไม่</string>
     <string name="sale_oversell_confirm">ขายต่อ</string>
 
-    <!-- TH-REVIEW: G32 pictures, listen, large text, screen reader -->
+    <!-- TH-REVIEW: pictures, listen, large text, screen reader -->
     <string name="task_listen">ฟัง</string>
     <string name="photos_view">ดูรูปภาพ</string>
     <string name="calendar_prev_month">เดือนก่อนหน้า</string>
     <string name="calendar_next_month">เดือนถัดไป</string>
 
-    <!-- TH-REVIEW: G33 tablet two panels -->
+    <!-- TH-REVIEW: tablet two panels -->
     <string name="two_pane_choose_job">เลือกงานเพื่อดูรายละเอียด</string>
 </resources>

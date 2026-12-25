@@ -1,6 +1,6 @@
-"""TV board payload (plan M3.3 / W2b). Read-only: any signed-in user, including a
+"""TV board payload. Read-only: any signed-in user, including a
 read-only TV device token, can read it; nothing else is exposed, except the one
-narrow "I am going" write below (F1/B4)."""
+narrow "I am going" write below."""
 
 import uuid
 
@@ -25,7 +25,7 @@ async def get_board(_: CurrentUser, lang: str = Query("en")) -> dict:
 
 @router.get("/board/photos/{photo_id}")
 async def get_board_photo(photo_id: uuid.UUID, _: CurrentUser, thumb: bool = False) -> FileResponse:
-    """F2/A6: a picture loads on the TV only through this board address, and only
+    """a picture loads on the TV only through this board address, and only
     when it is one of the pictures in the board payload (cards or harvest)."""
     async with SessionLocal() as session:
         payload = await board_service.build_board(session, "en")

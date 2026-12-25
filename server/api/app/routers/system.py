@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 
+from .. import extensions
 from ..auth import CurrentUser, Manager, Owner, authenticate
 from ..config import get_settings
 from ..db import SessionLocal
@@ -46,7 +47,13 @@ async def health() -> dict:
             0.0,
             round((datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1),
         )
-    return {"status": "ok" if db_ok else "degraded", "version": s.version, "db": db_ok, "backup_age_hours": backup_age_h}
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "version": s.version,
+        "db": db_ok,
+        "backup_age_hours": backup_age_h,
+        "extension_upgrade_failed": extensions.extension_upgrade_failed,
+    }
 
 
 @router.get("/settings")
@@ -60,6 +67,7 @@ async def get_settings_(user: CurrentUser) -> dict:
     if hooks.can_manage(user.role):
         public["last_backup"] = values.get("_last_backup")
         public["last_good_backup"] = values.get("_last_good_backup")
+        public["extension_upgrade_failed"] = extensions.extension_upgrade_failed
     return public
 
 

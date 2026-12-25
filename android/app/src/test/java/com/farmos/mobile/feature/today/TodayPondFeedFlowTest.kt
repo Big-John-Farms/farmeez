@@ -59,7 +59,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * G21 proof: "feed a planned pond" is the 3-tap flow (pond job row -> task "Record feed"
+ * proof: "feed a planned pond" is the 3-tap flow (pond job row -> task "Record feed"
  * action -> Save in the prefilled record flow), and the feed changes the stock and the
  * recorded usage exactly once. Also: "Record feed" only appears for assets that can be fed
  * (an animal, e.g. the fish in the pond), and Today cards do not clip at 200% font scale.

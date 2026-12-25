@@ -1,4 +1,4 @@
-"""Edit, delete and undo tasks from the console (Hub feedback round 1, B2)."""
+"""Edit, delete and undo tasks from the console (Hub feedback round 1)."""
 
 import uuid
 from datetime import date, timedelta

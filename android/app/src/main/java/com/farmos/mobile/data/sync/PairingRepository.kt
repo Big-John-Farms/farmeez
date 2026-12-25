@@ -316,7 +316,7 @@ class PairingRepository @Inject constructor(
                     database.photoDao().reofferUploaded()
                     database.syncOutboxDao().clear()
                     database.syncKvDao().remove(KEY_CURSOR)
-                    // N1: the opening balance belongs to the old Hub's cash book. Keeping it
+                    // the opening balance belongs to the old Hub's cash book. Keeping it
                     // would add the old farm's opening money to the new Hub's offline total.
                     database.syncKvDao().remove(KEY_OPENING_BALANCE)
                 } else if (epochChanged) {
@@ -409,7 +409,7 @@ class PairingRepository @Inject constructor(
         const val KEY_CURSOR = "cursor"
         const val KEY_SYNC_STATE = "sync_state"
         const val KEY_FIRST_SYNC_PROMPT = "first_sync_prompt"
-        /** Cached Hub opening balance (N1); dropped whenever the paired Hub changes. */
+        /** Cached Hub opening balance; dropped whenever the paired Hub changes. */
         const val KEY_OPENING_BALANCE = "cash_opening_balance"
     }
 }

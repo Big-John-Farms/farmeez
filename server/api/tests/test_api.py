@@ -34,7 +34,9 @@ async def test_core_owner_login_and_free_routes(client, owner):
     assert (await client.post("/api/auth/login", json={"username": "farmowner", "password": "wrongpassword"})).status_code == 401
     r = await client.post("/api/auth/login", json={"username": "farmowner", "password": "longpassword"})
     assert r.status_code == 200 and r.json()["user"]["role"] == "owner"
-    login_users = (await client.get("/api/auth/users")).json()
+    # names are hidden before sign-in; signed-in users still get the list.
+    assert (await client.get("/api/auth/users")).status_code == 401
+    login_users = (await client.get("/api/auth/users", headers=owner)).json()
     # Other tests may have made helpers in this shared database; the owner must be there.
     assert next(u for u in login_users if u["username"] == "farmowner") == {
         "username": "farmowner", "display_name": "Somchai", "nickname": None, "short_name": "Somchai",
@@ -44,7 +46,7 @@ async def test_core_owner_login_and_free_routes(client, owner):
     assert "farmowner" in [u["username"] for u in users]
     farmowner = next(u for u in users if u["username"] == "farmowner")
     assert farmowner["login_flags"] == {"has_pin": False, "uses_pin": False} and farmowner["has_password"] is True
-    # M2.5 core owns schedules and helper user management.
+    # core owns schedules and helper user management.
     assert (await client.get("/api/schedules", headers=owner)).status_code == 200
     assert (await client.post("/api/users", headers=owner, json={"username": "x"})).status_code == 422
     # Extra credential fields are rejected unless a login method handles them.
@@ -337,7 +339,7 @@ async def test_nightly_backup_runs_once_per_local_day(monkeypatch):
 
 
 async def test_theme_preferences(client, owner):
-    # L4 T1: per-user display preferences via PATCH /api/auth/me.
+    # per-user display preferences via PATCH /api/auth/me.
     r = await client.patch("/api/auth/me", headers=owner, json={"theme": "paddy", "ui_mode": "light"})
     assert r.status_code == 200, r.text
     assert r.json()["theme"] == "paddy" and r.json()["ui_mode"] == "light"
@@ -352,7 +354,7 @@ async def test_theme_preferences(client, owner):
     assert (await client.patch("/api/auth/me", headers=owner, json={"theme": "ocean"})).status_code == 422
     assert (await client.patch("/api/auth/me", headers=owner, json={"ui_mode": "sepia"})).status_code == 422
     # Farm-wide defaults are owner settings with the same allowed values.
-    # A2: the old `lotus` theme normalizes to its nearest new theme, orchid.
+    # the old `lotus` theme normalizes to its nearest new theme, orchid.
     r = await client.put("/api/settings", headers=owner, json={"default_theme": "pond", "default_ui_mode": "system"})
     assert r.status_code == 200, r.text
     assert r.json()["default_theme"] == "pond" and r.json()["default_ui_mode"] == "system"

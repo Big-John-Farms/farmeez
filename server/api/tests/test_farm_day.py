@@ -1,4 +1,4 @@
-"""F4 A10: one farm-day helper, used everywhere; build check against bare UTC .date()."""
+"""one farm-day helper, used everywhere; build check against bare UTC.date."""
 
 import re
 from datetime import UTC, date, datetime
@@ -10,7 +10,7 @@ from app.services.scheduler import local_today
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
 
 _FORBIDDEN = [
-    # Direct .date() on UTC database timestamps (the A10 bug class).
+    # Direct.date on UTC database timestamps (the bug class).
     re.compile(
         r"\.(?:timestamp|created_at|updated_at|recorded_at|completed_at|started_at|finished_at|"
         r"deleted_at|triggered_at|archived_at|client_created_at|last_seen|taken_at)\.date\(\)"

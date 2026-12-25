@@ -1,9 +1,9 @@
-// C3: basic care card facts from the same read-only species list as care_templates.
+// basic care card facts from the same read-only species list as care_templates.
 // Lines are lifted from the care text; a line is left out when the text has no such fact.
 
 export interface SpeciesCare {
   key: string;
-  type: string; // "plant" | "animal"
+  type: string; // 
   species_en: string;
   species_th: string;
   aliases: string[];

@@ -22,7 +22,7 @@ http:// {
 	}
 }
 
-# Security headers (H47b). Inline styles are allowed because the app sets
+# Security headers. Inline styles are allowed because the app sets
 # element styles. Scripts are same-origin only; the recovery sheet Print
 # button handler is allowed by its exact hash. HSTS is left out on purpose:
 # the Hub uses a local CA, and HSTS could block the http://host/ca.crt

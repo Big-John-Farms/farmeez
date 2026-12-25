@@ -1,4 +1,4 @@
-"""Core sync push/pull for treatment holds and weighing samples (H15).
+"""Core sync push/pull for treatment holds and weighing samples.
 
 Holds and weighing are free safety features, so their sync mappers live in
 core and work on a Hub with no extension package installed. The rules match
@@ -184,7 +184,7 @@ def _hold_update_value(attr: str, raw):
 
 
 class TreatmentHoldSyncMapper:
-    """A phone may create a hold and make it longer, never shorter, released or deleted (H15)."""
+    """A phone may create a hold and make it longer, never shorter, released or deleted."""
 
     entities = ["treatment_hold"]
 

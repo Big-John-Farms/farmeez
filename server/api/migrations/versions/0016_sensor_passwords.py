@@ -1,4 +1,4 @@
-"""Per-sensor MQTT logins (H41/T7)
+"""Per-sensor MQTT logins
 
 Revision ID: 0016_sensor_passwords
 Revises: 0015_crop_plans

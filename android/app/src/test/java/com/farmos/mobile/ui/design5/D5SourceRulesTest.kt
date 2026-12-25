@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * R2 source rules for design 5: no emoji in core app screens, and
+ * source rules for design 5: no emoji in core app screens, and
  * no literal fontSize outside Typography.kt (Theme.kt scaling helper aside).
  */
 class D5SourceRulesTest {

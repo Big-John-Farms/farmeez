@@ -77,7 +77,7 @@ function App() {
           if (farmTheme && !localStorage.getItem("farmeez.theme")) setThemeNameState(farmTheme);
           if (farmMode && !localStorage.getItem("farmeez.uiMode")) setUiModeState(farmMode);
         }
-        // HC1 test mode: the test Hubs open as owner with no sign-in.
+        // test mode: the test Hubs open as owner with no sign-in.
         if (!st.needs_setup && st.test_no_login && !getToken()) {
           try {
             const r = await api<{ token: string; user: User }>("/api/auth/test-login", { method: "POST" });

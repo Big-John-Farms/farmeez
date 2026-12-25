@@ -1,4 +1,4 @@
-"""Harvest credits and sales API (M5.1/I16)."""
+"""Harvest credits and sales API."""
 
 import uuid
 from datetime import date

@@ -1,4 +1,4 @@
-"""Gate 1C F2 TV board (A5, A6, B2): sensor status is worked out once, after the
+"""Gate 1C TV board: sensor status is worked out once, after the
 reading interval is known; jobs are counted as jobs (tasks), not every record;
 the TV code can load only the pictures that are on the board."""
 

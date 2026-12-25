@@ -6,13 +6,13 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * G1/G2: money is THB everywhere and is always displayed one way: ฿1,250, or
+ * money is THB everywhere and is always displayed one way: ฿1,250, or
  * ฿1,250.50 when there are satang. The currency code lives in one constant so a
  * later currency can replace it without touching call sites.
  */
 const val THB = "THB"
 const val CURRENCY_CODE = THB
-const val CURRENCY_SYMBOL = "\u0e3f" // ฿
+const val CURRENCY_SYMBOL = "\u0e3f" // 
 
 /** Formats a THB amount for display: ฿1,250 / ฿1,250.50 (negative: -฿1,250). */
 fun formatMoney(value: Double): String {
@@ -28,7 +28,7 @@ fun formatMoney(value: Double): String {
 }
 
 /**
- * G24: rounds a THB amount to satang with the same HALF_UP rule as the Hub
+ * rounds a THB amount to satang with the same HALF_UP rule as the Hub
  * (services/money.py `money()`) and returns plain digits ("12.34") for the
  * log payload, so both sides store and show the same satang.
  */
@@ -37,7 +37,7 @@ fun formatSatang(value: Double): String {
     return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).toPlainString()
 }
 
-/** G24: parses typed THB into satang-rounded baht; null when blank, invalid, or not positive. */
+/** parses typed THB into satang-rounded baht; null when blank, invalid, or not positive. */
 fun parseMoneyToSatang(text: String): Double? {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return null

@@ -1,4 +1,4 @@
-// F6/B6: Thai words for structured detail values and units. Free text the farmer
+// Thai words for structured detail values and units. Free text the farmer
 // typed (names, notes, supplier names, variety names) is left exactly as entered.
 
 const SPECIES_TH: Record<string, string> = {

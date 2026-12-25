@@ -24,7 +24,7 @@ const show = (value: unknown) => {
   return text.length > 120 ? `${text.slice(0, 117)}…` : text;
 };
 
-// L1 H6: review sync conflicts and pick the server or phone value.
+// review sync conflicts and pick the server or phone value.
 export function Conflicts() {
   const { s, lang } = useT();
   const { data, error, reload } = useLoad(() => api<Conflict[]>("/api/sync/conflicts?open=true"), [], []);

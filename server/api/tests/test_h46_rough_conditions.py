@@ -1,9 +1,9 @@
-"""H46 rough conditions: clear owner sentences and clock-safe sessions.
+"""rough conditions: clear owner sentences and clock-safe sessions.
 
 Drills on throwaway Hubs found three failures these tests pin down:
-- a full disk returned raw 500 "Internal Server Error" (DB, photo or backup);
-- a missing backup target was created on the wrong disk and reported success;
-- a Hub clock set back a day rejected every open session and paired phone token,
+a full disk returned raw 500 "Internal Server Error" (DB, photo or backup);
+a missing backup target was created on the wrong disk and reported success;
+a Hub clock set back a day rejected every open session and paired phone token,
   and backup age showed negative hours.
 """
 

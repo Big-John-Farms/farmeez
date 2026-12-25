@@ -1,4 +1,4 @@
-"""A8/A9: overview counts come from database queries, not capped lists."""
+"""overview counts come from database queries, not capped lists."""
 
 from datetime import timedelta
 

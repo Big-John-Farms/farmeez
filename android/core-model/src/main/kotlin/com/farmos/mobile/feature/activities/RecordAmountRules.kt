@@ -3,7 +3,7 @@ package com.farmos.mobile.feature.activities
 import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.data.local.entity.AssetType
 
-// G14: the pure record-flow rules (what a work type measures, and which asset families fit
+// the pure record-flow rules (what a work type measures, and which asset families fit
 // it) live in the shared core-model, with the ActivityType/AssetType enums. The rules that
 // need the Room AssetEntity (compatibleAssetsFor, defaultAssetIdFor) stay in the app, because
 // core-model cannot depend on the app. Same package, so callers do not change.
@@ -12,7 +12,7 @@ import com.farmos.mobile.data.local.entity.AssetType
 data class RecordAmountSpec(val unit: String, val measure: String)
 
 /**
- * B1: one physical unit per work type (money stays THB elsewhere). Types that do not
+ * one physical unit per work type (money stays THB elsewhere). Types that do not
  * consume/measure anything (check, fix, note, plant, lifecycle events, sale/spoilage/
  * purchase which use their own amount field) return null and hide the stepper.
  */

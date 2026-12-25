@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-/** SRP A3.3: today's jobs shown beside the record panel on a tablet. */
+/** today's jobs shown beside the record panel on a tablet. */
 @HiltViewModel
 class RecordJobsViewModel @Inject constructor(
     taskRepository: TaskRepository
@@ -84,7 +84,7 @@ class RecordJobsViewModel @Inject constructor(
 }
 
 /**
- * SRP A3.3: "job list + record panel". On a tablet the day's jobs sit in the left panel
+ * "job list + record panel". On a tablet the day's jobs sit in the left panel
  * and the record form in the right panel, in portrait and in landscape. On a phone the
  * record panel fills the screen as before.
  */

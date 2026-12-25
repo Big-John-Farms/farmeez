@@ -37,7 +37,7 @@ class ActivityPickerPreferences @Inject constructor(
         prefs.edit().putString(KEY_GROUP_ORDER, types.joinToString(",")).apply()
     }
 
-    /** B2: last amount recorded for this activity type at this place, if any. */
+    /** last amount recorded for this activity type at this place, if any. */
     fun lastAmount(type: ActivityType, assetId: String): String? =
         prefs.getString(lastAmountKey(type, assetId), null)?.takeIf { it.isNotBlank() }
 

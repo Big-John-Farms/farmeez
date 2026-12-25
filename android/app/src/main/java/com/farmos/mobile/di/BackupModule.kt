@@ -8,7 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** A2.7 (G31) — the farmer's backup folder is a SAF document tree. */
+/** the farmer's backup folder is a SAF document tree. */
 @Module
 @InstallIn(SingletonComponent::class)
 object BackupModule {

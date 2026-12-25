@@ -1,4 +1,4 @@
-"""One simple crop plan (H21): the farmer types the days, the Hub dates the jobs.
+"""One simple crop plan: the farmer types the days, the Hub dates the jobs.
 
 A plan keeps a snapshot of its dated jobs, and every job becomes an ordinary
 pending task in the same transaction, so phones receive them through normal

@@ -70,7 +70,7 @@ class SettingsUpdate(BaseModel):
     board_hide_names: bool | None = None
     board_night_dim: bool | None = None
     board_sound: bool | None = None
-    # M2.5: reminders and simple cash book.
+    # reminders and simple cash book.
     reminder_minutes_before: int | None = Field(default=None, ge=0, le=1440)
     cash_opening_balance: float | None = None
 
@@ -154,6 +154,7 @@ class UserUpdate(BaseModel):
     nickname: str | None = Field(default=None, max_length=64)
     password: str | None = Field(default=None, min_length=1, max_length=128)  # any non-empty password; no length rule
     current_password: str | None = Field(default=None, max_length=128)  # required to change own password
+    current_pin: str | None = Field(default=None, max_length=16)  # required to change or clear own PIN
     lang: Lang | None = None
     theme: ThemeName | None = None
 
@@ -255,7 +256,7 @@ class SyncDeviceOut(ORM):
     revoked_at: datetime | None
 
 
-# L1 H4: sync push/pull and conflict review payloads.
+# sync push/pull and conflict review payloads.
 class SyncOpIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -445,6 +446,25 @@ class TaskComplete(BaseModel):
     photo_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
+class ReviewOut(BaseModel):
+    """A kept record whose money waits for the owner or a manager."""
+
+    log_id: uuid.UUID
+    reason: str  # held | helper | already_sold | second_correction | owner_edited
+    state: str  # waiting | approved | rejected
+    type: str
+    title: str
+    notes: str | None = None
+    timestamp: datetime
+    amount: Decimal
+    direction: str
+    asset_id: uuid.UUID | None = None
+    asset_name: str | None = None
+    asset_name_th: str | None = None
+    recorded_by: str | None = None
+    other_amount: Decimal | None = None  # what counts now instead, when there is one
+
+
 class LogOut(ORM):
     id: uuid.UUID
     type: str
@@ -479,7 +499,7 @@ class LogOut(ORM):
     photo_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
-# ── Schedules, repeats and reminders (M2.5) ─────────────────────────────────
+# ── Schedules, repeats and reminders ─────────────────────────────────
 
 
 class ScheduleIn(BaseModel):
@@ -513,7 +533,7 @@ class ScheduleOut(ORM):
     active: bool
 
 
-# ── Money: simple cash book (M2.5) ──────────────────────────────────────────
+# ── Money: simple cash book ──────────────────────────────────────────
 
 Direction = Literal["in", "out"]
 
@@ -703,7 +723,7 @@ class PushSubIn(BaseModel):
     keys: dict
 
 
-# ── Treatment holds (B1.1/S1) ──────────────────
+# ── Treatment holds ──────────────────
 class TreatmentHoldIn(BaseModel):
     id: uuid.UUID | None = None  # sender-made id: a retry with the same id returns the first record
     asset_id: uuid.UUID
@@ -724,6 +744,8 @@ class TreatmentHoldUpdate(BaseModel):
     release_date: date | None = None
     release_source: str | None = Field(default=None, min_length=2, max_length=1000)
     note: str | None = Field(default=None, max_length=1000)
+    # needed only when release_date becomes earlier or is cleared.
+    release_change_reason: str | None = Field(default=None, max_length=1000)
 
 
 class TreatmentHoldReleaseIn(BaseModel):
@@ -758,7 +780,7 @@ class TreatmentHoldOut(BaseModel):
     created_at: datetime | None = None
 
 
-# ── Weighing samples (B1.1/S1) ─────────────────
+# ── Weighing samples ─────────────────
 class WeighSampleIn(BaseModel):
     id: uuid.UUID | None = None  # sender-made id: a retry with the same id returns the first record
     asset_id: uuid.UUID
@@ -780,10 +802,10 @@ class WeighSampleOut(ORM):
     note: str | None = None
 
 
-# ── Season plans (M4.3/B3.3) ─────────────────────────────────────────────────
+# ── Season plans ─────────────────────────────────────────────────
 
 
-# ── Stock moves and levels (B1.1/S3) ──────────
+# ── Stock moves and levels ──────────
 class StockMoveIn(BaseModel):
     id: uuid.UUID | None = None  # sender-made id: a retry with the same id returns the first record
     item_asset_id: uuid.UUID
@@ -828,13 +850,13 @@ class StockLevelOut(BaseModel):
     minimum_stock: Decimal | None = None
     low: bool
     needs_count: bool = False  # stock below zero: the count is wrong, cost/value unknown
-    excluded_moves: int = 0  # legacy unit moves left out of the total (A10/T15)
-    avg_unit_cost: Decimal | None = None  # weighted average of costed purchases (M4.2)
+    excluded_moves: int = 0  # legacy unit moves left out of the total
+    avg_unit_cost: Decimal | None = None  # weighted average of costed purchases
     stock_value: Decimal | None = None
     uncosted_moves: int = 0  # positive moves with no cost basis (legacy/unknown)
 
 
-# ── Harvest and sales (B1.1/S4) ───────────────
+# ── Harvest and sales ───────────────
 class HarvestIn(BaseModel):
     id: uuid.UUID | None = None  # sender-made id: required for a new credit; a retry with the same id returns the first record
     asset_id: uuid.UUID | None = None

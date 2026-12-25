@@ -15,7 +15,7 @@ import java.util.UUID
         ForeignKey(AssetEntity::class, ["id"], ["assetId"], onDelete = ForeignKey.CASCADE),
         ForeignKey(ActivityEntity::class, ["id"], ["activityId"], onDelete = ForeignKey.CASCADE)
     ],
-    // G12b: the upload sweep filters remoteState and orders by takenAt; both columns in one
+    // the upload sweep filters remoteState and orders by takenAt; both columns in one
     // index so it searches the few LOCAL photos instead of scanning every photo.
     indices = [Index("assetId"), Index("activityId"), Index("remoteState", "takenAt")]
 )
@@ -29,6 +29,6 @@ data class PhotoEntity(
     val longitude: Double? = null,
     val takenAt: Long = System.currentTimeMillis(),
     val rev: Long? = null,
-    @ColumnInfo(defaultValue = "LOCAL") val remoteState: String = "LOCAL", // LOCAL|UPLOADED|REMOTE_ONLY
+    @ColumnInfo(defaultValue = "LOCAL") val remoteState: String = "LOCAL", // 
     val sha256: String? = null
 )

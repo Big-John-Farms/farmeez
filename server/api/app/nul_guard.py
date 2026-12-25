@@ -1,4 +1,4 @@
-"""Refuse NUL bytes before they reach the database (H47e).
+"""Refuse NUL bytes before they reach the database.
 
 Postgres text cannot hold a NUL byte, so a name, note or search word with one
 used to end as a DBAPIError and a 500. This answers 422 with a plain sentence

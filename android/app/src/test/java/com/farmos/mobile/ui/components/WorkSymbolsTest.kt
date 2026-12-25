@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** H2: phone work symbols are the same 14 shapes/kinds as the Hub console. */
+/** phone work symbols are the same 14 shapes/kinds as the Hub console. */
 class WorkSymbolsTest {
 
     @Test

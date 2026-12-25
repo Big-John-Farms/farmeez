@@ -1,4 +1,4 @@
-"""M4.1/B1: treatment holds, documented source/release dates, safe review."""
+"""treatment holds, documented source/release dates, safe review."""
 
 import uuid
 from datetime import UTC, date, datetime, time, timedelta
@@ -104,7 +104,7 @@ async def test_treatment_hold_lifecycle_overlap_blocking_and_safe_review(client,
     )
     assert r.status_code == 403
 
-    # C1/B2.1: a sale, slaughter or harvest record made during a hold is KEPT and
+    # a sale, slaughter or harvest record made during a hold is KEPT and
     # flagged (never rejected), and the sale form still refuses a sale. Unrelated
     # activity on the held animal is unchanged.
     for log_type in ("sale", "slaughter", "harvest"):
@@ -143,7 +143,8 @@ async def test_treatment_hold_lifecycle_overlap_blocking_and_safe_review(client,
     )
     assert r.status_code == 200 and r.json()["status"] == "active" and r.json()["days_left"] == 2
     r = await client.patch(
-        f"/api/treatment-holds/{second['id']}", headers=owner, json={"release_date": None}
+        f"/api/treatment-holds/{second['id']}", headers=owner,
+        json={"release_date": None, "release_change_reason": "Label date no longer readable"},
     )
     assert r.status_code == 200 and r.json()["status"] == "unknown"
 
@@ -213,7 +214,8 @@ async def test_treatment_hold_lifecycle_overlap_blocking_and_safe_review(client,
     # History includes released holds; active_only hides them.
     history = (await client.get(f"/api/treatment-holds?asset_id={cow['id']}&active_only=false", headers=owner)).json()
     assert {h["id"] for h in history} == {first["id"], second["id"]}
-    assert (await client.get("/api/treatment-holds?active_only=true", headers=owner)).json() == []
+    active = (await client.get(f"/api/treatment-holds?asset_id={cow['id']}&active_only=true", headers=owner)).json()
+    assert active == []
 
     # A hold whose release date is today is still blocking until safe review.
     r = await _hold(client, owner, cow["id"], release_date=str(today), product_name="Third product")

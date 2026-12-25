@@ -1,5 +1,5 @@
 #!/bin/bash
-# H43 drill 2 phone restore drill against a disposable database on the test PostgreSQL.
+# drill 2 phone restore drill against a disposable database on the test PostgreSQL.
 # Creates a fresh database and temp DATA_DIR/BACKUP_DIR, runs alembic upgrade head,
 # runs api/scripts/phone_restore_drill.py with FARMEEZ_H43_DRILL=1, and drops the
 # disposable database and temp folders on exit.

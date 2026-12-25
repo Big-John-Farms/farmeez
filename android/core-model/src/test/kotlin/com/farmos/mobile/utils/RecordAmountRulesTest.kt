@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G38: tests for RecordAmountRules, a core-model record-flow helper without a test.
+ * tests for RecordAmountRules, a core-model record-flow helper without a test.
  * One physical unit per work type; types that don't measure anything return null.
  */
 class RecordAmountRulesTest {

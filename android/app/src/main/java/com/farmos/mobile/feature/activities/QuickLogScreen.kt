@@ -92,6 +92,7 @@ import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.rankedActivitiesForType
+import com.farmos.mobile.feature.holds.FarmDay
 import com.farmos.mobile.feature.holds.HoldRecordSection
 import com.farmos.mobile.feature.holds.HoldWarningDialog
 import com.farmos.mobile.feature.weigh.WeighRecordSection
@@ -102,7 +103,6 @@ import com.farmos.mobile.ui.components.activityTypeIcon
 import com.farmos.mobile.ui.components.activityTypeLabel
 import java.io.File
 import java.time.Instant
-import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
@@ -121,6 +121,7 @@ fun QuickLogScreen(
     viewModel: QuickLogViewModel = hiltViewModel(),
     onBack: () -> Unit = {},
     onSaved: () -> Unit = {},
+    onSavedNotice: (Int?) -> Unit = { onSaved() },
     onAddPhoto: () -> Unit = {},
     onManageInventory: () -> Unit = {},
     fieldsEntries: List<com.farmos.mobile.extension.ActivityFieldsEntry> = emptyList()
@@ -128,7 +129,8 @@ fun QuickLogScreen(
     // Contributed-field selection holder (owned by the view model).
     val activitySelection = viewModel.extensionSelection
     val saved by viewModel.saved.collectAsState()
-    LaunchedEffect(saved) { if (saved) onSaved() }
+    val saveNoticeRes by viewModel.saveNoticeRes.collectAsState()
+    LaunchedEffect(saved) { if (saved) onSavedNotice(saveNoticeRes) }
 
     val context = LocalContext.current
     val gpsPermissionLauncher = rememberLauncherForActivityResult(
@@ -172,7 +174,7 @@ fun QuickLogScreen(
     val favorites by viewModel.favorites.collectAsState()
     val usageCounts by viewModel.usageCounts.collectAsState()
     val groupOrder by viewModel.groupOrder.collectAsState()
-    // G22 holds
+    // holds
     val holdProduct by viewModel.holdProduct.collectAsState()
     val holdReason by viewModel.holdReason.collectAsState()
     val holdOutput by viewModel.holdOutput.collectAsState()
@@ -182,7 +184,7 @@ fun QuickLogScreen(
     val holdExisting by viewModel.holdExisting.collectAsState()
     val holdWarning by viewModel.holdWarning.collectAsState()
     val holdErrorRes by viewModel.holdErrorRes.collectAsState()
-    // G23 weigh sample
+    // weigh sample
     val weighCount by viewModel.weighCount.collectAsState()
     val weighTotal by viewModel.weighTotal.collectAsState()
     val weighUnit by viewModel.weighUnit.collectAsState()
@@ -412,7 +414,7 @@ fun QuickLogScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // G23: WEIGHT saves a weigh_sample (no activity row), so photo, GPS and
+            // WEIGHT saves a weigh_sample (no activity row), so photo, GPS and
             // inventory controls are hidden there; nothing captured can be silently lost.
             if (type != ActivityType.WEIGHT) {
             Text(stringResource(R.string.activity_photos), style = MaterialTheme.typography.titleSmall)
@@ -545,7 +547,7 @@ fun QuickLogScreen(
             }
 
             // build61 — SPOILAGE (amount lost) and PURCHASE (money paid) share one row.
-            // G24: SALE has two fields: the quantity/head count sold, and the money received.
+            // SALE has two fields: the quantity/head count sold, and the money received.
             if (type == ActivityType.SALE) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -611,7 +613,7 @@ fun QuickLogScreen(
                 onSource = viewModel::setHoldSource,
                 note = holdNote,
                 onNote = viewModel::setHoldNote,
-                treatedOnIso = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate().toString(),
+                treatedOnIso = FarmDay.dayOf(date),
                 existing = holdExisting,
                 onExtend = viewModel::extendHold,
                 errorRes = holdErrorRes
@@ -729,7 +731,7 @@ fun QuickLogScreen(
             initialMillis = date,
             onDismiss = { showDatePicker = false },
             onPick = { viewModel.setDate(it); showDatePicker = false },
-            utcDate = false
+            zone = FarmDay.zone
         )
     }
 
@@ -740,7 +742,7 @@ fun QuickLogScreen(
         onRecordAnyway = { viewModel.recordAnyway(activitySelection.personId) }
     )
 
-    // G24: a sale larger than what is on hand asks before anything is written.
+    // a sale larger than what is on hand asks before anything is written.
     oversellAsk?.let { ask ->
         AlertDialog(
             onDismissRequest = viewModel::dismissOversell,
@@ -857,17 +859,17 @@ private fun assetTypeLabel(type: AssetType): String = when (type) {
 }
 
 private fun toUtcDateMillis(epochMillis: Long): Long =
-    Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+    Instant.ofEpochMilli(epochMillis).atZone(FarmDay.zone).toLocalDate()
         .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
 private fun fromUtcDateMillis(utcMillis: Long): Long =
     Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
-        .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        .atStartOfDay(FarmDay.zone).toInstant().toEpochMilli()
 
 private val quickLogDateFormatter: DateTimeFormatter = AppDateFormats.of("d MMM yyyy")
 
 private fun formatDate(epochMillis: Long): String =
-    Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).format(quickLogDateFormatter)
+    Instant.ofEpochMilli(epochMillis).atZone(FarmDay.zone).format(quickLogDateFormatter)
 
 // build56 — harvest → stock target (docs/02 §5): an optional picker that credits the
 // recorded yield into a chosen inventory item (unit-exact via RecordHarvestUseCase).

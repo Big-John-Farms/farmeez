@@ -1,4 +1,4 @@
-"""One stock service: stock moves are the only truth (M1C F3, A7-A9).
+"""One stock service: stock moves are the only truth.
 
 Every writer goes through ``create_move``: the web Stock page, feeds/inputs recorded
 as logs, finished jobs, the phone's quantity changes and the phone's stock_move sync
@@ -132,7 +132,7 @@ def _unit_factor(asset: Asset, inc: str, base: str, bag_size=None) -> Decimal | 
             raise StockError("A bag needs its size: set the bag size on the item (for example 25 kg) first")
         return size
     if base == "bag" and inc in _MASS:
-        # A bag-unit item bought by weight (H5b): the bag size is the weight of
+        # A bag-unit item bought by weight: the bag size is the weight of
         # one bag (kg), so 50 kg of 25-kg bags is 2 bags. Without a bag weight
         # there is no honest number, so it stays refused.
         size = _dec(bag_size) if bag_size not in (None, "") else bag_size_of(asset)
@@ -231,7 +231,7 @@ def running_balances(moves: list[StockMove], assets: dict[uuid.UUID, Asset]) -> 
 
 
 def stock_levels(moves: list[StockMove], assets: dict[uuid.UUID, Asset]) -> list[dict]:
-    """Amount on hand per item plus weighted-average cost basis (M4.2).
+    """Amount on hand per item plus weighted-average cost basis.
 
     Moves are the only truth. Positive costed moves add their cost; un-costed
     positive moves fall back to the item's existing unit_cost when present and
@@ -624,7 +624,7 @@ async def after_asset_changed(session: AsyncSession, asset: Asset, before_detail
 
     On a phone push with a base revision, ``base_details`` is what that phone last
     saw; its absolute quantity is converted to a change against that base, not
-    against a newer Hub purchase (G2)."""
+    against a newer Hub purchase."""
     if asset is None or asset.type != "inventory":
         return
     try:
@@ -716,7 +716,7 @@ async def apply_log_stock(session: AsyncSession, log: Log, user=None):
         return None
     # The check above ran before any lock: two concurrent completions of the same
     # log both see no move, then serialize inside create_move and each take stock.
-    # Take the item's write lock first and check once more under it (Muse P0).
+    # Take the item's write lock first and check once more under it.
     await session.execute(select(Asset.id).where(Asset.id == primary.id).with_for_update())
     existing = (
         await session.execute(

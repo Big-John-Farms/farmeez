@@ -1,4 +1,4 @@
-// B2b: Work by person grouping helper.
+// Work by person grouping helper.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { groupByPerson, groupCount } from "../src/lib/workByPerson.ts";

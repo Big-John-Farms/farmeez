@@ -41,7 +41,7 @@ fun MapCard(
         shape = RoundedCornerShape(12.dp),
         modifier = modifier
             .fillMaxWidth()
-            .height(160.dp)  // R5 fixed presentational size
+            .height(160.dp)  // 
     ) {
         if (latitude == null || longitude == null) {
             MapCardEmptyState()
@@ -62,7 +62,7 @@ private fun MapCardEmptyState() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)  // R5 fixed presentational size
+            .height(160.dp)  // 
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center

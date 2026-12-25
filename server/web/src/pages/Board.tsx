@@ -1,4 +1,4 @@
-// TV board (plan M3.3 / W2b): big, calm screens for a wall TV, built to
+// TV board: big, calm screens for a wall TV, built to
 // review/product-release/tv.html. One GET /api/board call plus live events.
 // Readable from 3 m, no scrolling, skips a screen with no data, and an alarm
 // takes over at once.
@@ -213,7 +213,7 @@ export function Board() {
   const seconds = Math.max(5, data?.board.seconds ?? 20);
   const screen: ScreenId | null = screens.length ? screens[index % screens.length] : null;
 
-  // Rotation, remote keys and pausing. F2/A4: `tick` (the 1 s clock) must NOT be a
+  // Rotation, remote keys and pausing. `tick` (the 1 s clock) must NOT be a
   // dependency — it restarted this timer every second, so screens never changed.
   useEffect(() => {
     if (!screens.length || paused) return;
@@ -225,7 +225,7 @@ export function Board() {
     () => (data?.needs ?? []).filter((n) => n.kind === "alert" && n.state === "open" && n.severity === "critical"),
     [data],
   );
-  // Several alarms take turns (F1/B4), one per screen interval.
+  // Several alarms take turns, one per screen interval.
   const [alarmIdx, setAlarmIdx] = useState(0);
   useEffect(() => {
     if (openAlerts.length <= 1) return;
@@ -278,7 +278,7 @@ export function Board() {
     }
     if (mapRef.current) return;
     const m = L.map(mapContainerRef.current, {
-      center: [13.7563, 100.5018], // plain default until a field gives bounds
+      center: [13.7563, 100.5018], // 
       zoom: 13,
       zoomControl: true,
       attributionControl: true,
@@ -351,7 +351,7 @@ export function Board() {
   const cropPages = pageCount(crops.length, CROPS_PER_PAGE);
   const cropPage = Math.floor(tick / 10) % cropPages;
   const shownCrops = pageSlice(crops, cropPage, CROPS_PER_PAGE);
-  const jobsShown = data.jobs.rows.slice(0, 5); // F2: at 26 px+ text, five rows fit the card
+  const jobsShown = data.jobs.rows.slice(0, 5); // 
 
   return (
     <div className={`board-tv${night ? " night" : ""}${disconnected ? " stale" : ""}`}

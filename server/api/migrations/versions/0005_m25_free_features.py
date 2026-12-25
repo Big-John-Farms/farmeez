@@ -1,4 +1,4 @@
-"""M2.5 basics: core owns cash categories and cash entries.
+"""basics: core owns cash categories and cash entries.
 
 Revision ID: 0005_m25_free_features
 Revises: 0004_alert_handled

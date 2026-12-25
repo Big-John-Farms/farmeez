@@ -1,4 +1,4 @@
-"""H23 B3.5: free receipt PDF (plainly not a tax invoice) and no customer list."""
+"""free receipt PDF (plainly not a tax invoice) and no customer list."""
 
 import re
 import uuid

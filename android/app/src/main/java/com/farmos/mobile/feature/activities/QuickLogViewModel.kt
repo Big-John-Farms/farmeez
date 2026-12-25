@@ -40,11 +40,13 @@ import com.farmos.mobile.data.media.CapturedPhotoRef
 import com.farmos.mobile.data.media.PhotoStorageManager
 import com.farmos.mobile.data.repository.AssetRepository
 import com.farmos.mobile.data.repository.TaskRepository
+import com.farmos.mobile.data.sync.PairingRepository
 import com.farmos.mobile.data.sync.SyncRecorder
 import com.farmos.mobile.data.weigh.WeighDraft
 import com.farmos.mobile.data.weigh.WeighSampleRepository
 import com.farmos.mobile.data.weigh.WeighSaveResult
 import com.farmos.mobile.extension.ActivitySelection
+import com.farmos.mobile.feature.holds.FarmDay
 import com.farmos.mobile.feature.holds.HoldRules
 import com.farmos.mobile.feature.holds.HoldStatusRules
 import com.farmos.mobile.feature.holds.HoldView
@@ -56,9 +58,6 @@ import com.farmos.mobile.utils.CURRENCY_CODE
 import com.farmos.mobile.utils.parseMoneyToSatang
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,7 +68,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-// SRP A3.3: SavedStateHandle keys for the record form (typed values survive recreation).
+// SavedStateHandle keys for the record form (typed values survive recreation).
 private const val KEY_TYPE = "ql_type"
 private const val KEY_ASSET_ID = "ql_asset_id"
 private const val KEY_DATE = "ql_date"
@@ -90,7 +89,7 @@ private const val KEY_AMOUNT = "ql_amount"
 private const val KEY_AMOUNT_UNIT = "ql_amount_unit"
 private const val KEY_SALE_MONEY = "ql_sale_money"
 
-/** G24: an unconfirmed sale larger than what is on hand. */
+/** an unconfirmed sale larger than what is on hand. */
 enum class OversellKind { STOCK, HEADS }
 
 data class OversellAsk(
@@ -137,7 +136,7 @@ class QuickLogViewModel @Inject constructor(
         val unit: String = ""
     )
 
-    // SRP A3.3: typed form fields live in SavedStateHandle so turning the device or
+    // typed form fields live in SavedStateHandle so turning the device or
     // recreating the activity keeps every entry.
     private val _type = MutableStateFlow<ActivityType?>(
         savedStateHandle.get<String>(KEY_TYPE)?.takeIf { it.isNotEmpty() }?.let { raw ->
@@ -152,7 +151,7 @@ class QuickLogViewModel @Inject constructor(
     )
     val assetId: StateFlow<String?> = _assetId.asStateFlow()
 
-    // G21: set only when the record flow was opened from a task ("Record feed"), so saving
+    // set only when the record flow was opened from a task ("Record feed"), so saving
     // the record closes that task and the farmer is not asked to feed or tick twice.
     private val taskId: String? = savedStateHandle.get<String>("taskId")
 
@@ -197,6 +196,11 @@ class QuickLogViewModel @Inject constructor(
     private val _saved = MutableStateFlow(false)
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
 
+    // Exact sentence for the two outcomes that must not read as a completed sale:
+    // a held sale recorded anyway, and a helper's sale that waits for the owner.
+    private val _saveNoticeRes = MutableStateFlow<Int?>(null)
+    val saveNoticeRes: StateFlow<Int?> = _saveNoticeRes.asStateFlow()
+
     // In-flight guard: a double tap on Save must not insert two activities (double stock
     // deduction / double harvest credit / double SALE headcount).
     private val _saving = MutableStateFlow(false)
@@ -209,7 +213,7 @@ class QuickLogViewModel @Inject constructor(
     private val _saveErrorRes = MutableStateFlow<Int?>(null)
     val saveErrorRes: StateFlow<Int?> = _saveErrorRes.asStateFlow()
 
-    // G22 treatment hold draft. The days field always starts empty: the farmer types the
+    // treatment hold draft. The days field always starts empty: the farmer types the
     // days from the label and the app never fills them in.
     private val _holdProduct = SavedFormField(savedStateHandle, KEY_HOLD_PRODUCT, "")
     val holdProduct: StateFlow<String> = _holdProduct.flow
@@ -234,7 +238,7 @@ class QuickLogViewModel @Inject constructor(
     private var holdWarningOk = false
     private var draftHoldId: String? = null
 
-    // G23 weighing sample draft: number of animals + total weight -> average + growth line.
+    // weighing sample draft: number of animals + total weight -> average + growth line.
     private val _weighCount = SavedFormField(savedStateHandle, KEY_WEIGH_COUNT, "")
     val weighCount: StateFlow<String> = _weighCount.flow
     private val _weighTotal = SavedFormField(savedStateHandle, KEY_WEIGH_TOTAL, "")
@@ -253,7 +257,7 @@ class QuickLogViewModel @Inject constructor(
     private val _amountUnit = SavedFormField(savedStateHandle, KEY_AMOUNT_UNIT, "")
     val amountUnit: StateFlow<String> = _amountUnit.flow
 
-    // G24: sale money is separate from the quantity/head count and is always THB.
+    // sale money is separate from the quantity/head count and is always THB.
     private val _saleMoneyText = SavedFormField(savedStateHandle, KEY_SALE_MONEY, "")
     val saleMoneyText: StateFlow<String> = _saleMoneyText.flow
     private val _oversellAsk = MutableStateFlow<OversellAsk?>(null)
@@ -319,20 +323,20 @@ class QuickLogViewModel @Inject constructor(
                 _usageCounts.value = counts.associate { it.activityType to it.count }
             }
         }
-        // G22: the holds of the chosen item, read from the phone only (no signal needed).
+        // the holds of the chosen item, read from the phone only (no signal needed).
         viewModelScope.launch {
             _assetId.collectLatest { id ->
                 if (id == null) {
                     _holdExisting.value = emptyList()
                 } else {
                     treatmentHoldRepository.observeForAsset(id).collect { rows ->
-                        val today = LocalDate.now().toString()
+                        val today = FarmDay.todayIso()
                         _holdExisting.value = rows.map { HoldStatusRules.view(it, today) }
                     }
                 }
             }
         }
-        // G23: previous weighings of the chosen item for the growth line (offline first).
+        // previous weighings of the chosen item for the growth line (offline first).
         viewModelScope.launch {
             _assetId.collectLatest { id ->
                 if (id == null) {
@@ -362,7 +366,7 @@ class QuickLogViewModel @Inject constructor(
     fun setType(value: ActivityType) {
         _type.value = value
         savedStateHandle[KEY_TYPE] = value.name
-        // G25/G24: only a purchase amount is money in the amount field. A sale
+        // only a purchase amount is money in the amount field. A sale
         // keeps its quantity/head count here and takes money in its own field;
         // every type change resets the unit, so money never leaks into a record.
         _amountUnit.value = if (value == ActivityType.PURCHASE) CURRENCY_CODE else ""
@@ -399,14 +403,14 @@ class QuickLogViewModel @Inject constructor(
     fun setAmountUnit(value: String) { _amountUnit.value = value }
     fun setSaleMoneyText(value: String) { _saleMoneyText.value = value.filter { it.isDigit() || it == '.' } }
 
-    /** G24: after the farmer confirms an oversell, save once with the confirmation. */
+    /** after the farmer confirms an oversell, save once with the confirmation. */
     fun confirmOversell(personId: String?) {
         _oversellAsk.value = null
         oversellConfirmed = true
         save(personId ?: pendingOversellPersonId)
     }
 
-    /** G24: cancelling the oversell question writes nothing and changes no stock. */
+    /** cancelling the oversell question writes nothing and changes no stock. */
     fun dismissOversell() {
         _oversellAsk.value = null
         oversellConfirmed = false
@@ -467,12 +471,12 @@ class QuickLogViewModel @Inject constructor(
         if (id != null) inventoryUnitByAsset[id]?.takeIf { it.isNotBlank() }?.let { _yieldUnit.value = it }
     }
 
-    // SRP A3.3: remember the last prefill target so turning the device (which re-runs the
+    // remember the last prefill target so turning the device (which re-runs the
     // screen's LaunchedEffect) never overwrites a number the farmer already typed.
     private var prefilledAmountKey: String? = null
 
     /**
-     * B1/B2: set the physical unit for the activity type and prefill the last amount used
+     * set the physical unit for the activity type and prefill the last amount used
      * for this type at this place (or blank -> shown as 0), never a hard-coded 5.
      */
     fun prefillRecordAmount(type: ActivityType?, assetId: String?) {
@@ -592,14 +596,15 @@ class QuickLogViewModel @Inject constructor(
         _saveErrorRes.value = null
         _holdErrorRes.value = null
         _weighErrorRes.value = null
+        _saveNoticeRes.value = null
         _saving.value = true
         val activityId = draftActivityId ?: UUID.randomUUID().toString().also { draftActivityId = it }
         viewModelScope.launch {
             try {
-                // G22/a sale, harvest or slaughter is warned while a hold exists.
+                // a sale, harvest or slaughter is warned while a hold exists.
                 // The holds are on the phone, so this works with no signal and with no Hub.
-                // "Record anyway" keeps an incident record but defers the final local
-                // stock/animal lifecycle changes until the hold is reviewed/allowed.
+                // "Record anyway" keeps an incident record but defers the sold/harvested
+                // stock and animal changes until the hold is reviewed/allowed.
                 var holdRecordOnly = false
                 if (holdWatched(type)) {
                     val gate = HoldGateRules.gate(treatmentHoldRepository.blockingForAsset(assetId))
@@ -611,11 +616,13 @@ class QuickLogViewModel @Inject constructor(
                         holdRecordOnly = true
                     }
                 }
-                // G22: validate the hold draft before any write; the hold and the record
+                val pairedHelper = runCatching {
+                    database.syncKvDao().get(PairingRepository.KEY_HUB_ROLE)
+                }.getOrNull() == "worker"
+                // validate the hold draft before any write; the hold and the record
                 // then commit together or not at all.
-                val treatedIso = Instant.ofEpochMilli(activityDate)
-                    .atZone(ZoneId.systemDefault()).toLocalDate().toString()
-                // G23: a weighing is a weigh_sample (animals + total -> average), not a
+                val treatedIso = FarmDay.dayOf(activityDate)
+                // a weighing is a weigh_sample (animals + total -> average), not a
                 // generic activity log, so it syncs once as one weigh_sample op. Photos,
                 // location and inventory are hidden for WEIGHT on both screens; the note
                 // travels in the sample. Close a linked task if this form was opened from one.
@@ -683,7 +690,7 @@ class QuickLogViewModel @Inject constructor(
                         return@launch
                     }
                 }
-                // G24: sale quantity and sale money are separate fields. A sale bigger
+                // sale quantity and sale money are separate fields. A sale bigger
                 // than what is on hand asks first; it never silently cuts stock to zero.
                 var saleQuantity: Double? = null
                 var saleUnit: String? = null
@@ -779,7 +786,7 @@ class QuickLogViewModel @Inject constructor(
                             add(ActivityQuantityEntity(activityId = activity.id, measure = "WEIGHT", value = it, unit = enteredUnit))
                         }
                     } else if (type == ActivityType.SALE) {
-                        // G24: the quantity/head count keeps its unit; money is its own
+                        // the quantity/head count keeps its unit; money is its own
                         // AMOUNT row in THB so the Hub posts the cash entry to the satang.
                         add(
                             ActivityQuantityEntity(
@@ -798,13 +805,13 @@ class QuickLogViewModel @Inject constructor(
                             )
                         )
                     } else if (type == ActivityType.SPOILAGE || type == ActivityType.PURCHASE) {
-                        // B7: these types use their own amount field; never also save the
+                        // these types use their own amount field; never also save the
                         // stepper value as a second AMOUNT row.
                         _amountText.value.toDoubleOrNull()?.takeIf { it > 0 }?.let {
                             add(ActivityQuantityEntity(activityId = activity.id, measure = "AMOUNT", value = it, unit = _amountUnit.value))
                         }
                     } else if (spec != null) {
-                        // B1/B2: physical unit per type; no amount rows for check/fix/note/plant.
+                        // physical unit per type; no amount rows for check/fix/note/plant.
                         _yieldKg.value.toDoubleOrNull()?.takeIf { it > 0 }?.let {
                             add(ActivityQuantityEntity(activityId = activity.id, measure = spec.measure, value = it, unit = spec.unit))
                         }
@@ -821,7 +828,7 @@ class QuickLogViewModel @Inject constructor(
                         )
                     } else null
                 }
-                // A5: activity, stock use, harvest credit, lifecycle/status and outbox rows
+                // activity, stock use, harvest credit, lifecycle/status and outbox rows
                 // commit together or roll back together (no split half-written records).
                 // A retry of a form whose record already committed (the bookkeeping after it
                 // failed) must not run stock and lifecycle effects a second time.
@@ -830,7 +837,9 @@ class QuickLogViewModel @Inject constructor(
                     storeActivityUseCase(
                         activity = activity,
                         quantities = quantities,
-                        inventoryUsed = if (holdRecordOnly) emptyList() else inventoryUsed,
+                        // Feed or supplies used up are gone whatever happens to the sale, so they
+                        // are kept even when a hold makes the sale itself wait for the owner.
+                        inventoryUsed = inventoryUsed,
                         relatedAssets = listOf(ActivityRelatedAssetEntity(activityId = activity.id, assetId = assetId))
                     )
                     // docs/02 §5 — credit the yield into the chosen stock item (unit-exact).
@@ -863,10 +872,10 @@ class QuickLogViewModel @Inject constructor(
                             throwOnError = true
                         )
                     }
-                    // G21: saving a feed started from a task closes that task in the same
+                    // saving a feed started from a task closes that task in the same
                     // transaction as the record.
                     closeOriginatingTask(personId)
-                    // G22: the hold is stored and queued in the same transaction as the record.
+                    // the hold is stored and queued in the same transaction as the record.
                     if (holdDraft != null) {
                         when (val result = treatmentHoldRepository.save(holdDraft)) {
                             is HoldSaveResult.Failed -> throw HoldSaveException(result.error)
@@ -893,6 +902,11 @@ class QuickLogViewModel @Inject constructor(
                     // Photos failing must not lose the already-committed activity row.
                     Timber.e(e, "Photo persist failed for activity %s", activity.id)
                 }
+                val noticeRes = when {
+                    type == ActivityType.SALE && holdRecordOnly -> R.string.record_saved_hold_review
+                    type == ActivityType.SALE && pairedHelper -> R.string.record_saved_owner_wait
+                    else -> null
+                }
                 // The record is committed. Remembering the last amount or offering undo can
                 // still fail (disk, closed db): that is logged, never shown as "save failed",
                 // or the farmer taps again and the harvest or sale is stored twice.
@@ -907,7 +921,7 @@ class QuickLogViewModel @Inject constructor(
                             pickerPrefs.saveLastAmount(type, assetId, _amountText.value)
                         }
                     }
-                    undoManager.offer(activity.id)
+                    undoManager.offer(activity.id, noticeRes)
                 } catch (e: Exception) {
                     Timber.e(e, "Activity %s is saved; its bookkeeping failed", activity.id)
                 }
@@ -916,6 +930,7 @@ class QuickLogViewModel @Inject constructor(
                 oversellConfirmed = false
                 pendingOversellPersonId = null
                 _oversellAsk.value = null
+                _saveNoticeRes.value = noticeRes
                 _saved.value = true
             } catch (e: HoldSaveException) {
                 _holdErrorRes.value = holdErrorRes(e.error)
@@ -950,6 +965,7 @@ class QuickLogViewModel @Inject constructor(
     fun consumeSaved() {
         _saved.value = false
         _saveFailed.value = false
+        _saveNoticeRes.value = null
         draftActivityId = null
         _type.value = null
         savedStateHandle[KEY_TYPE] = ""

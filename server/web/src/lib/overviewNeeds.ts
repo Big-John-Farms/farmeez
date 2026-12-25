@@ -2,14 +2,14 @@
 // check them (it strips types but cannot load .tsx).
 //
 // "Needs you now" is ranked in the owner's order: a safety alarm first, then an
-// overdue hold, expired or low stock, late jobs, unsent phones and backup
+// overdue hold, records to check, expired or low stock, late jobs, unsent phones and backup
 // trouble. A number that is not known yet is null and the screen says so; it is
 // never shown as 0.
 
-export type NeedKind = "alarm" | "hold" | "expiry" | "lowStock" | "lateJob" | "phone" | "backup";
+export type NeedKind = "alarm" | "hold" | "review" | "expiry" | "lowStock" | "lateJob" | "phone" | "backup";
 
 /** The owner's order, most urgent first. */
-export const NEED_ORDER: NeedKind[] = ["alarm", "hold", "expiry", "lowStock", "lateJob", "phone", "backup"];
+export const NEED_ORDER: NeedKind[] = ["alarm", "hold", "review", "expiry", "lowStock", "lateJob", "phone", "backup"];
 
 export function needRank(kind: NeedKind): number {
   const i = NEED_ORDER.indexOf(kind);

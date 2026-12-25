@@ -1,4 +1,4 @@
-"""Repeating schedules (M2.5)."""
+"""Repeating schedules."""
 
 import uuid
 
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api", tags=["schedules"])
 @router.get("/schedules", response_model=list[ScheduleOut])
 async def list_schedules(_: CurrentUser) -> list[Schedule]:
     async with SessionLocal() as session:
-        # H16/a schedule marked hidden is left out of the list, never removed.
+        # a schedule marked hidden is left out of the list, never removed.
         return list(
             (
                 await session.execute(
@@ -58,7 +58,7 @@ async def update_schedule(schedule_id: uuid.UUID, body: ScheduleIn, _: Manager) 
     """Changes apply to tasks not yet generated; existing pending tasks stay."""
     async with SessionLocal() as session:
         sched = await session.get(Schedule, schedule_id)
-        # A hidden schedule is gone for every normal screen: no edit, no new tasks (H16).
+        # A hidden schedule is gone for every normal screen: no edit, no new tasks.
         if not sched or sched.deleted_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such schedule")
         await _assets(session, body.asset_ids)

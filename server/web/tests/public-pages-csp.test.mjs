@@ -1,4 +1,4 @@
-// H47b fix guard: public HTML pages run under CSP script-src 'self', so they
+// fix guard: public HTML pages run under CSP script-src 'self', so they
 // must not contain inline scripts or inline event handlers, and every external
 // script must be a local same-origin file. The backup recovery sheet is the one
 // allowed inline handler: its exact hash must stay in both Caddyfile CSPs.

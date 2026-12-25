@@ -9,10 +9,10 @@ import { ringAreaSquareMeters } from "../lib/plotArea";
 import { areaToSqm, sqmToThaiLandText } from "../lib/thaiUnits";
 import { useT } from "../lib/i18n";
 
-// HC6: farm map. Fields are polygons, items are pins, the farm is a house pin.
+// farm map. Fields are polygons, items are pins, the farm is a house pin.
 // No external tile provider: see docs/DATA_SOURCES.md. The farm's own drawing
 // on the grid background is the whole page, and it works with the internet off.
-const SW_CORNER: [number, number] = [15.5, 100.5]; // plain default center; the farm sets its own
+const SW_CORNER: [number, number] = [15.5, 100.5]; // 
 
 interface FarmSettings {
   farm_lat: number | null;
@@ -112,7 +112,7 @@ export function FarmMap() {
       }
     }
 
-    // C4: /map?focus=<asset> centers on that item and marks it.
+    // map?focus=<asset> centers on that item and marks it.
     const focusAsset = focus ? (assets.data ?? []).find((a) => a.id === focus) : null;
     let focusPoint: [number, number] | null = null;
     if (focusAsset) {

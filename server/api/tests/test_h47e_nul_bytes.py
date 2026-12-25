@@ -1,4 +1,4 @@
-"""H47e: a NUL byte in text or a search word is 422, not a database error."""
+"""a NUL byte in text or a search word is 422, not a database error."""
 
 import pytest
 

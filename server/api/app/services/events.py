@@ -34,7 +34,7 @@ def unsubscribe(q: asyncio.Queue) -> None:
 
 
 def broadcast(event: str, data: dict) -> None:
-    # F5/A12: never send money, buyer or contact fields over live events.
+    # never send money, buyer or contact fields over live events.
     msg = f"event: {event}\ndata: {dumps(privacy.redact_value(data))}\n\n"
     for q in list(_clients):
         try:

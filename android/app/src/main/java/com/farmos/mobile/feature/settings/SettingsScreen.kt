@@ -101,7 +101,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenBackupRestore: () -> Unit,
     onOpenHubPairing: () -> Unit = {},
-    // L2 G1: extension settings sections, rendered before About.
+    // extension settings sections, rendered before About.
     settingsEntries: List<app.farmeez.model.SettingsEntry> = emptyList(),
     onNavigateRoute: (String) -> Unit = {}
 ) {
@@ -117,7 +117,7 @@ fun SettingsScreen(
     val hub by viewModel.hubStatus.collectAsState()
     val syncStatus by viewModel.syncStatus.collectAsState()
     val failedOps by viewModel.failedOps.collectAsState()
-    // SRP A3.3: an open typed dialog (farm location) stays open when the device is turned.
+    // an open typed dialog (farm location) stays open when the device is turned.
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showUnpairConfirm by rememberSaveable { mutableStateOf(false) }
     var showFailed by rememberSaveable { mutableStateOf(false) }
@@ -395,7 +395,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            // L2 G1: extension settings entries.
+            // extension settings entries.
             settingsEntries.forEach { entry ->
                 item { entry.Content(onNavigateRoute) }
             }
@@ -657,7 +657,7 @@ private fun NumberPrefRow(
 ) {
     val c = LocalFarmeezColors.current
     val t = LocalFarmText.current
-    // SRP A3.3: typed number keeps its value when the device is turned.
+    // typed number keeps its value when the device is turned.
     var text by rememberSaveable(initial) { mutableStateOf(initial) }
     Column(Modifier.fillMaxWidth()) {
         Row(
@@ -767,7 +767,7 @@ internal fun themeLabelRes(theme: FarmeezThemeName): Int = when (theme) {
 }
 
 /**
- * G26: the Settings "Failed sync items" list. Each failed outbox op shows its plain-word
+ * the Settings "Failed sync items" list. Each failed outbox op shows its plain-word
  * refusal sentence (the raw "code: detail" lastError never reaches the screen) and exactly
  * one "Try again" button, which puts that op back to PENDING so the next sync retries it.
  */

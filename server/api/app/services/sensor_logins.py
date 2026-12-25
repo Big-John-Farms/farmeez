@@ -1,4 +1,4 @@
-"""Per-sensor MQTT logins (H41/T7).
+"""Per-sensor MQTT logins.
 
 Each sensor gets its own Mosquitto username and password. The database stores
 only the mosquitto_passwd-compatible hash; the plain password is returned once.
@@ -181,9 +181,9 @@ async def create_login(
         row.created_by = actor.id
         row.created_at = now
     # Write broker fragments before commit so a file failure does not leave a
-    # DB login that the broker does not know about (H50 P2). The commit runs
+    # DB login that the broker does not know about. The commit runs
     # INSIDE the lock: a concurrent login's fragment write must see this row
-    # too (pi P1 race).
+    # too (pi race).
     await session.flush()
     async with _REFRESH_LOCK:
         rows = list(

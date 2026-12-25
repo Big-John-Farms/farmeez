@@ -1,4 +1,4 @@
-"""H15: sync columns, rev backfill (core migration 0014) and indexes."""
+"""sync columns, rev backfill (core migration 0014) and indexes."""
 
 import uuid
 from datetime import date

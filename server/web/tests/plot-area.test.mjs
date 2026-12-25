@@ -1,4 +1,4 @@
-// M2: plot area from a drawn outline (run with node --experimental-strip-types --test).
+// plot area from a drawn outline (run with node --experimental-strip-types --test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ringAreaSquareMeters } from "../src/lib/plotArea.ts";
@@ -28,8 +28,8 @@ test("an open ring is closed first, and the winding direction does not matter", 
 });
 
 test("no honest number for a bow-tie, a line or a repeated point", () => {
-  assert.equal(ringAreaSquareMeters([[0, 0], [1, 1], [1, 0], [0, 1]]), null); // crossing
-  assert.equal(ringAreaSquareMeters([[100.5, 15], [100.51, 15], [100.52, 15]]), null); // a line
-  assert.equal(ringAreaSquareMeters([[100.5, 15], [100.5, 15], [100.5, 15]]), null); // one point
+  assert.equal(ringAreaSquareMeters([[0, 0], [1, 1], [1, 0], [0, 1]]), null); // 
+  assert.equal(ringAreaSquareMeters([[100.5, 15], [100.51, 15], [100.52, 15]]), null); // 
+  assert.equal(ringAreaSquareMeters([[100.5, 15], [100.5, 15], [100.5, 15]]), null); // 
   assert.equal(ringAreaSquareMeters([]), null);
 });

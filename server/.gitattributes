@@ -1,0 +1,3 @@
+# Scripts stay LF on every checkout (they run under sh, not cmd).
+*.sh text eol=lf
+*.py text eol=lf

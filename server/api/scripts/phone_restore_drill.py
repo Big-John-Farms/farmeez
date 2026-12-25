@@ -1,7 +1,7 @@
-"""Phone restore drill (H43 drill 2): simulated phone with 20 unsent records.
+"""Phone restore drill (drill 2): simulated phone with 20 unsent records.
 
 DESTRUCTIVE: THROWAWAY STACK ONLY
----------------------------------
+
 This script seeds owner `drillowner` with a known drill password, writes
 synthetic rows, swaps the active database through restore.prepare ->
 restore.activate -> restore.accept (accept permanently drops the previous
@@ -9,7 +9,7 @@ database and photos), then pushes and retries phone records. Never run it
 against a live Hub or production data.
 
 Usage
------
+
 Preferred (creates an empty throwaway database plus temp DATA_DIR/BACKUP_DIR
 and removes them on exit):
 
@@ -21,15 +21,15 @@ Or against an already prepared disposable stack:
     DATABASE_URL=postgresql+asyncpg://farmeez:farmeez@127.0.0.1:55434/farmeez_drill_xyz \
     DATA_DIR=/tmp/farmeez-h43-drill/data \
     BACKUP_DIR=/tmp/farmeez-h43-drill/backups \
-    /path/to/venv/bin/python api/scripts/phone_restore_drill.py
+    path/to/venv/bin/python api/scripts/phone_restore_drill.py
 
 The script refuses to run unless all of these hold:
-- FARMEEZ_H43_DRILL=1 (explicit throwaway-stack acknowledgment);
-- the database url is PostgreSQL on a loopback host or local unix socket;
-- the database name contains drill, test, or throwaway;
-- the database has the core schema from `alembic upgrade head` and is empty
+FARMEEZ_H43_DRILL=1 (explicit throwaway-stack acknowledgment);
+the database url is PostgreSQL on a loopback host or local unix socket;
+the database name contains drill, test, or throwaway;
+the database has the core schema from `alembic upgrade head` and is empty
   (no users, areas, assets, logs, sync devices, or sync ops);
-- DATA_DIR and BACKUP_DIR are under a temp directory or a path containing
+DATA_DIR and BACKUP_DIR are under a temp directory or a path containing
   drill, test, or throwaway (never /data or /backups), and are different.
 
 Flow: make a backup after baseline phone sync, add a post-backup edit, run
@@ -43,7 +43,7 @@ the HTTP router) and does not replace the browser dead-Hub walk or the
 real-phone drill.
 """
 
-# H43 drill 2 — throwaway stack only. See the docstring above and
+# drill 2 — throwaway stack only. See the docstring above and
 # tools/phone-restore-drill.sh for the disposable database/directory wrapper.
 
 from __future__ import annotations
