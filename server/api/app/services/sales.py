@@ -11,10 +11,10 @@ import copy
 import uuid
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal, InvalidOperation
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
@@ -50,6 +50,22 @@ def _clean_text(value, field: str, min_len: int = 1) -> str:
     return text
 
 
+async def _returned_units(session: AsyncSession, sale_id: uuid.UUID) -> Decimal:
+    """Units returned on a sale, read from the shared sale_returns table.
+
+    The table stays when an extension is absent (or its hooks are not loaded),
+    so the core available quantity must see the returns on its own.
+    """
+    exists = await session.scalar(text("SELECT to_regclass('sale_returns')"))
+    if exists is None:
+        return ZERO
+    total = await session.scalar(
+        text("SELECT COALESCE(SUM(quantity), 0) FROM sale_returns WHERE sale_id = CAST(:sale_id AS uuid)"),
+        {"sale_id": str(sale_id)},
+    )
+    return q3(dec(total))
+
+
 async def sold_quantity(session: AsyncSession, harvest_id: uuid.UUID) -> Decimal:
     sales = (
         await session.execute(select(Sale).where(Sale.harvest_id == harvest_id, Sale.deleted_at.is_(None)))
@@ -59,6 +75,7 @@ async def sold_quantity(session: AsyncSession, harvest_id: uuid.UUID) -> Decimal
         units = dec(sale.quantity)
         for hook in hooks.sale_units:
             units = await hook(session, sale, units)
+        units -= await _returned_units(session, sale.id)
         total += units
     return q3(total)
 
@@ -203,10 +220,149 @@ async def harvest_out(session: AsyncSession, harvest: HarvestCredit) -> dict:
         "quantity": total,
         "sold_quantity": sold,
         "remaining_quantity": q3(total - sold),
+        "amount_known": await _harvest_record_amount_known(session, harvest),
         "day": harvest.day,
         "note": harvest.note,
         "created_at": harvest.created_at,
     }
+
+
+_MEASURE_LABELS = {
+    "weight", "count", "volume", "area", "amount", "length", "time", "measure", "temperature",
+}
+
+
+def _product_key(value) -> str:
+    return " ".join(str(value or "").strip().casefold().split())
+
+
+def _quantity_number(value) -> Decimal | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError):
+        return None
+    if not number.is_finite():
+        return None
+    return number
+
+
+def _floor3(value) -> Decimal:
+    return dec(value).quantize(QTY, rounding=ROUND_FLOOR)
+
+
+def _harvest_buckets(log: Log, unit: str) -> dict:
+    """Recorded harvest amounts for one unit, split by product label.
+
+    A product-labeled row caps that product. Unlabeled rows and phone measure
+    labels (WEIGHT/COUNT/...) are one shared bucket across product names for
+    the unit. A recorded zero or negative amount is a known zero cap, never
+    treated as unknown.
+    """
+    want_unit = stock_svc.norm_unit(unit)
+    rows = log.quantities if isinstance(log.quantities, list) else []
+    total = ZERO
+    labels: dict[str, Decimal] = {}
+    shared: Decimal | None = None
+    known = False
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if stock_svc.norm_unit(row.get("unit")) != want_unit:
+            continue
+        number = _quantity_number(row.get("value"))
+        if number is None:
+            continue
+        amount = number if number > 0 else ZERO
+        known = True
+        total += amount
+        label = _product_key(row.get("label"))
+        if not label or label in _MEASURE_LABELS:
+            shared = amount if shared is None else shared + amount
+        else:
+            labels[label] = amount if label not in labels else labels[label] + amount
+    return {"total": total, "labels": labels, "shared": shared, "known": known}
+
+
+async def _harvest_record_amount_known(session: AsyncSession, harvest: HarvestCredit) -> bool:
+    """Whether the harvest record has a recorded amount for this credit's unit."""
+    if harvest.log_id is None:
+        return True
+    log = await session.get(Log, harvest.log_id)
+    if log is None:
+        return True
+    return bool(_harvest_buckets(log, harvest.unit)["known"])
+
+
+async def _check_harvest_stock(
+    session: AsyncSession, log: Log, product_name: str, unit: str, quantity: Decimal
+) -> None:
+    """Refuse a new harvest stock entry that would go over the harvest amount.
+
+    All checks for a harvest record are serialized by the advisory lock keyed
+    by log_id and the harvest record row lock taken in create_harvest; credit
+    rows are read without locks because create_sale locks a credit row then
+    its source assets, and locking credits here would cross that order and
+    deadlock. Product-labeled rows cap their product; unlabeled or
+    measure-labeled rows cap one shared total across products for the unit;
+    all credits for the unit stay within everything recorded for it (so name
+    variants do not reset the cap). When the record has no amount for the unit,
+    only one entry is allowed and it is flagged unknown on the response. Old
+    rows are never changed; reading them is not checked here.
+    """
+    rows = (
+        await session.execute(
+            select(HarvestCredit).where(
+                HarvestCredit.log_id == log.id,
+                HarvestCredit.deleted_at.is_(None),
+            )
+        )
+    ).scalars().all()
+    want_key = _product_key(product_name)
+    want_unit = stock_svc.norm_unit(unit)
+    buckets = _harvest_buckets(log, unit)
+    by_product: dict[str, Decimal] = {}
+    total = ZERO
+    count = 0
+    for row in rows:
+        if stock_svc.norm_unit(row.unit) != want_unit:
+            continue
+        amount = q3(row.quantity)
+        total += amount
+        count += 1
+        key = _product_key(row.product_name)
+        by_product[key] = by_product.get(key, ZERO) + amount
+    total = q3(total)
+    if not buckets["known"]:
+        if count > 0:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"Already added to stock: {total}; this harvest record has no recorded amount",
+            )
+        return
+    labels = buckets["labels"]
+    shared = buckets["shared"]
+    if want_key in labels:
+        already = q3(by_product.get(want_key, ZERO))
+        cap = labels[want_key]
+        if already + quantity > cap:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"Already added to stock: {already} of {_floor3(cap)}",
+            )
+    elif shared is not None:
+        already = q3(sum((amount for key, amount in by_product.items() if key not in labels), ZERO))
+        if already + quantity > shared:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"Already added to stock: {already} of {_floor3(shared)}",
+            )
+    if total + quantity > buckets["total"]:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"Already added to stock: {total} of {_floor3(buckets['total'])}",
+        )
 
 
 async def create_harvest(session: AsyncSession, body, actor=None) -> HarvestCredit:
@@ -248,25 +404,47 @@ async def create_harvest(session: AsyncSession, body, actor=None) -> HarvestCred
     note = (body.note or "").strip() or None
     source_list = sorted({str(x) for x in source_ids})
     await holds.lock_assets(session, source_list)
-    await idem.lock_id(session, "harvest", body.id)
-    if body.id is not None:
-        existing = await session.get(HarvestCredit, body.id)
-        if existing is not None:
-            if (
-                existing.deleted_at is not None
-                or existing.asset_id != asset_id
-                or existing.log_id != body.log_id
-                or existing.product_name != product_name
-                or existing.unit != unit
-                or q3(existing.quantity) != quantity
-                or existing.day != body.day
-                or (existing.note or None) != note
-                or sorted(existing.source_asset_ids or []) != source_list
-            ):
-                raise idem.conflict("harvest")
-            return existing
+    if body.id is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "id is required: send a client-made id for each harvest credit",
+        )
+    record_id = body.id
+    await idem.lock_id(session, "harvest", record_id)
+    existing = await session.get(HarvestCredit, record_id)
+    if existing is not None:
+        if (
+            existing.deleted_at is not None
+            or existing.asset_id != asset_id
+            or existing.log_id != body.log_id
+            or existing.product_name != product_name
+            or existing.unit != unit
+            or q3(existing.quantity) != quantity
+            or existing.day != body.day
+            or (existing.note or None) != note
+            or sorted(existing.source_asset_ids or []) != source_list
+        ):
+            raise idem.conflict("harvest")
+        return existing
+    if body.log_id is not None:
+        # Serialize all cap checks for this harvest record with an advisory
+        # lock keyed by log_id, then lock the harvest record row itself. Credit
+        # rows are not row-locked here, so this never crosses create_sale's
+        # credit-then-asset lock order.
+        await idem.lock_id(session, "harvest_log", body.log_id)
+        log = (
+            await session.execute(
+                select(Log)
+                .where(Log.id == body.log_id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+        ).scalar_one_or_none()
+        if log is None or log.deleted_at is not None or log.type != "harvest":
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "log_id must be a harvest record")
+        await _check_harvest_stock(session, log, product_name, unit, quantity)
     harvest = HarvestCredit(
-        id=body.id or uuid.uuid4(),
+        id=record_id,
         asset_id=asset_id,
         log_id=body.log_id,
         product_name=product_name,
@@ -424,7 +602,32 @@ async def create_sale_asset(session: AsyncSession, body, actor=None) -> tuple[Sa
     asset = await session.get(Asset, body.asset_id)
     if asset is None or asset.deleted_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such item")
+    # The sender's id answers first: a retry must get the first sale back even
+    # if a hold appeared or the item is sold since (Muse P1).
+    await idem.lock_id(session, "sale", body.id)
+    if body.id is not None:
+        existing = await session.get(Sale, body.id)
+        if existing is not None:
+            if (
+                existing.deleted_at is not None or existing.asset_id != asset.id
+                or existing.customer != (body.customer or "").strip()
+                or existing.day != body.day or q3(existing.quantity) != q3(body.quantity)
+                or money(existing.unit_price) != money(body.unit_price)
+                or existing.cash_category != body.cash_category
+                or (existing.receipt or None) != ((body.receipt or "").strip() or None)
+                or existing.receipt_photo_id != body.receipt_photo_id
+            ):
+                raise idem.conflict("sale")
+            return existing, None
     await holds.lock_assets(session, [asset.id])
+    # The row is locked now: reload it, or two sales of one animal/group both
+    # decide on the state they read before the lock (Muse P0). A row deleted
+    # while waiting for the lock is refused, never sold (H1 review P2).
+    await session.refresh(asset)
+    if asset.deleted_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such item")
+    if asset.status == "sold":
+        raise HTTPException(status.HTTP_409_CONFLICT, "this item is already sold")
     await holds.assert_no_holds(session, [asset.id], "sale")
     quantity = q3(body.quantity)
     if quantity <= 0:
@@ -438,21 +641,6 @@ async def create_sale_asset(session: AsyncSession, body, actor=None) -> tuple[Sa
         photo = await session.get(Photo, body.receipt_photo_id)
         if photo is None or photo.deleted_at is not None:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown receipt photo")
-    await idem.lock_id(session, "sale", body.id)
-    if body.id is not None:
-        existing = await session.get(Sale, body.id)
-        if existing is not None:
-            if (
-                existing.deleted_at is not None or existing.asset_id != asset.id
-                or existing.customer != (body.customer or "").strip()
-                or existing.day != body.day or q3(existing.quantity) != quantity
-                or money(existing.unit_price) != unit_price
-                or existing.cash_category != body.cash_category
-                or (existing.receipt or None) != ((body.receipt or "").strip() or None)
-                or existing.receipt_photo_id != body.receipt_photo_id
-            ):
-                raise idem.conflict("sale")
-            return existing, None
     await _sale_source_effect(session, asset, quantity, actor)
     sale = Sale(
         id=body.id or uuid.uuid4(),
@@ -587,6 +775,12 @@ async def convert_old_sales(session: AsyncSession, dry_run: bool = True) -> dict
             continue
         if amount <= 0:
             row["action"] = "skipped: no amount"
+            report.append(row)
+            continue
+        blocked = await holds.sale_log_block_reason(session, log)
+        if blocked:
+            row["action"] = "skipped: treatment hold"
+            row["reason"] = blocked
             report.append(row)
             continue
         cash = (

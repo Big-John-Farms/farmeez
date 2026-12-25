@@ -117,6 +117,9 @@ export function Calendar() {
         emitLive("tasks");
       });
     } catch (x) {
+      // The save failed and the reload below may fail too (Wi-Fi gone): put the day back
+      // ourselves so the job does not sit on a day it was never moved to.
+      tasks.setData((tasks.data ?? []).map((y) => (y.id === t.id ? { ...y, due_date: t.due_date, due_time: t.due_time } : y)));
       setProblem(`${t.title}: ${(x as Error).message}`);
     }
     emitLive("tasks");

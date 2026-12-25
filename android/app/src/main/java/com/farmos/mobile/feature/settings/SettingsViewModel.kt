@@ -11,7 +11,7 @@ import com.farmos.mobile.data.gps.FarmLocationManager
 import com.farmos.mobile.data.prefs.UserPrefs
 import com.farmos.mobile.data.prefs.UserPrefsRepository
 import app.farmeez.sync.SyncStatus
-import com.farmos.mobile.data.local.entity.SyncOutboxEntity
+import com.farmos.mobile.data.sync.FailedSyncOp
 import com.farmos.mobile.data.sync.HubStatus
 import com.farmos.mobile.data.sync.PairingRepository
 import com.farmos.mobile.data.sync.SyncScheduler
@@ -52,8 +52,13 @@ class SettingsViewModel @Inject constructor(
     val syncStatus: StateFlow<SyncStatus> = syncStatusRepository.status
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SyncStatus())
 
-    val failedOps: StateFlow<List<SyncOutboxEntity>> = syncStatusRepository.failedOps
+    val failedOps: StateFlow<List<FailedSyncOp>> = syncStatusRepository.failedOps
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** G26: "Try again" on a failed item puts that op back to PENDING (next sync retries it). */
+    fun retryFailed(opId: String) = viewModelScope.launch {
+        syncStatusRepository.retryFailed(opId)
+    }
 
     val hubStatus: StateFlow<HubStatus> = pairingRepository.observeStatus()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HubStatus())

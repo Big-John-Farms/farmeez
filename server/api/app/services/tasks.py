@@ -83,8 +83,13 @@ async def generate_tasks(session: AsyncSession, today: date, days_ahead: int = 1
     return created
 
 
+def reminder_minutes(saved) -> int:
+    """A saved 0 means "at the due time"; only an unset value falls back to 30."""
+    return 30 if saved is None else int(saved)
+
+
 async def send_reminders(session: AsyncSession, now: datetime) -> int:
-    minutes = int(await settings_store.get(session, "reminder_minutes_before") or 30)
+    minutes = reminder_minutes(await settings_store.get(session, "reminder_minutes_before"))
     tz = ZoneInfo(get_settings().timezone)
     local_now = now.astimezone(tz)
     tasks = (

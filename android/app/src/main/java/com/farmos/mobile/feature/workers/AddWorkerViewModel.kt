@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.farmos.mobile.data.form.SavedFormField
 import com.farmos.mobile.data.local.entity.WorkerEntity
 import com.farmos.mobile.data.repository.WorkerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,32 +27,45 @@ class AddWorkerViewModel @Inject constructor(
     // Kept for parity with route-scoped VMs; the editor screen passes the id
     // explicitly via load() because it is hosted inside the extension's own
     // navigation entry rather than a typed route.
-    savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private var workerId: String? = null
 
-    private val _name = MutableStateFlow("")
-    val name: StateFlow<String> = _name.asStateFlow()
-    private val _nickname = MutableStateFlow("")
-    val nickname: StateFlow<String> = _nickname.asStateFlow()
-    private val _phone = MutableStateFlow("")
-    val phone: StateFlow<String> = _phone.asStateFlow()
-    private val _role = MutableStateFlow("")
-    val role: StateFlow<String> = _role.asStateFlow()
-    private val _photo = MutableStateFlow("")
-    val photo: StateFlow<String> = _photo.asStateFlow()
-    private val _personalData = MutableStateFlow("")
-    val personalData: StateFlow<String> = _personalData.asStateFlow()
-    private val _active = MutableStateFlow(true)
-    val active: StateFlow<Boolean> = _active.asStateFlow()
+    // SRP A3.3: typed worker fields survive turning the device and activity recreation.
+    private val _name = SavedFormField(savedStateHandle, KEY_WORKER_NAME, "")
+    val name: StateFlow<String> = _name.flow
+    private val _nickname = SavedFormField(savedStateHandle, KEY_WORKER_NICKNAME, "")
+    val nickname: StateFlow<String> = _nickname.flow
+    private val _phone = SavedFormField(savedStateHandle, KEY_WORKER_PHONE, "")
+    val phone: StateFlow<String> = _phone.flow
+    private val _role = SavedFormField(savedStateHandle, KEY_WORKER_ROLE, "")
+    val role: StateFlow<String> = _role.flow
+    private val _photo = SavedFormField(savedStateHandle, KEY_WORKER_PHOTO, "")
+    val photo: StateFlow<String> = _photo.flow
+    private val _personalData = SavedFormField(savedStateHandle, KEY_WORKER_DATA, "")
+    val personalData: StateFlow<String> = _personalData.flow
+    private val _active = SavedFormField(savedStateHandle, KEY_WORKER_ACTIVE, true)
+    val active: StateFlow<Boolean> = _active.flow
 
     private val _saved = MutableStateFlow(false)
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
 
-    /** Loads the worker being edited (null = new worker, fields cleared). */
+    /**
+     * Loads the worker being edited (null = new worker, fields cleared). Re-entering
+     * composition after turning the device calls this again with the same id; the
+     * restored form is kept instead of reloading over the farmer's typing.
+     */
     fun load(id: String?) {
+        val loaded = savedStateHandle.get<Boolean>(KEY_WORKER_LOADED) == true
+        val loadedId = savedStateHandle.get<String>(KEY_WORKER_LOADED_ID).orEmpty()
+        if (loaded && loadedId == id.orEmpty()) {
+            workerId = id
+            return
+        }
         workerId = id
+        savedStateHandle[KEY_WORKER_LOADED] = true
+        savedStateHandle[KEY_WORKER_LOADED_ID] = id.orEmpty()
         _saved.value = false
         if (id == null) {
             _name.value = ""
@@ -135,7 +149,20 @@ class AddWorkerViewModel @Inject constructor(
                     )
                 )
             }
+            // A saved form starts fresh the next time the editor opens.
+            savedStateHandle[KEY_WORKER_LOADED] = false
             _saved.value = true
         }
     }
 }
+
+// SRP A3.3: SavedStateHandle keys for the worker form.
+private const val KEY_WORKER_NAME = "worker_form_name"
+private const val KEY_WORKER_NICKNAME = "worker_form_nickname"
+private const val KEY_WORKER_PHONE = "worker_form_phone"
+private const val KEY_WORKER_ROLE = "worker_form_role"
+private const val KEY_WORKER_PHOTO = "worker_form_photo"
+private const val KEY_WORKER_DATA = "worker_form_personal_data"
+private const val KEY_WORKER_ACTIVE = "worker_form_active"
+private const val KEY_WORKER_LOADED = "worker_form_loaded"
+private const val KEY_WORKER_LOADED_ID = "worker_form_loaded_id"

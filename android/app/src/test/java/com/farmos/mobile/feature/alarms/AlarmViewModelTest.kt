@@ -105,4 +105,19 @@ class AlarmViewModelTest {
         assertNull(vm.state.value.ringing)
         assertEquals(AlarmCheck.Clear, vm.state.value.check)
     }
+
+    @Test
+    fun twoAlarmsAtOnceBothCountInTheBarAndRingOneAfterTheOther() = runTest {
+        val source = FakeSource(AlarmCheck.Active(listOf(alarm(1), alarm(2))))
+        val vm = AlarmViewModel(source)
+        vm.refresh()
+        assertEquals("the red bar counts both alarms", 2, vm.state.value.bar.size)
+        assertEquals("the first one takes over the screen", 1, vm.state.value.ringing?.id)
+
+        vm.acknowledge()
+        assertNull("the answered alarm stops ringing", vm.state.value.ringing)
+        vm.refresh()
+        assertEquals("the second alarm rings next", 2, vm.state.value.ringing?.id)
+        assertEquals("the bar still counts both until they are resolved", 2, vm.state.value.bar.size)
+    }
 }

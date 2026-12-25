@@ -53,6 +53,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +80,8 @@ import com.farmos.mobile.ui.design5.d5ont
 import com.farmos.mobile.ui.design5.d5sub
 import com.farmos.mobile.ui.design5.d5tint
 import com.farmos.mobile.ui.components.formatLatLng
+import com.farmos.mobile.data.sync.FailedSyncOp
+import com.farmos.mobile.data.sync.HubRefusal
 import com.farmos.mobile.ui.theme.FarmeezThemeName
 import com.farmos.mobile.ui.theme.LocalFarmText
 import com.farmos.mobile.ui.theme.LocalFarmeezColors
@@ -114,10 +117,11 @@ fun SettingsScreen(
     val hub by viewModel.hubStatus.collectAsState()
     val syncStatus by viewModel.syncStatus.collectAsState()
     val failedOps by viewModel.failedOps.collectAsState()
-    var showAbout by remember { mutableStateOf(false) }
-    var showUnpairConfirm by remember { mutableStateOf(false) }
-    var showFailed by remember { mutableStateOf(false) }
-    var showFarmLocation by remember { mutableStateOf(false) }
+    // SRP A3.3: an open typed dialog (farm location) stays open when the device is turned.
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showUnpairConfirm by rememberSaveable { mutableStateOf(false) }
+    var showFailed by rememberSaveable { mutableStateOf(false) }
+    var showFarmLocation by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         com.farmos.mobile.ui.design5.D5NavBar(
@@ -429,16 +433,7 @@ fun SettingsScreen(
             onDismissRequest = { showFailed = false },
             title = { Text(stringResource(R.string.hub_failed_title)) },
             text = {
-                Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                    failedOps.forEach { op ->
-                        Text(
-                            text = "${op.entity} ${op.action} ${op.entityId.take(8)} — ${op.lastError ?: ""}",
-                            style = LocalFarmText.current.Detail,
-                            color = LocalFarmeezColors.current.d5ink,
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
-                    }
-                }
+                FailedSyncOpsList(failedOps, onRetry = viewModel::retryFailed)
             },
             confirmButton = {
                 TextButton(onClick = { showFailed = false }) {
@@ -662,7 +657,8 @@ private fun NumberPrefRow(
 ) {
     val c = LocalFarmeezColors.current
     val t = LocalFarmText.current
-    var text by remember(initial) { mutableStateOf(initial) }
+    // SRP A3.3: typed number keeps its value when the device is turned.
+    var text by rememberSaveable(initial) { mutableStateOf(initial) }
     Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -768,4 +764,30 @@ internal fun themeLabelRes(theme: FarmeezThemeName): Int = when (theme) {
     FarmeezThemeName.LOYKRATHONG -> R.string.theme_loykrathong
     FarmeezThemeName.NIGHTMARKET -> R.string.theme_nightmarket
     FarmeezThemeName.MUAYTHAI -> R.string.theme_muaythai
+}
+
+/**
+ * G26: the Settings "Failed sync items" list. Each failed outbox op shows its plain-word
+ * refusal sentence (the raw "code: detail" lastError never reaches the screen) and exactly
+ * one "Try again" button, which puts that op back to PENDING so the next sync retries it.
+ */
+@Composable
+fun FailedSyncOpsList(
+    failedOps: List<FailedSyncOp>,
+    onRetry: (String) -> Unit
+) {
+    Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+        failedOps.forEach { op ->
+            Text(
+                text = "${op.entity} ${op.action} ${op.entityId.take(8)} — " +
+                    stringResource(HubRefusal.sentenceRes(op.code)),
+                style = LocalFarmText.current.Detail,
+                color = LocalFarmeezColors.current.d5ink,
+                modifier = Modifier.padding(vertical = 4.dp)
+            )
+            TextButton(onClick = { onRetry(op.opId) }) {
+                Text(stringResource(R.string.action_retry))
+            }
+        }
+    }
 }

@@ -184,6 +184,32 @@ async def test_summary_and_forecast_windows_with_date_boundaries(client, owner):
     assert isinstance(plough["id"], str)
 
 
+async def test_overview_and_dashboard_agree_on_week_to_date(client, owner, monkeypatch):
+    """Monday opening 100 with a Tuesday expense 30: both endpoints show 100
+    on hand and 0 out this week (week to date); Tuesday stays in the plan."""
+    from app.routers import money as money_router
+
+    monday = date(2026, 12, 21)
+    assert monday.weekday() == 0
+    tuesday = monday + timedelta(days=1)
+    monkeypatch.setattr(money_router, "local_today", lambda: monday)
+    await _set_opening(client, owner, "100")
+    await _add(client, owner, tuesday, "out", "30", "feed", note="Tuesday plan")
+
+    overview = (await client.get("/api/money/overview", headers=owner)).json()
+    dash = await _dash(client, owner)
+    for body in (overview, dash["summary"]):
+        assert _d(body["cash_on_hand"]) == Decimal("100")
+    for week in (overview["this_week"], dash["summary"]["this_week"]):
+        assert _d(week["in"]) == Decimal("0")
+        assert _d(week["out"]) == Decimal("0")
+        assert _d(week["net"]) == Decimal("0")
+    assert _d(overview["forecast_eom"]) == Decimal("70")
+    assert _d(dash["summary"]["forecast_eom"]) == Decimal("70")
+    week_forecast = next(w for w in dash["forecast"] if w["key"] == "7d")
+    assert _d(week_forecast["planned_out"]) == Decimal("30")
+
+
 async def test_forecast_windows_are_empty_without_plans_and_quiet(client, owner):
     await _set_opening(client, owner, "250")
     today = local_today()

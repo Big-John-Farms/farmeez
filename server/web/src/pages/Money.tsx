@@ -9,6 +9,7 @@ import { useT } from "../lib/i18n";
 import { formatMoney } from "../lib/money";
 import { groupLabel } from "../lib/values";
 import { showUndoToast } from "../ui/TaskPanel";
+import { HelpButton } from "../ui/HelpButton";
 import {
   Card, Chip, DateField, FormActions, Icon, KpiTile, MoneyField, PageHeader, SelectField,
   SidePanel, Skeleton, TextField,
@@ -146,8 +147,10 @@ export function MoneyPage() {
   const labelOf = (code: string) => {
     const row = (categories.data ?? []).find((c) => c.code === code);
     if (row) return lang === "th" ? row.name_th : row.name_en;
-    const words = code.replace(/_/g, " ").trim();
-    return words ? words.charAt(0).toUpperCase() + words.slice(1) : code;
+    // Still loading: show nothing rather than a guessed English word on a Thai page.
+    if (categories.data === null) return "–";
+    // A code the list does not know: keep the farm's own spelling, never capitalize it.
+    return code.replace(/_/g, " ").trim() || "–";
   };
   const dirWord = (d: string) => (d === "in" ? s.in : s.out);
   const noteText = (note: string | null) => {
@@ -189,6 +192,7 @@ export function MoneyPage() {
           <TextSizeButtons step={text.step} setStep={text.setStep} />
           <button type="button" className="btn secondary" onClick={() => { setErr(undefined); setCounted(""); setPanel("count"); }}>{s.countCash}</button>
           <button type="button" className="btn" onClick={openAdd}>+ {s.addEntry}</button>
+          <HelpButton job="made-money" />
         </>
       } />
       {errText && <p className="error" role="alert">{errText}</p>}
@@ -425,8 +429,11 @@ export function MoneyCard() {
     return { name: m.toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { month: "short" }), in: sum("in"), out: sum("out") };
   });
   const max = Math.max(...rows.flatMap((r) => [r.in, r.out]), 1);
+  const cur = rows[rows.length - 1];
   return (
     <Card title={s.moneySix} action={<Link to="/money">{s.money}</Link>}>
+      {/* A month with no records yet is unknown, not zero: wait for the answer. */}
+      {data && <p className="muted small">{s.moneyThisMonth}: {s.moneyMonthLine.replace("{in}", formatMoney(cur.in)).replace("{out}", formatMoney(cur.out)).replace("{net}", formatMoney(cur.in - cur.out))}</p>}
       <div className="ui-legend"><span><i className="in" />{s.in}</span><span><i className="out" />{s.out}</span></div>
       <div className="ui-bars" aria-hidden>
         {rows.map((r, i) => (

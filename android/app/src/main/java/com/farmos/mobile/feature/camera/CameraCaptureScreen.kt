@@ -233,7 +233,7 @@ fun CameraCaptureScreen(
                 items(shots) { photo ->
                     AsyncImage(
                         model = File(photo.thumbnailUri),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.photos_view),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(64.dp)

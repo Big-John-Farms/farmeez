@@ -6,6 +6,7 @@ import { areaName, isManager, useAreas, useLoad, useUser, useUsers } from "../li
 import { useT } from "../lib/i18n";
 import { CompleteDialog, TaskCard } from "./Today";
 import { SchedulePanel } from "../ui/TaskPanel";
+import { HelpButton } from "../ui/HelpButton";
 import { groupTasks } from "../lib/calendar";
 import { WorkLegend } from "../ui/workSymbols";
 
@@ -50,16 +51,19 @@ export function Tasks() {
     <section>
       <header className="page-head">
         <h1>{s.tasks}</h1>
-        {manager && (
-          <div className="actions">
-            <button className="btn" onClick={() => setForm("task")}>
-              + {s.newTask}
-            </button>
-            <button className="btn secondary" onClick={() => setForm("schedule")}>
-              ↻ {s.newSchedule}
-            </button>
-          </div>
-        )}
+        <div className="actions">
+          <HelpButton job="feed-pond" />
+          {manager && (
+            <>
+              <button className="btn" onClick={() => setForm("task")}>
+                + {s.newTask}
+              </button>
+              <button className="btn secondary" onClick={() => setForm("schedule")}>
+                ↻ {s.newSchedule}
+              </button>
+            </>
+          )}
+        </div>
       </header>
       <div className="segmented">
         <button className={view === "pending" ? "on" : ""} onClick={() => setView("pending")}>

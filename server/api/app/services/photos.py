@@ -13,6 +13,9 @@ from ..config import get_settings
 MAX_SIDE = 2048
 THUMB_SIDE = 400
 MAX_BYTES = 25 * 1024 * 1024
+# A small file can still name a huge image (a decompression bomb). The size is
+# read from the header before any pixels are decoded, so the cap is cheap.
+MAX_PIXELS = 25_000_000
 
 
 class PhotoError(ValueError):
@@ -24,8 +27,18 @@ def save_photo(raw: bytes, photo_id: uuid.UUID | None = None) -> dict:
         raise PhotoError("photo too large")
     try:
         img = Image.open(io.BytesIO(raw))
-        img = ImageOps.exif_transpose(img)
+        width, height = img.size  # the header only; no pixels are decoded yet
     except Exception as exc:  # noqa: BLE001 - any decode failure is a bad upload
+        raise PhotoError("not an image") from exc
+    if width <= 0 or height <= 0:
+        raise PhotoError("not an image")
+    if width * height > MAX_PIXELS:
+        raise PhotoError(
+            f"photo is too big: {width} by {height} pixels; the most is 25 million"
+        )
+    try:
+        img = ImageOps.exif_transpose(img)
+    except Exception as exc:  # noqa: BLE001 - the header lied or the data is cut
         raise PhotoError("not an image") from exc
     img = img.convert("RGB")
     img.thumbnail((MAX_SIDE, MAX_SIDE))

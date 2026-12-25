@@ -5,6 +5,7 @@ import asyncio
 import base64
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select, update
@@ -173,6 +174,8 @@ async def test_free_money_profit_cash_count_undo_and_csv(client, owner):
     before = (await client.get("/api/settings", headers=owner)).json().get("cash_opening_balance", 0)
     try:
         assert (await client.put("/api/settings", headers=owner, json={"cash_opening_balance": 1000})).status_code == 200
+        # Earlier tests share this database; measure changes from the book we inherit.
+        base = Decimal(str((await client.get("/api/money/overview", headers=owner)).json()["cash_on_hand"]))
         today = str(local_today())
         pond = _uniq("Pond ")
         sale = (await client.post("/api/cash-entries", headers=owner, json={
@@ -183,19 +186,27 @@ async def test_free_money_profit_cash_count_undo_and_csv(client, owner):
             "day": today, "direction": "out", "amount": "100", "category": "feed", "enterprise": pond,
         })).json()
         ov = (await client.get("/api/money/overview", headers=owner)).json()
-        assert float(ov["cash_on_hand"]) == 1400.0
+        assert Decimal(str(ov["cash_on_hand"])) == base + Decimal("400")
         assert float(ov["this_week"]["in"]) >= 500 and float(ov["this_week"]["out"]) >= 100
-        assert ov["insight"]["en"].startswith("Cash on hand: ")
+        expected_prefix = "Cash on hand: " if base + Decimal("400") >= 0 else "Cash on hand is low: "
+        assert ov["insight"]["en"].startswith(expected_prefix)
         rows = (await client.get(f"/api/money/profit?group_by=enterprise", headers=owner)).json()
         mine = next(r for r in rows if r["key"] == pond)
         assert float(mine["in"]) == 500 and float(mine["out"]) == 100 and float(mine["net"]) == 400
 
-        # Cash count adjusts once; same count again is refused.
-        r = await client.post("/api/money/cash-count", headers=owner, json={"counted_amount": "1450", "day": today})
+        # Cash count adjusts once; same count again is refused. Earlier tests
+        # share this database, so keep the target non-negative and derive the
+        # expected difference from the inherited book.
+        expected_after = base + Decimal("400")
+        counted = expected_after + Decimal("50")
+        if counted < 0:
+            counted = Decimal("0")
+        adjustment = counted - expected_after
+        r = await client.post("/api/money/cash-count", headers=owner, json={"counted_amount": str(counted), "day": today})
         assert r.status_code == 201 and r.json()["category"] == "cash_count" and r.json()["direction"] == "in"
-        assert float(r.json()["amount"]) == 50.0
-        assert (await client.post("/api/money/cash-count", headers=owner, json={"counted_amount": "1450", "day": today})).status_code == 422
-        assert float((await client.get("/api/money/overview", headers=owner)).json()["cash_on_hand"]) == 1450.0
+        assert Decimal(str(r.json()["amount"])) == adjustment
+        assert (await client.post("/api/money/cash-count", headers=owner, json={"counted_amount": str(counted), "day": today})).status_code == 422
+        assert Decimal(str((await client.get("/api/money/overview", headers=owner)).json()["cash_on_hand"])) == counted
 
         # Owner edit survives reconciles; delete is soft and undo restores it.
         r = await client.patch(f"/api/cash-entries/{sale['id']}", headers=owner, json={"amount": "550.50", "note": "Fixed"})
@@ -318,3 +329,10 @@ async def test_free_money_forecast_and_noop_edit(client, owner):
         assert r.status_code == 200 and r.json()["edited"] is True
     finally:
         await client.put("/api/settings", headers=owner, json={"cash_opening_balance": before})
+
+
+def test_reminder_minutes_keeps_a_saved_zero():
+    """0 means "at the due time"; only an unset value means 30."""
+    assert task_svc.reminder_minutes(0) == 0
+    assert task_svc.reminder_minutes(None) == 30
+    assert task_svc.reminder_minutes(15) == 15

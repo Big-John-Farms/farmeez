@@ -9,7 +9,7 @@ crop_sales, anything else defaults to money out / other.
 
 import calendar
 import uuid
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Asset, CashEntry, Category, Log, Sale
 from app.services import settings_store, texts
+from app.services import treatment_holds as holds
 from app.services.farm_day import farm_day, farm_today
 from app.services.money_format import format_money
 
@@ -78,7 +79,8 @@ async def overview(session: AsyncSession, today: date) -> dict:
     return {
         "cash_on_hand": on_hand,
         "opening_balance": opening,
-        "this_week": _week_total(rows, monday),
+        # Week to date is booked cash only; future rows stay in the plan forecast.
+        "this_week": _week_total(booked, monday),
         "next_week": _week_total(rows, monday + timedelta(days=7)),
         "forecast_eom": forecast,
         "insight": insight,
@@ -559,6 +561,10 @@ async def sync_log_cash(session: AsyncSession, log: Log) -> CashEntry | None:
             )
         ).scalars().first()
         return entry
+    if await holds.sale_log_block_reason(session, log):
+        # A sale record made during a treatment hold is kept as evidence, but
+        # its money is quarantined until a person reviews the hold.
+        return None
     details = log.details or {}
     amount = dec(details.get("amount_thb"))
     if amount <= 0:
@@ -620,6 +626,7 @@ async def reconcile_cash(session: AsyncSession) -> int:
             select(Log).where(
                 Log.status == "done",
                 Log.deleted_at.is_(None),
+                Log.superseded.is_(False),
                 Log.details["amount_thb"].astext.is_not(None),
             )
         )
@@ -632,6 +639,40 @@ async def reconcile_cash(session: AsyncSession) -> int:
         entry = await sync_log_cash(session, log)
         if entry is not None and before is None:
             created += 1
+    # A superseded log was replaced by an edit; its cash entry must not post.
+    stale = (await session.execute(
+        select(CashEntry).join(Log, CashEntry.log_id == Log.id).where(
+            Log.superseded.is_(True),
+            CashEntry.deleted_at.is_(None),
+            CashEntry.edited.is_(False),
+        )
+    )).scalars().all()
+    now = datetime.now(UTC)
+    for entry in stale:
+        # Only remove the stale entry when its replacement log actually has
+        # a live cash entry (H51b): if the replacement has no amount, the
+        # original entry stays (nothing superseded it in money terms).
+        log = await session.get(Log, entry.log_id)
+        keep = False
+        if log is not None:
+            replacement = (
+                await session.execute(select(Log).where(Log.supersedes_id == log.id))
+            ).scalar_one_or_none()
+            if replacement is not None:
+                has_replacement = (
+                    await session.execute(
+                        select(CashEntry.id).where(
+                            CashEntry.log_id == replacement.id,
+                            CashEntry.deleted_at.is_(None),
+                        )
+                    )
+                ).first()
+                if has_replacement is not None:
+                    keep = True
+        if keep:
+            entry.deleted_at = now
+    if stale:
+        await session.commit()
     return created
 
 

@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 
 import uuid
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..extensions import hooks
@@ -62,6 +62,11 @@ async def ingest(session: AsyncSession, serial: str, data: dict, recorded_at: da
     now = recorded_at or datetime.now(UTC)
     firmware = data.get("firmware") or data.get("firmware_ver") or data.get("fw")
 
+    # One writer per serial: a brand-new device has no row to lock, so two first
+    # readings would both insert it and one would lose on the primary key (Muse P0).
+    await session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": f"sensor:{serial}"}
+    )
     # Locked: two readings at the same moment must not raise the same alarm twice.
     device = await session.get(Device, serial, with_for_update=True)
     # F1/A1: only a reading newer than the last one may change alarms, last_seen or
@@ -490,8 +495,8 @@ def _still_bad(alert: Alert, latest: float | None, device: Device | None) -> boo
     """Is the cause of this alert still there right now?"""
     if alert.point == "offline":
         return device is None or not device.online
-    if alert.point == "low_stock" or alert.device_serial.startswith("stock:"):
-        return True  # the stock service resolves it when the item is restocked
+    if alert.point in ("low_stock", "stock_expiry") or alert.device_serial.startswith("stock:"):
+        return True  # the stock service resolves it when the item is restocked or the date clears
     if latest is None:
         return True
     low = alert.min_value is not None and latest < alert.min_value
@@ -600,7 +605,7 @@ async def handle_alert(session: AsyncSession, alert_id: int, user: User, body) -
     alarms.answer(alert, user.id, now)
     if alert.resolved_at is None:
         latest = None
-        if alert.point not in ("offline", "low_stock") and not alert.device_serial.startswith("stock:"):
+        if alert.point not in ("offline", "low_stock", "stock_expiry") and not alert.device_serial.startswith("stock:"):
             latest = (
                 await session.execute(
                     select(Reading.value)

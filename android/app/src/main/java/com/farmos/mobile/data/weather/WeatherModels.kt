@@ -1,7 +1,7 @@
 package com.farmos.mobile.data.weather
 
-// WMO weather-condition mapping (Open-Meteo `weather_code`, docs/02 §11 — weather card
-// on the dashboard). Pure + unit-testable; the icon/tint choice lives in the UI layer.
+// WMO weather-condition mapping (docs/02 §11 — weather card on the dashboard).
+// Pure and unit-testable; the icon/tint choice lives in the UI layer.
 enum class WeatherKind { CLEAR, PARTLY_CLOUDY, CLOUDY, RAIN, HEAVY_RAIN, THUNDERSTORM, SNOW, FOG }
 
 fun weatherKindFromCode(code: Int): WeatherKind = when (code) {

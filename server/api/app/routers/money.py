@@ -27,6 +27,7 @@ from app.schemas import (
 )
 from app.services import idempotency
 from app.services import money as money_svc
+from app.services import treatment_holds as holds_svc
 from app.services.csv_export import csv_bytes
 from app.services.scheduler import local_today
 
@@ -253,6 +254,9 @@ async def cash_from_log(log_id: uuid.UUID, actor: Manager) -> CashEntry:
         log = await session.get(Log, log_id)
         if not log or log.deleted_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such log")
+        blocked = await holds_svc.sale_log_block_reason(session, log)
+        if blocked:
+            raise HTTPException(status.HTTP_409_CONFLICT, blocked)
         existing = (
             await session.execute(
                 select(CashEntry).where(CashEntry.log_id == log.id).order_by(CashEntry.rev.desc())

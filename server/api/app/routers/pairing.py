@@ -1,12 +1,15 @@
 """Phone pairing: one-time codes, completion and paired devices."""
 
+import ipaddress
 import uuid
 from datetime import UTC, datetime
+from functools import lru_cache
 
 from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 
 from ..auth import CurrentUser, Manager, SessionManager, SessionUser, create_device_token, pin_allowed, verify_secret
+from ..config import get_settings
 from ..db import SessionLocal
 from ..extensions import hooks, pairing_allowed
 from ..models import PairCode, SyncDevice, User
@@ -19,11 +22,49 @@ from .auth import user_out
 router = APIRouter(prefix="/api", tags=["pairing"])
 
 
+@lru_cache(maxsize=8)
+def _parse_trusted_proxies(raw: str) -> tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]:
+    networks: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
+    for item in raw.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        try:
+            networks.append(ipaddress.ip_network(item, strict=False))
+        except ValueError:
+            # Fail closed: a malformed entry trusts nothing.
+            continue
+    return tuple(networks)
+
+
+def _is_trusted_proxy(host: str, networks: tuple[ipaddress.IPv4Network | ipaddress.IPv6Network, ...]) -> bool:
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return any(address in network for network in networks)
+
+
 def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    """Real client address, trusting X-Forwarded-For only from TRUSTED_PROXIES.
+
+    A direct client's X-Forwarded-For header is ignored. Behind a configured
+    proxy, walk the forwarded chain from the right and take the first hop that
+    is not another trusted proxy, so a client cannot prepend a fake address.
+    """
+    peer = request.client.host if request.client else "unknown"
+    networks = _parse_trusted_proxies(get_settings().trusted_proxies)
+    if not networks or not _is_trusted_proxy(peer, networks):
+        return peer
+    hops = [hop.strip() for hop in request.headers.get("x-forwarded-for", "").split(",") if hop.strip()]
+    if not hops:
+        return peer
+    for hop in reversed(hops):
+        if not _is_trusted_proxy(hop, networks):
+            return hop
+    return hops[0]
 
 
 def _ip_key(request: Request) -> str:
@@ -51,6 +92,8 @@ async def create_pair_code(request: Request, actor: SessionUser, body: PairCodeI
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such person")
         if not pairing_allowed(target, "pair"):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "this person cannot pair a phone")
+        if not pairing.can_issue_code_for(actor, target):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "not allowed to pair this person")
         hub_id = await ensure_hub_id(session)
         code = pairing.generate_code()
         expires_at = datetime.now(UTC) + pairing.CODE_TTL
@@ -79,9 +122,10 @@ async def create_pair_code(request: Request, actor: SessionUser, body: PairCodeI
 async def complete_pairing(body: PairCompleteIn, request: Request) -> PairCompleteOut:
     username = (body.username or "").strip().lower()
     ip_key = _ip_key(request)
+    keys = [ip_key]
     if username:
-        await login_throttle.check(username)
-    await login_throttle.check(ip_key)
+        keys.append(username)
+    await login_throttle.begin_attempt(*keys)
     extra = dict(body.model_extra or {})
     now = datetime.now(UTC)
 
@@ -95,10 +139,12 @@ async def complete_pairing(body: PairCompleteIn, request: Request) -> PairComple
             )
         ).scalar_one_or_none()
         if not pc or pc.used_at is not None or pc.expires_at <= now:
-            if username:
-                await login_throttle.record_failure(username)
-            await login_throttle.record_failure(ip_key)
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired code")
+        # Revalidate the issuer: a role change or disabled account after the
+        # code was made must not keep the code alive.
+        issuer = await session.get(User, pc.created_by)
+        if issuer is None or not issuer.active or not pairing_allowed(issuer, "code"):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "this pairing code is no longer allowed")
 
         if username:
             # Older flow: the app asks for a username and password/PIN.
@@ -116,17 +162,17 @@ async def complete_pairing(body: PairCompleteIn, request: Request) -> PairComple
                         ok = True
                         break
             if not ok:
-                await login_throttle.record_failure(username)
                 raise HTTPException(status.HTTP_401_UNAUTHORIZED, "wrong username or password")
         else:
             # One-scan QR: the code itself names the person it was made for.
             target_id = pc.target_user_id or pc.created_by
             user = await session.get(User, target_id)
             if user is None or not user.active:
-                await login_throttle.record_failure(ip_key)
                 raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired code")
         if not pairing_allowed(user, "pair"):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "not allowed to pair")
+        if not pairing.can_issue_code_for(issuer, user):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "not allowed to pair this person")
 
         device_id = uuid.uuid4()
         pc.used_at = now

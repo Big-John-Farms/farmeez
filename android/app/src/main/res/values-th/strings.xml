@@ -82,7 +82,6 @@
     <string name="alarm_point_do_lost">ขาดค่าออกซิเจน</string>
     <string name="alarm_point_offline">เซนเซอร์ออฟไลน์</string>
     <string name="alarm_point_other">สัญญาณเตือน</string>
-    <string name="alarm_dismiss">รับทราบ</string>
     <string name="settings_section_language">ภาษา</string>
     <string name="language_english">English</string>
     <string name="language_thai">ไทย</string>
@@ -310,6 +309,9 @@
     <string name="field_area">พื้นที่</string>
     <string name="field_area_unit">หน่วยพื้นที่</string>
     <string name="field_area_sqm">เทียบเท่า ตร.ม.</string>
+    <string name="field_outline_area">ประมาณ %1$s (%2$s ตร.ม.) จากขอบเขตที่วาด</string>
+    <string name="field_outline_use">ใช้ค่านี้</string>
+    <string name="field_outline_estimate">เป็นค่าประมาณจากขอบเขตที่วาด ไม่ใช่การรังวัดที่ดิน</string>
     <string name="field_empty_title">ยังไม่มีแปลง</string>
     <string name="field_empty_subtitle">เพิ่มแปลงแรกเพื่อบันทึกพื้นที่เป็นไร่ งาน วา หรือ ตารางเมตร</string>
     <string name="unit_sqm">ตร.ม.</string>
@@ -401,6 +403,8 @@
     <!-- TH-REVIEW: G8 strings below need native-speaker check -->
     <!-- TH-REVIEW: G7 strings below need native-speaker check -->
     <string name="task_start">เริ่มงาน</string>
+    <!-- TH-REVIEW -->
+    <string name="task_record_feed">บันทึกการอาหาร</string>
     <string name="task_completed_at">เสร็จเมื่อ</string>
     <string name="task_status_completed">เสร็จแล้ว</string>
     <string name="task_complete_dialog_title">ทำเสร็จ?</string>
@@ -499,6 +503,29 @@
     <string name="backup_saved">บันทึกสำเนาข้อมูลสำรองแล้ว</string>
     <string name="backup_import_error">อ่านไฟล์สำรองไม่สำเร็จ: %1$s</string>
     <string name="backup_save_error">บันทึกไฟล์สำรองไม่สำเร็จ: %1$s</string>
+    <!-- TH-REVIEW: A5 restore dialog shows items, records and date -->
+    <string name="backup_restore_checking">กำลังตรวจสอบข้อมูลสำรอง…</string>
+    <string name="backup_restore_contents">ภายใน: %1$d รายการ, %2$d บันทึก. สร้างเมื่อ %3$s</string>
+    <string name="backup_restore_zero_records">ข้อมูลสำรองนี้มี 0 บันทึก การกู้คืนจะแทนที่ทั้งหมดด้วยข้อมูลสำรองว่าง</string>
+    <string name="backup_restore_refused">ไม่สามารถกู้คืนข้อมูลสำรองนี้ได้: %1$s</string>
+    <!-- TH-REVIEW: G31 phone backup to a folder -->
+    <string name="phone_backup_section">สำรองข้อมูลลงโฟลเดอร์</string>
+    <string name="phone_backup_hint">เลือกโฟลเดอร์ในเครื่องนี้ การ์ด SD หรือไดรฟ์ USB ระบบจะเขียนไฟล์สำรองใหม่ลงที่นั่นทุกสัปดาห์</string>
+    <string name="phone_backup_no_folder">ยังไม่ได้เลือกโฟลเดอร์</string>
+    <string name="phone_backup_folder">โฟลเดอร์: %1$s</string>
+    <string name="phone_backup_choose_folder">เลือกโฟลเดอร์</string>
+    <string name="phone_backup_change_folder">เปลี่ยนโฟลเดอร์</string>
+    <string name="phone_backup_now">สำรองข้อมูลลงโฟลเดอร์ตอนนี้</string>
+    <string name="phone_backup_last">สำรองลงโฟลเดอร์ล่าสุด: %1$s</string>
+    <string name="phone_backup_never">ยังไม่มีการสำรองลงโฟลเดอร์</string>
+    <string name="phone_backup_folder_chosen">บันทึกโฟลเดอร์แล้ว: %1$s</string>
+    <string name="phone_backup_folder_gone">ไม่พบโฟลเดอร์สำรองข้อมูลหรือไม่ได้รับอนุญาตแล้ว กรุณาเลือกโฟลเดอร์ใหม่</string>
+    <string name="phone_backup_unwritable">เขียนลงโฟลเดอร์นี้ไม่ได้ กรุณาเลือกโฟลเดอร์อื่น</string>
+    <string name="phone_backup_created">บันทึกข้อมูลสำรองลงโฟลเดอร์แล้ว</string>
+    <string name="phone_backup_failed">สำรองข้อมูลลงโฟลเดอร์ล้มเหลว: %1$s</string>
+    <string name="phone_backup_empty">ยังไม่มีไฟล์สำรองในโฟลเดอร์นี้</string>
+    <string name="notif_phone_backup_reminder">ถึงเวลาสำรองข้อมูลลงโฟลเดอร์</string>
+    <string name="notif_phone_backup_reminder_body">ไม่ได้สำรองข้อมูลลงโฟลเดอร์เกิน 7 วันแล้ว</string>
     <string name="notif_time_days">%1$d วันที่แล้ว</string>
 
     <!-- Step 21 — Reports (docs/02 §15) -->
@@ -563,7 +590,7 @@
     <string name="hub_not_now">ไว้ทีหลัง</string>
     <string name="demo_try">ลองโหมดตัวอย่าง</string>
     <string name="demo_mode_title">โหมดตัวอย่าง</string>
-    <string name="demo_mode_subtitle">ข้อมูลฟาร์มตัวอย่างเท่านั้น ไม่เชื่อมต่อ Hub หรืออินเทอร์เน็ต</string>
+    <string name="demo_mode_subtitle">งานในฟาร์มตัวอย่างหนึ่งสัปดาห์ ไม่เชื่อมต่อ Hub หรืออินเทอร์เน็ต</string>
     <string name="demo_section_title">ตัวอย่าง</string>
     <string name="demo_reset">รีเซ็ตข้อมูลตัวอย่าง</string>
     <string name="demo_exit">ออกจากโหมดตัวอย่างและลบข้อมูล</string>
@@ -575,6 +602,10 @@
     <string name="hub_pairing_title">ฟาร์มีซ ฮับ</string>
     <string name="hub_pair_scan_hint">เปิด Farmeez Hub บนคอมพิวเตอร์ แล้วสแกนคิวอาร์โค้ด — ไม่ต้องใส่รหัสผ่าน</string>
     <string name="hub_pair_manual">กรอกรหัสด้วยตนเอง</string>
+    <string name="hub_pair_switch_title">สลับไปฮับอื่นหรือไม่</string>
+    <string name="hub_pair_switch_unsent">มี %1$d รายการที่ยังไม่ได้ส่งไปยังฮับเดิม ถ้าสลับ ฮับใหม่จะได้รับเฉพาะข้อมูลที่ยังอยู่ในโทรศัพท์นี้</string>
+    <string name="hub_pair_switch_back">ย้อนกลับ</string>
+    <string name="hub_pair_switch_anyway">สลับไป %1$s</string>
     <string name="hub_pair_manual_title">กรอกที่อยู่และรหัส</string>
     <string name="hub_pair_hub_address">ที่อยู่ฮับ (https://...)</string>
     <string name="hub_pair_code">รหัสจับคู่</string>
@@ -600,6 +631,8 @@
     <string name="hub_pair_signin_failed">ชื่อผู้ใช้ รหัสผ่าน หรือรหัสจับคู่ไม่ถูกต้อง</string>
     <string name="hub_pair_forbidden">บัญชีนี้ไม่สามารถจับคู่โทรศัพท์ได้</string>
     <string name="hub_pair_rate_limited">ลองหลายครั้งเกินไป กรุณารอหนึ่งนาทีแล้วลองอีกครั้ง</string>
+    <!-- TH-REVIEW -->
+    <string name="hub_pair_demo_active">ออกจากฟาร์มตัวอย่างก่อน โหมดตัวอย่างจะไม่เชื่อมต่อกับฮับเลย</string>
     <string name="hub_pair_failed">จับคู่ไม่สำเร็จ กรุณาลองอีกครั้ง</string>
     <string name="hub_pair_try_again">ลองใหม่</string>
     <string name="hub_pair_scanning">กำลังเชื่อมต่อกับฮับ…</string>
@@ -694,4 +727,218 @@
     <string name="workers_hub_subtitle">คนงาน ข้อมูลติดต่อ รูปภาพ และค่าจ้าง</string>
     <string name="cash_photo_added">เพิ่มรูปใบเสร็จแล้ว</string>
     <string name="money_worker_blocked">การเงินสำหรับเจ้าของฟาร์มหรือผู้จัดการเท่านั้น</string>
+    <!-- G26: plain-word refusal sentences (the raw "code: detail" never reaches the screen) -->
+    <!-- TH-REVIEW -->
+    <string name="refusal_already_done">การเปลี่ยนแปลงนี้ทำเหมือนกับที่ทำบนฮับแล้ว</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_already_resolved">การแก้ไขนี้ทำเหมือนกับที่แก้ไขแล้วบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_cancelled">การเปลี่ยนแปลงนี้ถูกยกเลิกบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_deleted">บันทึกนี้ถูกลบบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_forbidden">การเปลี่ยนแปลงนี้ไม่ได้รับอนุญาตบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_invalid_data">ฮับไม่สามารถอ่านบันทึกนี้ได้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_invalid_op">ฮับไม่เข้าใจการเปลี่ยนแปลงนี้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_not_found">ฮับไม่มีบันทึกนี้แล้ว</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_unknown_action">ฮับยังไม่รู้วิธีการเปลี่ยนแปลงนี้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_unknown_entity">ฮับยังไม่รู้จักประเภทบันทึกนี้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_unknown_ref">ฮับยังไม่รู้จักบันทึกหนึ่งในการเปลี่ยนแปลงนี้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_code_reassigned">รหัสบัญชีของบันทึกนี้ถูกใช้โดยอย่างอื่นบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_conflict">ฮับคงใช้เวอร์ชันของตัวเองสำหรับบันทึกนี้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_error">ฮับไม่สามารถบันทึกบันทึกนี้ได้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_unknown">ฮับไม่สามารถรับบันทึกนี้ได้</string>
+    <!-- G22: hold and weighing sync refusal sentences -->
+    <!-- TH-REVIEW -->
+    <string name="refusal_hold_shorter">ฮับคงวันที่เว้นระยะยาที่นานกว่าไว้</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_hold_released">ระยะเว้นยานี้ถูกปลดบนฮับแล้ว</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_asset_mismatch">บันทึกนี้เป็นของรายการอื่นบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_day_mismatch">บันทึกนี้เป็นของวันอื่นบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="refusal_period_closed">งวดเงินนี้ปิดอยู่บนฮับ ระบบจะส่งให้ภายหลัง</string>
+    <!-- G22: treatment holds on the phone ("do not sell until") -->
+    <!-- TH-REVIEW -->
+    <string name="hold_section_title">ห้ามขายจนถึง</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_section_hint">พิมพ์จำนวนวันจากฉลากยา ถ้าฉลากไม่ระบุ ให้เว้นว่าง: รายการจะค้างเป็น "ยังไม่กำหนด"</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_product">ชื่อยาหรือผลิตภัณฑ์</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_reason">เหตุผล</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output">ผลผลิตที่ได้รับผล</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_days">จำนวนวันจากฉลาก</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_source">ที่มาของจำนวนวัน</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_note">หมายเหตุ</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_release_preview">ห้ามขายก่อน %1$s</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_date_unknown_yet">ยังไม่กำหนดวันที่: รายการนี้จะค้างไว้จนฮับตรวจสอบ</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_current">รายการค้างในรายการนี้</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_extend">ต่อระยะเวลา</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_extend_title">ต่อระยะเวลาเว้นยา</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_extend_hint">โทรศัพท์ทำได้เพียงต่อระยะเวลาให้ยาวขึ้น การปลดทำบนฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_extend_released">รายการนี้ถูกปลดบนฮับแล้ว โทรศัพท์เปลี่ยนไม่ได้</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_extend_unknown">ฮับไม่มีวันที่ของรายการนี้ โทรศัพท์เพิ่มวันที่เองไม่ได้</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_extend_short">วันที่ใหม่เร็วกว่าวันที่เดิม</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_pick_new_date">เลือกวันที่ใหม่</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_unknown_date">ยังไม่กำหนดวันที่</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_status_released">ปลดบนฮับแล้ว</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_status_active">เหลือ %1$d วัน</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_status_past">เลยวันที่กำหนดมา %1$d วัน</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_status_due">ถึงวันที่กำหนดแล้ว: โปรดตรวจกับฮับ</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_blocking_title">ยังขายไม่ได้</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_blocking_body">%1$s อยู่ระหว่างเว้นระยะยาจนถึง %2$s</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_blocking_body_unknown">%1$s อยู่ระหว่างเว้นระยะยาโดยไม่ทราบวันที่</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_blocking_question">ต้องการบันทึก %1$s นี้ต่อไปหรือไม่?</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_record_anyway">บันทึกต่อไป</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_meat">เนื้อ</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_milk">นม</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_eggs">ไข่</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_fish">ปลา</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_slaughter">การฆ่า</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_treatment">การรักษา</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_output_other">อื่น ๆ</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_asset">เลือกรายการก่อน</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_product">พิมพ์ชื่อยาหรือผลิตภัณฑ์</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_reason">พิมพ์เหตุผล</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_output">เลือกผลผลิตที่ได้รับผล</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_treated">ไม่มีวันที่ให้ยา</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_days">พิมพ์จำนวนวันเป็นเลขจำนวนเต็ม</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_date">วันที่ปลดไม่ใช่วันที่ที่ถูกต้อง</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_release_before_treated">วันที่ปลดเร็วกว่าวันที่ให้ยา</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_source">ระบุที่มาของจำนวนวัน (ฉลาก สัตวแพทย์)</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_note">หมายเหตุยาวเกินไป</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_not_found">ไม่พบรายการนี้ในโทรศัพท์แล้ว</string>
+    <!-- TH-REVIEW -->
+    <string name="hold_error_exists">รายการนี้ถูกบันทึกไว้แล้วด้วยข้อมูลอื่น</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_section_title">ชั่งน้ำหนัก</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_section_hint">กรอกจำนวนสัตว์ที่ชั่งและน้ำหนักรวม ระบบจะคำนวณค่าเฉลี่ยให้</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_animals">จำนวนสัตว์</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_total_weight">น้ำหนักรวม</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_unit">หน่วย</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_unit_hint">เช่น kg, g หรือหน่วยอื่น</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_average_preview">เฉลี่ย: %1$s %2$s</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_average_hint">กรอกจำนวนสัตว์และน้ำหนักรวมเพื่อดูค่าเฉลี่ย</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_growth_title">เส้นการเติบโต</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_growth_latest">ค่าเฉลี่ยล่าสุด: %1$s %2$s เมื่อ %3$s</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_growth_change">เปลี่ยนแปลงจากครั้งแรก: %1$s %2$s</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_growth_previous">การชั่งก่อนหน้า</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_growth_point">%1$s: เฉลี่ย %2$s %3$s</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_growth_counts">%1$d ตัว · รวม %2$s %3$s</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_asset">เลือกรายการก่อน</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_day">เลือกวันที่ที่ถูกต้อง</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_count_missing">กรอกจำนวนสัตว์ที่ชั่ง</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_count">จำนวนสัตว์ต้องเป็นจำนวนเต็มมากกว่าศูนย์</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_count_large">จำนวนสัตว์มากเกินไป</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_total_missing">กรอกน้ำหนักรวม</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_total">น้ำหนักรวมต้องเป็นตัวเลขมากกว่าศูนย์</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_total_small">น้ำหนักรวมน้อยเกินไป ค่าที่เล็กที่สุดคือ 0.001</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_total_large">น้ำหนักรวมมากเกินไป</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_unit_missing">กรอกหน่วย เช่น kg หรือ g</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_unit_long">หน่วยยาวเกินไป</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_note_long">หมายเหตุยาวเกินไป</string>
+    <!-- TH-REVIEW -->
+    <string name="weigh_error_exists">การชั่งนี้ถูกบันทึกไว้แล้วด้วยตัวเลขอื่น</string>
+    <!-- TH-REVIEW: G24 harvest and simple sale -->
+    <string name="activity_sale_quantity">จำนวนที่ขาย</string>
+    <string name="activity_sale_money">เงินที่ได้รับ (บาท)</string>
+    <string name="activity_save_sale_quantity">กรอกจำนวนที่ขาย (มากกว่าศูนย์)</string>
+    <string name="activity_save_sale_money">กรอกเงินที่ได้รับ (มากกว่าศูนย์)</string>
+    <string name="activity_save_sale_stock_missing">รายการนี้ไม่มีรายละเอียดสต็อก</string>
+    <string name="activity_save_sale_unit_mismatch">หน่วยที่ขายไม่ตรงกับหน่วยของวัสดุคงเหลือ เปลี่ยนหน่วยหรือรายการ</string>
+    <string name="activity_save_sale_animal_missing">รายการสัตว์นี้ไม่มีรายละเอียดสัตว์</string>
+    <string name="activity_save_sale_whole_heads">กรอกจำนวนสัตว์เป็นเลขจำนวนเต็ม</string>
+    <string name="activity_save_sale_one_animal">ขายสัตว์ได้ครั้งละหนึ่งตัว</string>
+    <string name="sale_oversell_title">ขายต่อหรือไม่</string>
+    <string name="sale_oversell_stock_body">มีในสต็อกเพียง %1$s %2$s จะขาย %3$s ต่อหรือไม่</string>
+    <string name="sale_oversell_heads_body">กลุ่มนี้มีสัตว์เพียง %1$d ตัว จะขาย %2$d ตัวต่อหรือไม่</string>
+    <string name="sale_oversell_confirm">ขายต่อ</string>
+
+    <!-- TH-REVIEW: G32 pictures, listen, large text, screen reader -->
+    <string name="task_listen">ฟัง</string>
+    <string name="photos_view">ดูรูปภาพ</string>
+    <string name="calendar_prev_month">เดือนก่อนหน้า</string>
+    <string name="calendar_next_month">เดือนถัดไป</string>
+
+    <!-- TH-REVIEW: G33 tablet two panels -->
+    <string name="two_pane_choose_job">เลือกงานเพื่อดูรายละเอียด</string>
 </resources>

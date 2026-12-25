@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -136,7 +137,10 @@ private fun CalendarMonthHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = viewModel::previousMonth) {
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, contentDescription = null)
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                contentDescription = stringResource(R.string.calendar_prev_month)
+            )
         }
         Text(
             text = month.format(formatter),
@@ -146,7 +150,10 @@ private fun CalendarMonthHeader(
             modifier = Modifier.weight(1f)
         )
         IconButton(onClick = viewModel::nextMonth) {
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = stringResource(R.string.calendar_next_month)
+            )
         }
     }
 }
@@ -214,7 +221,7 @@ private fun DayCell(
 ) {
     Column(
         modifier = modifier
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .padding(2.dp)
             .then(
                 if (isSelected) Modifier.border(2.dp, LocalFarmeezColors.current.statusOk, RoundedCornerShape(8.dp))
@@ -238,7 +245,7 @@ private fun DayCell(
                     color = if (isToday) Color.White else MaterialTheme.colorScheme.onSurface
                 )
             }
-            Row(Modifier.height(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(8.dp), verticalAlignment = Alignment.CenterVertically) {  // R5 fixed presentational size
                 if (hasTasks) DayDot(LocalFarmeezColors.current.statusWarn)
                 if (hasActivities) DayDot(LocalFarmeezColors.current.statusOk)
             }

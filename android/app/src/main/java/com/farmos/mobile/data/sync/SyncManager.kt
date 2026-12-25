@@ -12,10 +12,13 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.hilt.work.HiltWorker
+import app.farmeez.sync.SyncBackend
 import app.farmeez.sync.SyncEngine
 import app.farmeez.sync.SyncStatus
 import com.farmos.mobile.data.SeedDataInitializer
 import com.farmos.mobile.data.local.FarmDatabase
+import com.farmos.mobile.extension.SyncPreflightEntry
+import com.farmos.mobile.extension.SyncRowHandler
 import com.farmos.mobile.data.media.PhotoStorageManager
 import com.farmos.mobile.data.prefs.UserPrefsRepository
 import dagger.assisted.Assisted
@@ -33,22 +36,28 @@ class SyncManager @Inject constructor(
     private val database: FarmDatabase,
     private val pairingRepository: PairingRepository,
     private val photoStorage: PhotoStorageManager,
-    private val prefsRepository: UserPrefsRepository
+    private val prefsRepository: UserPrefsRepository,
+    private val rowHandlers: @JvmSuppressWildcards Set<SyncRowHandler>,
+    private val preflightEntries: @JvmSuppressWildcards Set<SyncPreflightEntry>
 ) {
     private val mutex = Mutex()
 
     /** Runs the engine once; concurrent callers return after the current run. */
-    suspend fun runNow(): SyncStatus = mutex.withLock {
+    suspend fun runNow(backend: SyncBackend = buildBackend()): SyncStatus = mutex.withLock {
         SeedDataInitializer.renameLegacySeedIds(database)
-        val backend = RoomSyncBackend(
-            database = database,
-            pairingRepository = pairingRepository,
-            photoStorage = photoStorage,
-            prefsRepository = prefsRepository,
-            context = context
-        )
         SyncEngine(backend).run()
     }
+
+    /** Production backend: Room plus the DI-wired row handlers and preflight entries. */
+    internal fun buildBackend(): SyncBackend = RoomSyncBackend(
+        database = database,
+        pairingRepository = pairingRepository,
+        photoStorage = photoStorage,
+        prefsRepository = prefsRepository,
+        context = context,
+        rowHandlers = rowHandlers,
+        preflightEntries = preflightEntries
+    )
 }
 
 @Singleton

@@ -4,7 +4,8 @@ import { createRoot } from "react-dom/client";
 import { api, type Asset, type Log, type Schedule } from "../lib/api";
 import { areaName, emitLive, fmtDate, fmtDateTime, isManager, itemName, personName, Photo, useAreas, useLoad, useUser, useUsers } from "../lib/app";
 import { useT, type Strings } from "../lib/i18n";
-import { SidePanel } from ".";
+import { Icon, SidePanel } from ".";
+import { jobWords, speak } from "../lib/speak";
 
 const TYPES = ["activity", "observation", "feeding", "input", "treatment", "harvest", "birth", "death", "slaughter", "sale", "maintenance", "movement"];
 
@@ -166,6 +167,11 @@ function ReadOnly({ task, s, lang, who, area, typeWord, note, onFinish }: {
   return (
     <div className="tp">
       {note && <p className="muted">{note}</p>}
+      <div className="actions">
+        <button type="button" className="btn secondary" onClick={() => speak(jobWords(task, lang, fmtDate(task.due_date, lang)), lang)}>
+          <Icon name="sound" size={18} /> {s.listen}
+        </button>
+      </div>
       <dl className="tp-dl">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {task.photo_ids.length > 0 && <div className="photo-row">{task.photo_ids.map((p) => <Photo key={p} id={p} />)}</div>}
       {onFinish && <div className="actions"><button className="btn" onClick={onFinish}>✓ {s.markDone}</button></div>}

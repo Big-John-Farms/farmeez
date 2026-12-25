@@ -15,9 +15,11 @@ import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.local.entity.FieldDetailsEntity
 import com.farmos.mobile.data.repository.FieldRepository
 import com.farmos.mobile.utils.GeoJsonCodec
+import com.farmos.mobile.utils.ringAreaSquareMeters
 import com.farmos.mobile.utils.QRGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -140,6 +142,22 @@ class AddFieldViewModel @Inject constructor(
 
     fun canSave(): Boolean = _name.value.isNotBlank()
 
+    /** Area of the drawn outline in square meters, or null when there is no real ring. */
+    fun outlineAreaSqm(): Double? =
+        ringOf(_polygonPoints.value, _latitude.value, _longitude.value)?.let(::ringAreaSquareMeters)
+
+    /** The one way the outline's area reaches the typed field: the user taps it. */
+    fun useOutlineArea() {
+        val sqm = outlineAreaSqm() ?: return
+        val inUnit = when (_areaUnit.value) {
+            "rai" -> sqm / 1600.0
+            "ngan" -> sqm / 400.0
+            "sqwa" -> sqm / 4.0
+            else -> sqm
+        }
+        _areaValue.value = String.format(Locale.US, "%.2f", inUnit).trimEnd('0').trimEnd('.')
+    }
+
     fun save() {
         if (!canSave()) return
         val asset = AssetEntity(
@@ -166,23 +184,30 @@ class AddFieldViewModel @Inject constructor(
 
     // Normalized canvas points (0..1, top-left origin) → GeoJSON exterior ring in lat/lng
     // around the captured GPS point; POLYGON_SPAN_DEG ≈ 220 m across the full canvas.
-    private fun buildPolygonJson(
+    // Drawing works before GPS/manual placement: fall back to the farm's default map center.
+    private fun ringOf(
         points: List<Pair<Float, Float>>,
         centerLat: Double?,
         centerLng: Double?
-    ): String? {
-        // Drawing works before GPS/manual placement: fall back to the farm's default map center.
+    ): List<List<Double>>? {
+        if (points.size < 3) return null
         val lat = centerLat ?: DEFAULT_CENTER_LAT
         val lng = centerLng ?: DEFAULT_CENTER_LNG
-        if (points.size < 3) return null
-        val ring = points.map { (x, y) ->
+        return points.map { (x, y) ->
             listOf(
                 lng + (x.toDouble() - 0.5) * POLYGON_SPAN_DEG,
                 lat + (0.5 - y.toDouble()) * POLYGON_SPAN_DEG
             )
         }
-        val closedRing = ring + listOf(ring.first())
-        return GeoJsonCodec.encodePolygon(closedRing)
+    }
+
+    private fun buildPolygonJson(
+        points: List<Pair<Float, Float>>,
+        centerLat: Double?,
+        centerLng: Double?
+    ): String? {
+        val ring = ringOf(points, centerLat, centerLng) ?: return null
+        return GeoJsonCodec.encodePolygon(ring + listOf(ring.first()))
     }
 
     companion object {

@@ -19,6 +19,7 @@ import com.farmos.mobile.data.local.entity.HubUserEntity
 import com.farmos.mobile.data.local.entity.SyncKvEntity
 import com.farmos.mobile.data.local.entity.SyncOutboxEntity
 import com.farmos.mobile.data.local.entity.TaskStatus
+import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -72,7 +73,7 @@ class RoomV5MigrationTest {
 
         assertEquals(FARM_DATABASE_VERSION, FarmDatabase.ALL_MIGRATIONS.maxOf { it.endVersion })
         assertEquals(FARM_DATABASE_VERSION, FarmDatabase.ALL_MIGRATIONS.last().endVersion)
-        assertEquals(8, FARM_DATABASE_VERSION)
+        assertEquals(10, FARM_DATABASE_VERSION) // G12b: index audit bumped 9 -> 10
         val before = System.currentTimeMillis()
         helper.runMigrationsAndValidate(
             dbName, FARM_DATABASE_VERSION, true,
@@ -232,7 +233,8 @@ class RoomV5MigrationTest {
                 db.execSQL("INSERT INTO hub_users (id, displayName, role, rev) VALUES ('u1', 'Malee Wong', 'worker', 2)")
             }
             helper.runMigrationsAndValidate(
-                dbName, FARM_DATABASE_VERSION, true, FarmDatabase.MIGRATION_7_8
+                dbName, FARM_DATABASE_VERSION, true,
+                FarmDatabase.MIGRATION_7_8, FarmDatabase.MIGRATION_8_9, FarmDatabase.MIGRATION_9_10
             ).close()
             val context: Context = ApplicationProvider.getApplicationContext()
             val room = Room.databaseBuilder(context, FarmDatabase::class.java, dbName)
@@ -250,6 +252,39 @@ class RoomV5MigrationTest {
                 assertNull(user.nickname)
                 room.hubUserDao().upsert(user.copy(nickname = "Malee"))
                 assertEquals("Malee", room.hubUserDao().getById("u1")!!.nickname)
+            } finally {
+                room.close()
+            }
+        }
+    }
+
+    @Test
+    fun migrate8to9_addsTreatmentHoldsTableAndKeepsRows() {
+        runBlocking {
+            val dbName = "migration-v9-test"
+            helper.createDatabase(dbName, 8).use { db ->
+                db.execSQL("INSERT INTO assets (id, type, name, status, isArchived, isSynced, createdAt, updatedAt) VALUES ('keep-a', 'ANIMAL', 'Moo Moo', 'HEALTHY', 0, 0, 1, 1)")
+                db.execSQL("INSERT INTO activities (id, assetId, activityType, startedAt, isSuperseded, isSynced, createdAt) VALUES ('keep-act', 'keep-a', 'VACCINATE', 1, 0, 0, 1)")
+            }
+            helper.runMigrationsAndValidate(
+                dbName, FARM_DATABASE_VERSION, true, FarmDatabase.MIGRATION_8_9, FarmDatabase.MIGRATION_9_10
+            ).close()
+            val context: Context = ApplicationProvider.getApplicationContext()
+            val room = Room.databaseBuilder(context, FarmDatabase::class.java, dbName)
+                .addMigrations(*FarmDatabase.ALL_MIGRATIONS)
+                .allowMainThreadQueries()
+                .build()
+            try {
+                assertEquals("Moo Moo", room.assetDao().getByIdOnce("keep-a")?.name)
+                assertEquals("keep-act", room.activityDao().getByIdOnce("keep-act")?.id)
+                val hold = TreatmentHoldEntity(
+                    id = "h1", assetId = "keep-a", productName = "Oxytetracycline",
+                    reason = "Wound", outputType = "meat", treatedOn = "2026-12-20",
+                    releaseDate = "2027-01-03", releaseSource = "Product label"
+                )
+                room.treatmentHoldDao().insert(hold)
+                assertEquals(hold, room.treatmentHoldDao().getById("h1"))
+                room.treatmentHoldDao().observeAll().first()
             } finally {
                 room.close()
             }

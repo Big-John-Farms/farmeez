@@ -62,7 +62,14 @@ def create_device_token(user: User, device_id: uuid.UUID, *, read_only: bool = F
 
 def _decode(token: str) -> dict:
     try:
-        payload = jwt.decode(token, get_settings().secret_key, algorithms=["HS256"])
+        # A Hub clock set back by a day made every token issued before it look
+        # "not yet valid". Expiry still applies; issued-at is not a security check.
+        payload = jwt.decode(
+            token,
+            get_settings().secret_key,
+            algorithms=["HS256"],
+            options={"verify_iat": False},
+        )
     except jwt.PyJWTError as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid token") from exc
     typ = payload.get("typ")

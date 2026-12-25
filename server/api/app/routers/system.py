@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
@@ -15,7 +15,15 @@ from ..config import get_settings
 from ..db import SessionLocal
 from ..extensions import hooks
 from ..models import PushSubscription
-from ..schemas import PushSubIn, RestoreCheckIn, RestoreConfirmIn, RestoreJobConfirmIn, RestorePrepareIn, SettingsUpdate
+from ..schemas import (
+    BackupRunIn,
+    PushSubIn,
+    RestoreCheckIn,
+    RestoreConfirmIn,
+    RestoreJobConfirmIn,
+    RestorePrepareIn,
+    SettingsUpdate,
+)
 from ..services import backups, events, privacy, push, restore, settings_store, texts
 
 router = APIRouter(prefix="/api", tags=["system"])
@@ -34,7 +42,10 @@ async def health() -> dict:
         db_ok = False
     backup_age_h = None
     if last_good:
-        backup_age_h = round((datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1)
+        backup_age_h = max(
+            0.0,
+            round((datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1),
+        )
     return {"status": "ok" if db_ok else "degraded", "version": s.version, "db": db_ok, "backup_age_hours": backup_age_h}
 
 
@@ -133,7 +144,10 @@ async def list_backups_(_: Manager) -> dict:
     last_good = cfg.get("_last_good_backup")
     age_hours = None
     if last_good and last_good.get("at"):
-        age_hours = round((datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1)
+        age_hours = max(
+            0.0,
+            round((datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1),
+        )
     stale = bool(cfg.get("backup_enabled", True)) and (age_hours is None or age_hours > 48)
     return {
         "mount": get_settings().backup_dir,
@@ -146,19 +160,38 @@ async def list_backups_(_: Manager) -> dict:
         "free_bytes": free_bytes,
         "free_gb": round(free_bytes / (1024**3), 2),
         "last_restore": cfg.get("_last_restore_check"),
+        "lock_warning": {"en": backups.archive.LOCK_WARNING_EN, "th": backups.archive.LOCK_WARNING_TH},
     }
 
 
 @router.post("/backups/run")
-async def run_backup_now(_: Owner) -> dict:
+async def run_backup_now(_: Owner, body: BackupRunIn | None = None) -> dict:
     async with SessionLocal() as session:
-        return await backups.run_backup(session)
+        return await backups.run_backup(session, password=body.password if body else None)
+
+
+@router.get("/backups/recovery-sheet")
+async def backup_recovery_sheet(_: Owner, file: str | None = None, lang: str = "en") -> Response:
+    if lang not in ("en", "th"):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unsupported language")
+    if file is not None and not backups.is_backup_filename(file):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid backup file")
+    async with SessionLocal() as session:
+        try:
+            sheet = await backups.recovery_sheet(session, file, lang)
+        except FileNotFoundError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    return Response(
+        content=sheet,
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": 'inline; filename="backup-recovery-sheet.html"'},
+    )
 
 
 @router.post("/backups/restore-check")
 async def restore_check(_: Owner, body: RestoreCheckIn | None = None) -> dict:
     filename = body.file if body else None
-    if filename and (Path(filename).name != filename or not filename.endswith(".tar.gz")):
+    if filename and not backups.is_backup_filename(filename):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid backup file")
     async with SessionLocal() as session:
         return await backups.restore_check(
@@ -166,6 +199,7 @@ async def restore_check(_: Owner, body: RestoreCheckIn | None = None) -> dict:
             filename,
             username=body.username if body else None,
             secret=body.secret if body else None,
+            backup_password=body.backup_password if body else None,
         )
 
 
@@ -182,7 +216,9 @@ async def restore_jobs(_: Owner) -> list[dict]:
 @router.post("/backups/restore-prepare")
 async def restore_prepare(body: RestorePrepareIn, _: Owner) -> dict:
     try:
-        return await restore.prepare(body.file, body.username, body.secret)
+        return await restore.prepare(
+            body.file, body.username, body.secret, backup_password=body.backup_password
+        )
     except restore.RestoreRequestError as exc:
         raise HTTPException(exc.status_code, str(exc)) from exc
 

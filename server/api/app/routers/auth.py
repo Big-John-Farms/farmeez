@@ -140,7 +140,7 @@ async def login_users() -> list[LoginUserOut]:
 @router.post("/auth/login", response_model=TokenOut)
 async def login(body: LoginIn) -> TokenOut:
     username = body.username.lower()
-    await login_throttle.check(username)
+    await login_throttle.begin_attempt(username)
     extra = dict(body.model_extra or {})
     async with SessionLocal() as session:
         user = (await session.execute(select(User).where(User.username == username))).scalar_one_or_none()
@@ -157,7 +157,6 @@ async def login(body: LoginIn) -> TokenOut:
                     ok = True
                     break
     if not ok:
-        await login_throttle.record_failure(username)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "wrong username or password")
     await login_throttle.clear(username)
     return TokenOut(token=create_token(user), user=user_out(user))

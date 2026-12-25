@@ -24,7 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +50,10 @@ object WorkersNavEntry : NavEntry {
 
     @Composable
     override fun Content(onNavigate: (String) -> Unit, onBack: () -> Unit) {
-        var showEditor by remember { mutableStateOf(false) }
-        var editingId by remember { mutableStateOf<String?>(null) }
-        var showLink by remember { mutableStateOf(false) }
+        // SRP A3.3: keep the open editor (and its typing) when the device is turned.
+        var showEditor by rememberSaveable { mutableStateOf(false) }
+        var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+        var showLink by rememberSaveable { mutableStateOf(false) }
         val linkViewModel: WorkersLinkViewModel = hiltViewModel()
         val paired by linkViewModel.paired.collectAsState()
 

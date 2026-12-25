@@ -76,18 +76,27 @@ async def sync_purchase_cash(
     return entry
 
 
-async def follow_move_removal(session: AsyncSession, move: StockMove) -> None:
-    """Removing or restoring the purchase does the same to its untouched money entry."""
+async def follow_move_removal(
+    session: AsyncSession, move: StockMove, *, previous_deleted_at: datetime | None = None
+) -> None:
+    """Removing or restoring the purchase does the same to its untouched money entry.
+
+    The entry is tied to the move by the exact deletion time: an entry the owner
+    deleted by hand is never revived by restoring the move.
+    """
     entry = await session.get(CashEntry, purchase_cash_id(move.id))
     if entry is None or entry.edited:
         return
     if move.deleted_at is not None and entry.deleted_at is None:
-        entry.deleted_at = datetime.now(UTC)
+        entry.deleted_at = move.deleted_at
     elif move.deleted_at is None and entry.deleted_at is not None:
-        entry.deleted_at = None
+        if previous_deleted_at is not None and entry.deleted_at == previous_deleted_at:
+            entry.deleted_at = None
 
 
 async def purchase_entry_ids(session: AsyncSession) -> set[uuid.UUID]:
-    """Money entries that only mirror a stock purchase (their cost reaches batches as stock use)."""
-    moves = (await session.execute(select(StockMove.id).where(StockMove.delta > 0))).scalars().all()
+    """Money entries that only mirror a live stock purchase (their cost reaches batches as stock use)."""
+    moves = (
+        await session.execute(select(StockMove.id).where(StockMove.delta > 0, StockMove.deleted_at.is_(None)))
+    ).scalars().all()
     return {purchase_cash_id(m) for m in moves}

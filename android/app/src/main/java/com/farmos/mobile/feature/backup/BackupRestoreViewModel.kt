@@ -6,9 +6,15 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.farmos.mobile.MainActivity
+import com.farmos.mobile.R
 import com.farmos.mobile.data.backup.BackupCheck
 import com.farmos.mobile.data.backup.BackupEntry
 import com.farmos.mobile.data.backup.BackupRepository
+import com.farmos.mobile.data.backup.FolderBackupFile
+import com.farmos.mobile.data.backup.PhoneBackupException
+import com.farmos.mobile.data.backup.PhoneBackupFolder
+import com.farmos.mobile.data.backup.PhoneBackupProblem
+import com.farmos.mobile.data.backup.PhoneBackupRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -30,14 +36,23 @@ import timber.log.Timber
 @HiltViewModel
 class BackupRestoreViewModel @Inject constructor(
     @ApplicationContext val context: Context,
-    private val repository: BackupRepository
+    private val repository: BackupRepository,
+    private val phoneBackupRepository: PhoneBackupRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<BackupUiState>(BackupUiState.Loading)
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
 
+    // A2.7 (G31) — the farmer's own folder: remembered folder, files in it, last backup there.
+    private val _phoneBackup = MutableStateFlow(PhoneBackupUi())
+    val phoneBackup: StateFlow<PhoneBackupUi> = _phoneBackup.asStateFlow()
+
     private val _isWorking = MutableStateFlow(false)
     val isWorking: StateFlow<Boolean> = _isWorking.asStateFlow()
+
+    // What is inside the backup the farmer is about to restore (items, records, date).
+    private val _restoreInspect = MutableStateFlow<RestoreInspect>(RestoreInspect.Idle)
+    val restoreInspect: StateFlow<RestoreInspect> = _restoreInspect.asStateFlow()
 
     private val _events = MutableSharedFlow<BackupEvent>()
     val events: SharedFlow<BackupEvent> = _events.asSharedFlow()
@@ -54,7 +69,81 @@ class BackupRestoreViewModel @Inject constructor(
                 lastVerifiedTimestamp = repository.lastVerifiedTimestamp(),
                 lastVerifiedBackup = repository.lastVerifiedBackup()
             )
+            _phoneBackup.value = when (val folder = phoneBackupRepository.folderState()) {
+                PhoneBackupFolder.None -> PhoneBackupUi()
+                is PhoneBackupFolder.Gone ->
+                    PhoneBackupUi(folderName = folder.displayName, folderGone = true)
+                is PhoneBackupFolder.Ready -> PhoneBackupUi(
+                    folderName = folder.displayName,
+                    files = folder.files,
+                    lastBackupAt = folder.lastBackupAt
+                )
+            }
         }
+    }
+
+    /** The folder picker returned a tree the farmer chose; keep it and write the first file. */
+    fun chooseFolder(uri: Uri) {
+        if (_isWorking.value) return
+        viewModelScope.launch {
+            _isWorking.value = true
+            val chosen = phoneBackupRepository.chooseFolder(uri)
+            _isWorking.value = false
+            chosen.fold(
+                onSuccess = { name ->
+                    refresh()
+                    _events.emit(BackupEvent.PhoneFolderChosen(name))
+                    backupToFolder()
+                },
+                onFailure = { e ->
+                    refresh()
+                    _events.emit(BackupEvent.PhoneBackupFailed(problemMessage(e)))
+                }
+            )
+        }
+    }
+
+    fun backupToFolder() {
+        if (_isWorking.value) return
+        viewModelScope.launch {
+            _isWorking.value = true
+            val result = phoneBackupRepository.backupNow()
+            _isWorking.value = false
+            result.fold(
+                onSuccess = { file ->
+                    refresh()
+                    _events.emit(BackupEvent.PhoneBackupCreated(file.name))
+                },
+                onFailure = { e ->
+                    refresh()
+                    _events.emit(BackupEvent.PhoneBackupFailed(problemMessage(e)))
+                }
+            )
+        }
+    }
+
+    /** Restore one file from the folder: import it, then the normal confirm dialog takes over. */
+    fun restoreFromFolder(file: FolderBackupFile) {
+        if (_isWorking.value) return
+        viewModelScope.launch {
+            _isWorking.value = true
+            val result = phoneBackupRepository.importForRestore(file)
+            _isWorking.value = false
+            result.fold(
+                onSuccess = { entry -> _events.emit(BackupEvent.PhoneRestoreReady(entry)) },
+                onFailure = { e ->
+                    refresh()
+                    _events.emit(BackupEvent.PhoneBackupFailed(problemMessage(e)))
+                }
+            )
+        }
+    }
+
+    /** One plain sentence per problem; the raw exception text never reaches the screen. */
+    private fun problemMessage(e: Throwable): String = when ((e as? PhoneBackupException)?.problem) {
+        PhoneBackupProblem.FOLDER_GONE -> context.getString(R.string.phone_backup_folder_gone)
+        PhoneBackupProblem.UNWRITABLE -> context.getString(R.string.phone_backup_unwritable)
+        else -> context.getString(R.string.phone_backup_failed, e.message ?: "Unknown error")
     }
 
     fun backupNow() {
@@ -148,6 +237,22 @@ class BackupRestoreViewModel @Inject constructor(
         }
     }
 
+    /** Reads what is inside one backup before the restore dialog asks. */
+    fun inspectForRestore(entry: BackupEntry) {
+        if (_isWorking.value) return
+        _restoreInspect.value = RestoreInspect.Loading
+        viewModelScope.launch {
+            _restoreInspect.value = repository.inspectBackup(entry).fold(
+                onSuccess = { RestoreInspect.Ready(it) },
+                onFailure = { RestoreInspect.Failed(it.message ?: "Unknown error") }
+            )
+        }
+    }
+
+    fun cancelRestoreInspect() {
+        _restoreInspect.value = RestoreInspect.Idle
+    }
+
     // docs/02 §16 — the repository closed the Room DB to replace it; only a fresh process
     // reopens the replaced database cleanly.
     private fun restartApp() {
@@ -179,6 +284,13 @@ sealed interface BackupUiState {
     data class Error(val message: String) : BackupUiState
 }
 
+sealed interface RestoreInspect {
+    data object Idle : RestoreInspect
+    data object Loading : RestoreInspect
+    data class Ready(val check: BackupCheck) : RestoreInspect
+    data class Failed(val message: String) : RestoreInspect
+}
+
 sealed interface BackupEvent {
     data object BackupCreated : BackupEvent
     data object BackupImported : BackupEvent
@@ -190,4 +302,16 @@ sealed interface BackupEvent {
     data class BackupImportFailed(val message: String) : BackupEvent
     data class BackupSaveFailed(val message: String) : BackupEvent
     data class RestoreFailed(val message: String) : BackupEvent
+    data class PhoneFolderChosen(val name: String) : BackupEvent
+    data class PhoneBackupCreated(val fileName: String) : BackupEvent
+    data class PhoneBackupFailed(val message: String) : BackupEvent
+    data class PhoneRestoreReady(val entry: BackupEntry) : BackupEvent
 }
+
+/** A2.7 (G31) — the farmer's folder on the Backup & Restore screen. */
+data class PhoneBackupUi(
+    val folderName: String? = null,
+    val files: List<FolderBackupFile> = emptyList(),
+    val lastBackupAt: Long? = null,
+    val folderGone: Boolean = false
+)

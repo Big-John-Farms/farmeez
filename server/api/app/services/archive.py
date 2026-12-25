@@ -12,12 +12,19 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import secrets
 import shutil
+import struct
 import tarfile
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO, Iterator
 
 import asyncpg
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 from sqlalchemy.engine import make_url
 
 from ..auth import verify_secret
@@ -28,6 +35,24 @@ MANIFEST_NAME = "manifest.json"
 DUMP_NAME = "db.dump"
 PHOTOS_DIR = "photos"
 CHUNK = 1024 * 1024
+
+# Password-locked backup container (H42 / SRP B4.2). The whole tar.gz stream
+# (manifest, dump and photos) is encrypted in 1 MiB AES-256-GCM chunks. Each
+# chunk and the end of the stream are authenticated, and the header is bound
+# into every chunk's AAD, so a wrong password, a changed byte, a reordered
+# chunk or a cut file is refused before the archive is extracted.
+ENC_MAGIC = b"FARMEEZBK1\n"
+ENC_FORMAT = 1
+ENC_SUFFIX = ".tar.gz.enc"
+ENC_CHUNK_SIZE = 1024 * 1024
+ENC_SALT_BYTES = 16
+ENC_NONCE_PREFIX_BYTES = 8
+ENC_KEY_BYTES = 32
+ENC_SCRYPT_N = 2**15
+ENC_SCRYPT_R = 8
+ENC_SCRYPT_P = 1
+LOCK_WARNING_EN = "Without this password nobody can open the backup, not even us."
+LOCK_WARNING_TH = "ถ้าไม่มีรหัสผ่านนี้ ไม่มีใครเปิดไฟล์สำรองได้ แม้แต่เราเอง"  # TH-REVIEW
 
 
 class ArchiveError(ValueError):
@@ -98,6 +123,297 @@ def sha256_file(path: Path) -> str:
 def _json_digest(value: Any) -> str:
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return sha256_bytes(raw.encode("utf-8"))
+
+
+def is_encrypted(path: Path) -> bool:
+    """True when the file is a password-locked backup container (H42)."""
+    with path.open("rb") as fh:
+        return fh.read(len(ENC_MAGIC)) == ENC_MAGIC
+
+
+def is_backup_filename(name: str) -> bool:
+    """A plain backup name (no path parts): unlocked .tar.gz or locked .tar.gz.enc."""
+    if not isinstance(name, str) or not name or Path(name).name != name:
+        return False
+    if "\\" in name or name in (".", ".."):
+        return False
+    return name.endswith(".tar.gz") or name.endswith(ENC_SUFFIX)
+
+
+def _header_dict(salt: bytes, nonce_prefix: bytes, chunk_size: int) -> dict:
+    return {
+        "format": ENC_FORMAT,
+        "cipher": "AES-256-GCM",
+        "kdf": "scrypt",
+        "kdf_n": ENC_SCRYPT_N,
+        "kdf_r": ENC_SCRYPT_R,
+        "kdf_p": ENC_SCRYPT_P,
+        "salt": salt.hex(),
+        "nonce_prefix": nonce_prefix.hex(),
+        "chunk_size": chunk_size,
+    }
+
+
+def _header_digest(header_bytes: bytes) -> bytes:
+    raw = ENC_MAGIC + struct.pack(">I", len(header_bytes)) + header_bytes
+    return hashlib.sha256(raw).digest()
+
+
+def _aad(header_digest: bytes, index: int, final: bool) -> bytes:
+    return b"FARMEEZ-AEAD1" + header_digest + struct.pack(">QB", index, 1 if final else 0)
+
+
+def _derive_key(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
+    if not isinstance(password, str) or not password:
+        raise ArchiveError("this backup is locked with a password: enter the backup password")
+    return Scrypt(salt=salt, length=ENC_KEY_BYTES, n=n, r=r, p=p).derive(password.encode("utf-8"))
+
+
+def _read_exact(fh: BinaryIO, length: int) -> bytes | None:
+    parts: list[bytes] = []
+    remaining = length
+    while remaining > 0:
+        piece = fh.read(remaining)
+        if not piece:
+            return None
+        parts.append(piece)
+        remaining -= len(piece)
+    return b"".join(parts)
+
+
+def _parse_header(header: Any, header_bytes: bytes) -> dict:
+    if not isinstance(header, dict):
+        raise ArchiveError("invalid encrypted backup header")
+    if header.get("format") != ENC_FORMAT:
+        raise ArchiveError(f"unsupported encrypted backup format: {header.get('format')!r}")
+    if header.get("cipher") != "AES-256-GCM":
+        raise ArchiveError("unsupported encrypted backup cipher")
+    if header.get("kdf") != "scrypt":
+        raise ArchiveError("unsupported encrypted backup key derivation")
+    n = header.get("kdf_n")
+    r = header.get("kdf_r")
+    p = header.get("kdf_p")
+    if any(not isinstance(v, int) or isinstance(v, bool) for v in (n, r, p)):
+        raise ArchiveError("invalid encrypted backup key derivation parameters")
+    if n < 2**14 or n > 2**17 or n & (n - 1) or r < 1 or r > 16 or p < 1 or p > 4:
+        raise ArchiveError("invalid encrypted backup key derivation parameters")
+    if 128 * n * r > 64 * 1024 * 1024:
+        raise ArchiveError("invalid encrypted backup key derivation parameters")
+    salt_hex = header.get("salt")
+    nonce_hex = header.get("nonce_prefix")
+    if not isinstance(salt_hex, str) or len(salt_hex) < 32 or len(salt_hex) > 128 or len(salt_hex) % 2:
+        raise ArchiveError("invalid encrypted backup header")
+    if not isinstance(nonce_hex, str) or len(nonce_hex) != ENC_NONCE_PREFIX_BYTES * 2:
+        raise ArchiveError("invalid encrypted backup header")
+    try:
+        salt = bytes.fromhex(salt_hex)
+        nonce_prefix = bytes.fromhex(nonce_hex)
+    except ValueError as exc:
+        raise ArchiveError("invalid encrypted backup header") from exc
+    chunk_size = header.get("chunk_size")
+    if not isinstance(chunk_size, int) or isinstance(chunk_size, bool):
+        raise ArchiveError("invalid encrypted backup header")
+    if chunk_size < 64 * 1024 or chunk_size > 4 * 1024 * 1024:
+        raise ArchiveError("invalid encrypted backup chunk size")
+    return {
+        "salt": salt,
+        "nonce_prefix": nonce_prefix,
+        "chunk_size": chunk_size,
+        "n": n,
+        "r": r,
+        "p": p,
+        "digest": _header_digest(header_bytes),
+    }
+
+
+def _read_header(src: BinaryIO) -> tuple[dict, bytes]:
+    magic = src.read(len(ENC_MAGIC))
+    if magic != ENC_MAGIC:
+        raise ArchiveError("invalid encrypted backup header")
+    raw_len = _read_exact(src, 4)
+    if raw_len is None:
+        raise ArchiveError("locked backup is cut short")
+    length = struct.unpack(">I", raw_len)[0]
+    if length <= 0 or length > 64 * 1024:
+        raise ArchiveError("invalid encrypted backup header")
+    header_bytes = _read_exact(src, length)
+    if header_bytes is None:
+        raise ArchiveError("locked backup is cut short")
+    try:
+        header = json.loads(header_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ArchiveError("invalid encrypted backup header") from exc
+    return header, header_bytes
+
+
+def _iter_plaintext(src: BinaryIO, aes: AESGCM, parsed: dict) -> Iterator[bytes]:
+    chunk_size = parsed["chunk_size"]
+    prefix = parsed["nonce_prefix"]
+    digest = parsed["digest"]
+    index = 0
+    while True:
+        raw_word = src.read(4)
+        if len(raw_word) == 0:
+            raise ArchiveError("locked backup is cut short (missing end of stream)")
+        if len(raw_word) != 4:
+            raise ArchiveError("locked backup is cut short")
+        word = struct.unpack(">I", raw_word)[0]
+        final = bool(word & 0x80000000)
+        length = word & 0x7FFFFFFF
+        if final:
+            if length < 16 or length > chunk_size + 16:
+                raise ArchiveError("invalid encrypted backup chunk")
+        elif length != chunk_size + 16:
+            raise ArchiveError("invalid encrypted backup chunk")
+        if index > 0xFFFFFFFF:
+            raise ArchiveError("encrypted backup has too many chunks")
+        body = _read_exact(src, length)
+        if body is None:
+            raise ArchiveError("locked backup is cut short")
+        nonce = prefix + struct.pack(">I", index)
+        aad = _aad(digest, index, final)
+        try:
+            plain = aes.decrypt(nonce, body, aad)
+        except InvalidTag as exc:
+            raise ArchiveError("wrong backup password or the locked backup was changed") from exc
+        yield plain
+        if final:
+            if src.read(1):
+                raise ArchiveError("unexpected data after the end of the locked backup")
+            return
+        index += 1
+
+
+class EncryptedBackupWriter:
+    """File-like writer that encrypts a stream in authenticated chunks.
+
+    ``tarfile.open(fileobj=writer, mode="w:gz")`` writes compressed bytes into
+    this object; memory stays bounded at one chunk plus compressor buffers.
+    Call ``close()`` after the tar stream is finished so the final chunk (and
+    its end-of-stream marker) is emitted.
+    """
+
+    def __init__(self, out: BinaryIO, password: str, *, chunk_size: int = ENC_CHUNK_SIZE):
+        if not isinstance(password, str) or not password:
+            raise ArchiveError("backup password is required to lock a backup")
+        if not 64 * 1024 <= chunk_size <= 4 * 1024 * 1024:
+            raise ValueError("invalid encrypted chunk size")
+        self._out = out
+        self._chunk_size = chunk_size
+        salt = secrets.token_bytes(ENC_SALT_BYTES)
+        self._nonce_prefix = secrets.token_bytes(ENC_NONCE_PREFIX_BYTES)
+        key = _derive_key(password, salt, ENC_SCRYPT_N, ENC_SCRYPT_R, ENC_SCRYPT_P)
+        self._aes = AESGCM(key)
+        header = _header_dict(salt, self._nonce_prefix, chunk_size)
+        header_bytes = json.dumps(header, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        self._digest = _header_digest(header_bytes)
+        self._index = 0
+        self._buf = bytearray()
+        self._closed = False
+        self._out.write(ENC_MAGIC)
+        self._out.write(struct.pack(">I", len(header_bytes)))
+        self._out.write(header_bytes)
+
+    def write(self, data: bytes) -> int:
+        if self._closed:
+            raise ValueError("write to a closed encrypted backup")
+        if not data:
+            return 0
+        self._buf.extend(data)
+        while len(self._buf) > self._chunk_size:
+            chunk = bytes(self._buf[: self._chunk_size])
+            del self._buf[: self._chunk_size]
+            self._emit(chunk, final=False)
+        return len(data)
+
+    def flush(self) -> None:
+        self._out.flush()
+
+    def _emit(self, chunk: bytes, *, final: bool) -> None:
+        if self._index > 0xFFFFFFFF:
+            raise ArchiveError("encrypted backup has too many chunks")
+        nonce = self._nonce_prefix + struct.pack(">I", self._index)
+        aad = _aad(self._digest, self._index, final)
+        ciphertext = self._aes.encrypt(nonce, chunk, aad)
+        word = len(ciphertext) | (0x80000000 if final else 0)
+        self._out.write(struct.pack(">I", word))
+        self._out.write(ciphertext)
+        self._index += 1
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        chunk = bytes(self._buf)
+        self._buf.clear()
+        self._emit(chunk, final=True)
+        self._closed = True
+        self._out.flush()
+
+
+def encrypt_file(source: Path, target: Path, password: str) -> None:
+    """Encrypt source into target (atomically via a partial file)."""
+    partial = target.with_name(target.name + ".partial")
+    try:
+        with source.open("rb") as src, partial.open("wb") as out:
+            writer = EncryptedBackupWriter(out, password)
+            while True:
+                chunk = src.read(CHUNK)
+                if not chunk:
+                    break
+                writer.write(chunk)
+            writer.close()
+        os.replace(partial, target)
+    except Exception:
+        partial.unlink(missing_ok=True)
+        raise
+
+
+def decrypt_file(source: Path, target: Path, password: str) -> dict:
+    """Decrypt and authenticate an encrypted backup into target.
+
+    Every chunk tag, the end-of-stream marker and the exact header are checked
+    before this returns success. On any failure target is removed and
+    ArchiveError is raised. Callers still pass a temporary target so the
+    restore destination is untouched until authentication completes.
+    """
+    if not isinstance(password, str) or not password:
+        raise ArchiveError("this backup is locked with a password: enter the backup password")
+    ok = False
+    try:
+        with source.open("rb") as src, target.open("wb") as out:
+            header, header_bytes = _read_header(src)
+            parsed = _parse_header(header, header_bytes)
+            key = _derive_key(password, parsed["salt"], parsed["n"], parsed["r"], parsed["p"])
+            aes = AESGCM(key)
+            for plain in _iter_plaintext(src, aes, parsed):
+                out.write(plain)
+        ok = True
+    except ArchiveError:
+        raise
+    except (OSError, ValueError) as exc:
+        raise ArchiveError(f"could not read locked backup: {exc}") from exc
+    finally:
+        if not ok:
+            target.unlink(missing_ok=True)
+    return header
+
+
+@contextmanager
+def unlocked_archive(path: Path, password: str | None) -> Iterator[tuple[Path, bool]]:
+    """Yield (readable archive path, encrypted) using a temporary plaintext copy.
+
+    For a locked backup the temporary copy exists only inside this context and
+    is removed on exit or failure.
+    """
+    if not is_encrypted(path):
+        yield path, False
+        return
+    if not password:
+        raise ArchiveError("this backup is locked with a password: enter the backup password")
+    with tempfile.TemporaryDirectory(prefix="farmeez-unlock-") as tmp:
+        unlocked = Path(tmp) / "backup.tar.gz"
+        decrypt_file(path, unlocked, password)
+        yield unlocked, True
 
 
 async def db_snapshot(url: str | None = None) -> dict:
@@ -257,8 +573,12 @@ def _member_path(name: str) -> str:
     return normalized
 
 
-def inspect_and_extract(path: Path, dest: Path) -> dict:
+def inspect_and_extract(path: Path, dest: Path, password: str | None = None) -> dict:
     """Validate the archive, check space, extract db.dump/photos safely.
+
+    A password-locked backup is decrypted and fully authenticated into a
+    temporary copy before ``dest`` is created or written, so a wrong password,
+    a cut file or a changed byte leaves the restore target untouched.
 
     Returns metadata plus the parsed manifest (or None for a legacy archive).
     Raises ArchiveError for malformed/unsafe archives or low space.
@@ -266,63 +586,65 @@ def inspect_and_extract(path: Path, dest: Path) -> dict:
     try:
         archive_sha = sha256_file(path)
         archive_size = path.stat().st_size
-        with tarfile.open(path, "r:gz") as tar:
-            members = tar.getmembers()
-            if not members:
-                raise ArchiveError("backup archive is empty")
-            seen: dict[str, tarfile.TarInfo] = {}
-            total_size = 0
-            for member in members:
-                name = _member_path(member.name)
-                if name in seen:
-                    raise ArchiveError(f"duplicate member in backup archive: {name}")
-                seen[name] = member
-                if not (member.isreg() or member.isdir()):
-                    raise ArchiveError(f"unsupported member type in backup archive: {name}")
-                if member.isreg():
-                    if member.size < 0:
-                        raise ArchiveError(f"invalid member size: {name}")
-                    total_size += member.size
-            if DUMP_NAME not in seen or not seen[DUMP_NAME].isreg():
-                raise ArchiveError("backup archive has no db.dump")
-            if MANIFEST_NAME in seen and not seen[MANIFEST_NAME].isreg():
-                raise ArchiveError("invalid backup manifest entry")
-            needed = total_size + max(16 * 1024 * 1024, total_size // 10)
-            free = disk_free(dest)
-            if free < needed:
-                raise ArchiveError(
-                    f"not enough free space for restore: need {needed} bytes, have {free} bytes"
-                )
-            dest.mkdir(parents=True, exist_ok=True)
-            manifest = None
-            for name, member in seen.items():
-                target = (dest / name).resolve()
-                root = dest.resolve()
-                if target != root and root not in target.parents:
-                    raise ArchiveError(f"backup archive path escapes target: {name}")
-                if member.isdir():
-                    target.mkdir(parents=True, exist_ok=True)
-                    continue
-                target.parent.mkdir(parents=True, exist_ok=True)
-                src = tar.extractfile(member)
-                if src is None:
-                    raise ArchiveError(f"could not read archive member: {name}")
-                with target.open("wb") as out:
-                    shutil.copyfileobj(src, out, CHUNK)
-                if name == MANIFEST_NAME:
-                    if target.stat().st_size > 20 * 1024 * 1024:
-                        raise ArchiveError("backup manifest is too large")
-                    try:
-                        manifest = _validate_manifest(json.loads(target.read_text(encoding="utf-8")))
-                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                        raise ArchiveError("invalid backup manifest: not valid JSON") from exc
-                    target.unlink()
-            photos_dir = dest / PHOTOS_DIR
-            photos_dir.mkdir(parents=True, exist_ok=True)
+        with unlocked_archive(path, password) as (source_path, encrypted):
+            with tarfile.open(source_path, "r:gz") as tar:
+                members = tar.getmembers()
+                if not members:
+                    raise ArchiveError("backup archive is empty")
+                seen: dict[str, tarfile.TarInfo] = {}
+                total_size = 0
+                for member in members:
+                    name = _member_path(member.name)
+                    if name in seen:
+                        raise ArchiveError(f"duplicate member in backup archive: {name}")
+                    seen[name] = member
+                    if not (member.isreg() or member.isdir()):
+                        raise ArchiveError(f"unsupported member type in backup archive: {name}")
+                    if member.isreg():
+                        if member.size < 0:
+                            raise ArchiveError(f"invalid member size: {name}")
+                        total_size += member.size
+                if DUMP_NAME not in seen or not seen[DUMP_NAME].isreg():
+                    raise ArchiveError("backup archive has no db.dump")
+                if MANIFEST_NAME in seen and not seen[MANIFEST_NAME].isreg():
+                    raise ArchiveError("invalid backup manifest entry")
+                needed = total_size + max(16 * 1024 * 1024, total_size // 10)
+                free = disk_free(dest)
+                if free < needed:
+                    raise ArchiveError(
+                        f"not enough free space for restore: need {needed} bytes, have {free} bytes"
+                    )
+                dest.mkdir(parents=True, exist_ok=True)
+                manifest = None
+                for name, member in seen.items():
+                    target = (dest / name).resolve()
+                    root = dest.resolve()
+                    if target != root and root not in target.parents:
+                        raise ArchiveError(f"backup archive path escapes target: {name}")
+                    if member.isdir():
+                        target.mkdir(parents=True, exist_ok=True)
+                        continue
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    src = tar.extractfile(member)
+                    if src is None:
+                        raise ArchiveError(f"could not read archive member: {name}")
+                    with target.open("wb") as out:
+                        shutil.copyfileobj(src, out, CHUNK)
+                    if name == MANIFEST_NAME:
+                        if target.stat().st_size > 20 * 1024 * 1024:
+                            raise ArchiveError("backup manifest is too large")
+                        try:
+                            manifest = _validate_manifest(json.loads(target.read_text(encoding="utf-8")))
+                        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                            raise ArchiveError("invalid backup manifest: not valid JSON") from exc
+                        target.unlink()
+                photos_dir = dest / PHOTOS_DIR
+                photos_dir.mkdir(parents=True, exist_ok=True)
         dump_path = dest / DUMP_NAME
         dump_sha = sha256_file(dump_path)
         return {
-            "archive": {"name": path.name, "size": archive_size, "sha256": archive_sha},
+            "archive": {"name": path.name, "size": archive_size, "sha256": archive_sha, "encrypted": encrypted},
+            "encrypted": encrypted,
             "manifest": manifest,
             "legacy": manifest is None,
             "dump_path": dump_path,
@@ -353,6 +675,10 @@ def compare_manifests(
     def add(check_id: str, ok: bool | None, detail: str) -> None:
         checks.append({"id": check_id, "ok": ok, "detail": detail})
 
+    if info.get("encrypted"):
+        add("encryption", True, "password-locked backup opened with its password")
+    else:
+        add("encryption", True, "backup is not password-locked")
     if manifest is None:
         add("format", True, "legacy backup (no manifest)")
         add("checksum", None, "legacy backup has no manifest checksum")

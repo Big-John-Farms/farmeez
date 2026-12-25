@@ -11,7 +11,9 @@ from decimal import Decimal, InvalidOperation
 from sqlalchemy import select
 
 from app.models import Asset, CashEntry, Category, Log, Photo, User
-from app.services.sync_map import datetime_to_ms, ms_to_datetime
+from . import sync_holds_weigh
+from .sync_holds_weigh import TreatmentHoldSyncMapper, WeighSampleSyncMapper
+from .sync_map import datetime_to_ms, ms_to_datetime
 
 ASSIGNEE_KEYS = {"assignee_id", "assigneeUserId"}
 REMIND_KEYS = {"remind_at", "reminderDate"}
@@ -175,7 +177,12 @@ class CashEntrySyncMapper:
         return _result(op, row, cash_entry_to_go)
 
 
-CORE_MAPPERS = [TaskAssignmentMapper(), CashEntrySyncMapper()]
+CORE_MAPPERS = [
+    TaskAssignmentMapper(),
+    CashEntrySyncMapper(),
+    TreatmentHoldSyncMapper(),
+    WeighSampleSyncMapper(),
+]
 
 
 async def worker_core_authorized(session, user, op) -> bool:
@@ -194,6 +201,8 @@ async def worker_core_authorized(session, user, op) -> bool:
 
     if entity in ("log", "log_supersede"):
         return action == "upsert"
+    if entity in ("treatment_hold", "weigh_sample"):
+        return await sync_holds_weigh.worker_can_push_hold_or_weigh(session, op)
     if entity == "photo_link":
         return action == "upsert"
     if entity == "asset":

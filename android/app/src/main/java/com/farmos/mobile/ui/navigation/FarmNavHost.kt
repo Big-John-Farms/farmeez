@@ -59,6 +59,7 @@ import com.farmos.mobile.feature.camera.CAPTURED_PHOTOS_RESULT_KEY
 import com.farmos.mobile.feature.dashboard.DashboardScreen
 import com.farmos.mobile.feature.farm.FarmScreen
 import com.farmos.mobile.feature.record.RecordScreen
+import com.farmos.mobile.feature.record.RecordWithJobsScreen
 import com.farmos.mobile.feature.today.TodayScreen
 import com.farmos.mobile.ui.design5.D5IconFarm
 import com.farmos.mobile.ui.design5.D5IconRecord
@@ -286,16 +287,22 @@ fun FarmApp() {
                         Json.decodeFromString(ListSerializer(CapturedPhotoRef.serializer()), raw)
                     )
                 }
-                com.farmos.mobile.feature.record.DesignRecordAmountScreen(
-                    viewModel = recordViewModel,
-                    activityType = type,
-                    onBack = { navController.popBackStack() },
-                    onSaved = {
-                        // Saved work lands back on Today's checklist where it was recorded.
-                        navController.goToTab(Screen.TabHost(PAGE_TODAY))
-                    },
-                    onAddPhoto = { navController.navigate(Screen.Camera(returnTo = "record")) }
-                )
+                RecordWithJobsScreen(
+                    onOpenTask = { taskId ->
+                        navController.navigate(Screen.TaskDetail(taskId)) { launchSingleTop = true }
+                    }
+                ) {
+                    com.farmos.mobile.feature.record.DesignRecordAmountScreen(
+                        viewModel = recordViewModel,
+                        activityType = type,
+                        onBack = { navController.popBackStack() },
+                        onSaved = {
+                            // Saved work lands back on Today's checklist where it was recorded.
+                            navController.goToTab(Screen.TabHost(PAGE_TODAY))
+                        },
+                        onAddPhoto = { navController.navigate(Screen.Camera(returnTo = "record")) }
+                    )
+                }
             }
             // QuickLog as a pushed destination (asset-detail quick actions), pre-filled by the
             // route (assetId + activityType). The Add-tab QuickLog lives in the TabHost pager
@@ -533,7 +540,14 @@ fun FarmApp() {
                     onBack = { navController.popBackStack() },
                     onEdit = { navController.navigate(Screen.AddTask(taskId = taskId)) { launchSingleTop = true } },
                     infoEntries = extensionHost.taskInfoEntries.toList(),
-                    completionEntries = extensionHost.completionEntries.toList()
+                    completionEntries = extensionHost.completionEntries.toList(),
+                    // G21: "Record feed" on a task opens the prefilled record flow for its
+                    // asset, carrying the task id so saving the feed closes that task.
+                    onRecordFeed = { assetId, taskId ->
+                        navController.navigate(
+                            Screen.QuickLog(assetId = assetId, activityType = "FEED", taskId = taskId)
+                        ) { launchSingleTop = true }
+                    }
                 )
             }
             composable<Screen.AddTask> {
@@ -556,7 +570,17 @@ fun FarmApp() {
                     onAddTask = { navController.navigate(Screen.AddTask()) { launchSingleTop = true } },
                     topBarEntries = extensionHost.topBarEntries.toList(),
                     cardEntries = extensionHost.taskListEntries.toList(),
-                    onNavigateRoute = { route -> navController.navigate(route) { launchSingleTop = true } }
+                    onNavigateRoute = { route -> navController.navigate(route) { launchSingleTop = true } },
+                    infoEntries = extensionHost.taskInfoEntries.toList(),
+                    completionEntries = extensionHost.completionEntries.toList(),
+                    onRecordFeed = { assetId, taskId ->
+                        navController.navigate(
+                            Screen.QuickLog(assetId = assetId, activityType = "FEED", taskId = taskId)
+                        ) { launchSingleTop = true }
+                    },
+                    onEditTask = { taskId ->
+                        navController.navigate(Screen.AddTask(taskId = taskId)) { launchSingleTop = true }
+                    }
                 )
             }
             composable<Screen.Reports> {

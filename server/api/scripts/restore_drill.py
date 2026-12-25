@@ -135,11 +135,95 @@ async def main() -> dict:
     async with SessionLocal() as session:
         farm = await settings_store.get(session, "farm_name")
     check(farm == "Drill Farm", "accepted restore stays active")
+
+    # Phase 3: password-locked backup (H42) -> refused wrong password -> prepare/activate/accept.
+    locked_password = "drill-locked-password-123"
+    before_locked = await archive.db_snapshot()
+    async with SessionLocal() as session:
+        backup_locked = await backups.run_backup(session, password=locked_password)
+    check(
+        bool(backup_locked.get("ok")) and backup_locked.get("encrypted") is True,
+        "locked backup created with encryption flag",
+    )
+    archive_locked = backup_locked["file"]
+    check(archive_locked.endswith(".tar.gz.enc"), "locked backup has encrypted suffix")
+    locked_path = folder / archive_locked
+    raw_locked = locked_path.read_bytes()
+    check(
+        b"drill-photo.txt" not in raw_locked and b"Drill Farm" not in raw_locked,
+        "locked backup hides names and farm name",
+    )
+    async with SessionLocal() as session:
+        await settings_store.put(session, "farm_name", "Edited After Locked Backup")
+        session.add(Area(name="Post-locked edit"))
+        await session.commit()
+
+    files_before_bad = sorted(p.name for p in folder.iterdir())
+    prep_bad = await restore.prepare(
+        archive_locked,
+        "drillowner",
+        "drill-password-123",
+        backup_password="wrong-locked-password",
+    )
+    check(prep_bad["ok"] is False, "locked backup refuses wrong password")
+    check(
+        sorted(p.name for p in folder.iterdir()) == files_before_bad,
+        "wrong locked password writes no safety copy",
+    )
+    prep_locked = await restore.prepare(
+        archive_locked,
+        "drillowner",
+        "drill-password-123",
+        backup_password=locked_password,
+    )
+    check(prep_locked["ok"] is True, "locked backup prepare succeeds with its password")
+    locked_checks = {c["id"]: c for c in prep_locked["checks"]}
+    check(
+        locked_checks["encryption"]["ok"] is True
+        and locked_checks["tables"]["ok"] is True
+        and locked_checks["photos"]["ok"] is True,
+        "locked backup tables and photo checksums match manifest",
+    )
+    check(
+        all(
+            prep_locked["counts"][table] == before_locked["tables"].get(table, 0)
+            for table in backups.RESTORE_TABLES
+        ),
+        "locked backup restored counts equal the pre-backup snapshot",
+    )
+    job3 = prep_locked["job_id"]
+    activated3 = await restore.activate(job3, "RESTORE", "drillowner", "drill-password-123")
+    check(activated3["ok"] is True, "locked backup activates")
+    async with SessionLocal() as session:
+        farm = await settings_store.get(session, "farm_name")
+        areas = (await session.execute(select(Area.name))).scalars().all()
+    check(farm == "Drill Farm", "activated locked backup has the backup farm name")
+    check(
+        "Post-locked edit" not in areas and "Original Area" in areas,
+        "activated locked backup has backup rows only",
+    )
+    check(
+        (data_dir / "photos" / "drill-photo.txt").read_text(encoding="utf-8")
+        == "synthetic drill attachment",
+        "locked backup restores the photo with its checksum intact",
+    )
+    accepted3 = await restore.accept(job3, "ACCEPT")
+    check(accepted3["ok"] is True, "accept cleans up locked restore")
+
     jobs = {j["id"]: j for j in restore.list_jobs()}
     check(jobs[job1]["status"] == "rolled_back", "rollback job recorded")
     check(jobs[job2]["status"] == "accepted", "accepted job recorded")
+    check(jobs[job3]["status"] == "accepted", "accepted locked job recorded")
     elapsed = round(time.monotonic() - started, 1)
-    return {"ok": True, "elapsed_seconds": elapsed, "hub_id": hub_id, "backup": archive_a, "jobs": [job1, job2]}
+    return {
+        "ok": True,
+        "elapsed_seconds": elapsed,
+        "hub_id": hub_id,
+        "backup": archive_a,
+        "locked_backup": archive_locked,
+        "locked_counts": prep_locked["counts"],
+        "jobs": [job1, job2, job3],
+    }
 
 
 if __name__ == "__main__":

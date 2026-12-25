@@ -289,10 +289,13 @@ private fun TileGrid(
     }
 
     fun launchTile(key: TileKey) {
+        // DATA_SOURCES.md: no external tile provider. Nothing is fetched; the farm drawing
+        // and pins still render over the plain background.
+        val tileUrl = key.layer.tileUrl ?: return
         if (cache.contains(key)) return
         if (!tracker.tryStart(key)) return
         val request = ImageRequest.Builder(context)
-            .data("${key.layer.tileUrl}/${key.z}/${key.y}/${key.x}")
+            .data("$tileUrl/${key.z}/${key.y}/${key.x}")
             .allowHardware(false)
             .build()
         lateinit var job: Job

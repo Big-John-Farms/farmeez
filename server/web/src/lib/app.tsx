@@ -108,7 +108,7 @@ export function PhotoInput({ onPhoto, label, kind, refId }: { onPhoto: (id: stri
           } catch (x) {
             // Network error: queue for later upload
             const msg = String((x as Error).message);
-            if (msg.includes("NetworkError") || msg.includes("Failed to fetch") || msg.includes("offline")) {
+            if (x instanceof ApiError && x.network) {
               const id = await queuePhoto(f, kind, refId ?? null);
               setOffline(true);
               // For now, return a local ID so the UI can proceed

@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,8 +52,12 @@ import com.farmos.mobile.R
 import com.farmos.mobile.data.local.entity.TaskEntity
 import com.farmos.mobile.data.local.entity.TaskPriority
 import com.farmos.mobile.data.local.entity.TaskStatus
+import com.farmos.mobile.extension.CompletionEntry
+import com.farmos.mobile.extension.TaskInfoEntry
 import com.farmos.mobile.extension.TaskListEntry
 import com.farmos.mobile.extension.TopBarEntry
+import com.farmos.mobile.ui.layout.TwoPaneLayout
+import com.farmos.mobile.ui.layout.rememberWindowLayout
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -68,10 +73,24 @@ fun TaskListScreen(
     onAddTask: () -> Unit = {},
     topBarEntries: List<TopBarEntry> = emptyList(),
     cardEntries: List<TaskListEntry> = emptyList(),
-    onNavigateRoute: (String) -> Unit = {}
+    onNavigateRoute: (String) -> Unit = {},
+    infoEntries: List<TaskInfoEntry> = emptyList(),
+    completionEntries: List<CompletionEntry> = emptyList(),
+    onRecordFeed: (assetId: String, taskId: String) -> Unit = { _, _ -> },
+    onEditTask: (String) -> Unit = {},
+    detailContent: (@Composable (String) -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val layout = rememberWindowLayout()
+    // SRP A3.3: on a tablet the list and detail sit side by side; tapping a job selects
+    // it in the detail panel instead of pushing a separate screen.
+    var selectedTaskId by rememberSaveable { mutableStateOf<String?>(null) }
+    val openTask: (String) -> Unit = if (layout.isTwoPane) {
+        { taskId -> selectedTaskId = taskId }
+    } else {
+        onOpenTask
+    }
     val tabs = listOf(
         R.string.task_tab_today,
         R.string.task_tab_upcoming,
@@ -79,6 +98,8 @@ fun TaskListScreen(
         R.string.task_tab_overdue
     )
 
+    TwoPaneLayout(
+        list = {
     // Single root (Box) so the HorizontalPager page is ONE child — a second root sibling
     // (the FAB Box) would be stacked beside the page and pushed off-screen (build64).
     Box(Modifier.fillMaxSize()) {
@@ -123,8 +144,7 @@ fun TaskListScreen(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -186,7 +206,7 @@ fun TaskListScreen(
                                         task = task,
                                         extra = { cardEntries.forEach { entry -> entry.Content(task.assignedWorkerId) } },
                                         showComplete = true,
-                                        onOpen = { onOpenTask(task.id) },
+                                        onOpen = { openTask(task.id) },
                                         onComplete = { viewModel.completeTask(task.id) }
                                     )
                                 }
@@ -206,7 +226,7 @@ fun TaskListScreen(
                                         extra = { cardEntries.forEach { entry -> entry.Content(task.assignedWorkerId) } },
                                         showComplete = true,
                                         urgent = true,
-                                        onOpen = { onOpenTask(task.id) },
+                                        onOpen = { openTask(task.id) },
                                         onComplete = { viewModel.completeTask(task.id) }
                                     )
                                 }
@@ -225,7 +245,7 @@ fun TaskListScreen(
                                     task = task,
                                     extra = { cardEntries.forEach { entry -> entry.Content(task.assignedWorkerId) } },
                                     showComplete = tabIndex != 2,
-                                    onOpen = { onOpenTask(task.id) },
+                                    onOpen = { openTask(task.id) },
                                     onComplete = { viewModel.completeTask(task.id) }
                                 )
                             }
@@ -246,6 +266,30 @@ fun TaskListScreen(
         Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.task_add))
     }
     }
+        },
+        detail = {
+            val taskId = selectedTaskId
+            when {
+                taskId == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.two_pane_choose_job),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(24.dp)
+                    )
+                }
+                detailContent != null -> detailContent(taskId)
+                else -> TaskDetailPane(
+                    taskId = taskId,
+                    onEdit = { onEditTask(taskId) },
+                    infoEntries = infoEntries,
+                    completionEntries = completionEntries,
+                    onRecordFeed = onRecordFeed
+                )
+            }
+        }
+    )
 }
 
 // docs/01 §12 — task card: priority, title, due date, assigned to, status, quick complete.

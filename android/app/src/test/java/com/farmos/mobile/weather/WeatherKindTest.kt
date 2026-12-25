@@ -5,7 +5,7 @@ import com.farmos.mobile.data.weather.weatherKindFromCode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// build56 — WMO weather-code → kind mapping (Open-Meteo; docs/02 §11).
+// build56 — WMO weather-code → kind mapping (docs/02 §11).
 class WeatherKindTest {
     @Test
     fun `clear sky codes map to CLEAR`() {

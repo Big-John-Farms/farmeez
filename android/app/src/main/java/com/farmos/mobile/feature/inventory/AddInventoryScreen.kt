@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -137,7 +138,7 @@ fun AddInventoryScreen(
                 enabled = viewModel.canSave(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
             ) {
                 AssetTypeEmoji(AssetType.INVENTORY_ITEM, size = 18.dp)
                 Text(stringResource(R.string.action_save), modifier = Modifier.padding(start = 8.dp))

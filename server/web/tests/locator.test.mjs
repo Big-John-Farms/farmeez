@@ -110,3 +110,18 @@ test("plant finder matches name, code, row and tree number", () => {
   assert.deepEqual(filterPlants(trees, "มะม่วง", "th").map((a) => a.id), ["t1"]);
   assert.deepEqual(filterPlants(trees, "  ", "en"), []);
 });
+
+test("a phone outline is read as an object or as text, for field, water and top level", () => {
+  const ring = [[99.0, 14.0], [99.01, 14.0], [99.01, 14.01], [99.0, 14.01], [99.0, 14.0]];
+  const obj = { type: "Polygon", coordinates: [ring] };
+  for (const details of [
+    { field: { polygon: obj } },
+    { field: { polygon: JSON.stringify(obj) } },
+    { water: { polygon: obj } },
+    { water: { polygon: JSON.stringify(obj) } },
+    { polygon: obj },
+    { polygon: JSON.stringify(obj) },
+  ]) {
+    assert.equal(polygonOf(asset({ details })).length, 5, JSON.stringify(details).slice(0, 70));
+  }
+});

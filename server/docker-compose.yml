@@ -6,6 +6,9 @@ services:
   web:
     build: ./web
     restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: 172.28.47.10
     ports:
       - "80:80"
       - "443:443"
@@ -24,16 +27,20 @@ services:
       DATABASE_URL: postgresql+asyncpg://farmeez:${DB_PASSWORD:?set DB_PASSWORD}@db:5432/farmeez
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
       INGEST_KEY: ${INGEST_KEY:-}
-      FARMEEZ_HOSTS: ${FARMEEZ_HOSTS:-localhost}  # shown to phones when they connect
       MQTT_HOST: mqtt
       MQTT_PASSWORD: ${MQTT_API_PASSWORD:?set MQTT_API_PASSWORD}
+      MQTT_AUTH_DIR: /mqtt-auth
       HA_DISCOVERY: ${HA_DISCOVERY:-true}
+      FARMEEZ_HOSTS: ${FARMEEZ_HOSTS:-localhost}
+      # Trust X-Forwarded-For only from the Caddy web container (fixed IP below).
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.28.47.10}
       TIMEZONE: ${TIMEZONE:-Asia/Bangkok}
       TZ: ${TIMEZONE:-Asia/Bangkok}
     volumes:
       - farm-data:/data
-      - caddy-data:/caddy:ro  # the Hub's own certificate, so a phone can trust it
       - ${BACKUP_PATH:-./backups}:/backups
+      - caddy-data:/caddy:ro
+      - mqtt-auth:/mqtt-auth
     depends_on:
       db:
         condition: service_healthy
@@ -41,7 +48,7 @@ services:
         condition: service_started
 
   db:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
     environment:
       POSTGRES_USER: farmeez
@@ -56,7 +63,7 @@ services:
       retries: 20
 
   mqtt:
-    image: eclipse-mosquitto:2.0.22
+    image: eclipse-mosquitto:2.0.23@sha256:6a332cc7a8dbe011cbc076180cbb76b37c6f0f55809682ea08e7980ef0112ad9
     restart: unless-stopped
     entrypoint: ["/entrypoint.sh"]
     ports:
@@ -69,9 +76,17 @@ services:
       - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./deploy/mosquitto/entrypoint.sh:/entrypoint.sh:ro
       - mqtt-data:/mosquitto/data
+      - mqtt-auth:/mosquitto/auth
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.47.0/24
 
 volumes:
   caddy-data:
   farm-data:
   db-data:
   mqtt-data:
+  mqtt-auth:

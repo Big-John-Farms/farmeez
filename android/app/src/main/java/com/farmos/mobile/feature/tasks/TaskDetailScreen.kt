@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -39,10 +41,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +56,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.farmos.mobile.R
+import com.farmos.mobile.data.activitiesForType
+import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.data.local.entity.TaskEntity
 import com.farmos.mobile.data.local.entity.TaskPriority
 import com.farmos.mobile.data.local.entity.TaskStatus
@@ -72,10 +77,15 @@ fun TaskDetailScreen(
     onBack: () -> Unit = {},
     onEdit: () -> Unit = {},
     infoEntries: List<TaskInfoEntry> = emptyList(),
-    completionEntries: List<CompletionEntry> = emptyList()
+    completionEntries: List<CompletionEntry> = emptyList(),
+    // G21 (SRP A2.1): a task with an asset gets a "Record feed" action that opens the
+    // prefilled record flow (QuickLog with assetId + FEED + taskId), so feeding a planned pond
+    // takes: task row (1) -> task (2) -> Save in the prefilled flow (3). Saving the feed
+    // closes that task so the farmer is not asked to feed twice or tick twice.
+    onRecordFeed: (assetId: String, taskId: String) -> Unit = { _, _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var showCompleteDialog by remember { mutableStateOf(false) }
+    var showCompleteDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
         com.farmos.mobile.ui.design5.D5ScreenHeader(
@@ -100,6 +110,75 @@ fun TaskDetailScreen(
                 state = state,
                 onComplete = { showCompleteDialog = true },
                 onStart = { viewModel.start() },
+                onRecordFeed = onRecordFeed,
+                infoEntries = infoEntries
+            )
+        }
+    }
+
+    if (showCompleteDialog) {
+        val state = uiState as? TaskDetailUiState.Success
+        if (state != null) {
+            CompleteTaskDialog(
+                task = state.task,
+                pickerEntries = completionEntries,
+                onDismiss = { showCompleteDialog = false },
+                onConfirm = { workerId, notes ->
+                    showCompleteDialog = false
+                    viewModel.complete(workerId, notes)
+                }
+            )
+        }
+    }
+}
+
+/**
+ * SRP A3.3: the detail panel of the tablet task screen. The list stays visible beside it;
+ * selecting another job reloads this panel without pushing a route.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TaskDetailPane(
+    taskId: String,
+    viewModel: TaskDetailPaneViewModel = hiltViewModel(),
+    onEdit: () -> Unit = {},
+    infoEntries: List<TaskInfoEntry> = emptyList(),
+    completionEntries: List<CompletionEntry> = emptyList(),
+    onRecordFeed: (assetId: String, taskId: String) -> Unit = { _, _ -> }
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    LaunchedEffect(taskId) { viewModel.select(taskId) }
+    var showCompleteDialog by rememberSaveable(taskId) { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.task_label),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.asset_edit))
+            }
+        }
+        when (val state = uiState) {
+            null, is TaskDetailUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            is TaskDetailUiState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(state.message, color = MaterialTheme.colorScheme.error)
+            }
+            is TaskDetailUiState.Success -> TaskDetailContent(
+                state = state,
+                onComplete = { showCompleteDialog = true },
+                onStart = { viewModel.start() },
+                onRecordFeed = onRecordFeed,
                 infoEntries = infoEntries
             )
         }
@@ -122,14 +201,24 @@ fun TaskDetailScreen(
 }
 
 @Composable
-private fun TaskDetailContent(
+internal fun TaskDetailContent(
     state: TaskDetailUiState.Success,
     onComplete: () -> Unit,
     onStart: () -> Unit,
+    onRecordFeed: (assetId: String, taskId: String) -> Unit,
     infoEntries: List<TaskInfoEntry>
 ) {
     val task = state.task
     val completed = task.status == TaskStatus.COMPLETED
+    val speaker = com.farmos.mobile.ui.design5.rememberD5Speaker()
+    val statusLine = if (completed) stringResource(R.string.task_status_completed)
+    else priorityLabel(task.priority)
+    val readAloud = jobReadAloudText(
+        task = task,
+        statusLine = statusLine,
+        dueLabel = stringResource(R.string.task_due_date),
+        notesLabel = stringResource(R.string.task_complete_notes)
+    )
 
     Column(
         modifier = Modifier
@@ -168,6 +257,19 @@ private fun TaskDetailContent(
             }
         }
 
+        OutlinedButton(
+            onClick = { speaker.speak(readAloud) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+        ) {
+            Icon(Icons.Rounded.VolumeUp, contentDescription = null)
+            Text(
+                stringResource(R.string.task_listen),
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier.fillMaxWidth()
@@ -204,11 +306,29 @@ private fun TaskDetailContent(
                 onClick = onStart,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                 Text(
                     stringResource(R.string.task_start),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        }
+
+        // G21: only a task whose asset can be fed (an animal, e.g. the fish in a pond)
+        // gets the one-tap "Record feed" action: the prefilled record flow (QuickLog with
+        // assetId + FEED) opens from this button. Other asset types never see a dead flow.
+        if (activitiesForType[state.assetType]?.contains(ActivityType.FEED) == true) {
+            OutlinedButton(
+                onClick = { task.assetId?.let { onRecordFeed(it, task.id) } },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+            ) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                Text(
+                    stringResource(R.string.task_record_feed),
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }
@@ -219,7 +339,7 @@ private fun TaskDetailContent(
                 onClick = onComplete,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null)
                 Text(
@@ -231,16 +351,32 @@ private fun TaskDetailContent(
     }
 }
 
+/** G32 (SRP A3.2): the words the phone reads out for a job, in the order shown on screen. */
+internal fun jobReadAloudText(
+    task: TaskEntity,
+    statusLine: String,
+    dueLabel: String,
+    notesLabel: String,
+    dueText: String? = task.dueDate?.let { formatDate(it) }
+): String = buildList {
+    add(task.title)
+    if (statusLine.isNotBlank()) add(statusLine)
+    if (dueText != null) add("$dueLabel $dueText")
+    task.description?.takeIf { it.isNotBlank() }?.let { add(it) }
+    task.notes?.takeIf { it.isNotBlank() }?.let { add("$notesLabel $it") }
+}.joinToString(". ")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CompleteTaskDialog(
+internal fun CompleteTaskDialog(
     task: TaskEntity,
     pickerEntries: List<CompletionEntry>,
     onDismiss: () -> Unit,
     onConfirm: (String?, String?) -> Unit
 ) {
-    var workerId by remember { mutableStateOf(task.assignedWorkerId) }
-    var notes by remember { mutableStateOf("") }
+    // SRP A3.3: the typed note survives turning the device while the dialog is open.
+    var workerId by rememberSaveable(task.id) { mutableStateOf(task.assignedWorkerId) }
+    var notes by rememberSaveable(task.id) { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,

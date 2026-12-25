@@ -10,7 +10,7 @@ const USER = process.env.HUB_USER || "demo";
 const PASS = process.env.HUB_PASS || "demo-farmeez-2026";
 
 const ROUTES = ["/", "/items", "/animals", "/crops", "/places", "/map", "/calendar", "/logs", "/tasks",
-  "/tasks/day-sheet", "/sensors", "/settings", "/conflicts", "/board", "/stock", "/money",
+  "/tasks/day-sheet", "/crop-plan", "/sensors", "/settings", "/conflicts", "/board", "/stock", "/money",
   "/people", "/reports", "/schedules", "/care", "/audit"];
 
 const EN_VALUES = /\b(healthy|sick|injured|pregnant|lactating|male|female|cattle|pig|chicken|goat|tilapia|catfish|duck|quail|rabbit|buffalo|feed|fertilizer|fuel|medicine|chemical|livestock|poultry|field crops|rice field|mango orchard|vegetable plot|fish pond|jasmine|unassigned|hours?|wheelbarrows?|traps?|bags?|bottles?|trays?|pcs|job|bed|beds|kg|cm|ml)\b/i;

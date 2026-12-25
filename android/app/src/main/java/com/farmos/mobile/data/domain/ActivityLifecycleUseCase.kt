@@ -7,6 +7,7 @@ import com.farmos.mobile.data.local.dao.AssetDao
 import com.farmos.mobile.data.local.dao.InventoryDetailsDao
 import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.data.local.entity.AssetStatus
+import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.species.SpeciesCareCatalog
 import com.farmos.mobile.data.sync.SyncRecorder
 import java.time.Instant
@@ -21,7 +22,7 @@ import timber.log.Timber
 //  - BREEDING  → animal.expectedBirthDate = today + species gestation (default 100d)
 //  - BIRTH     → animal.birthDate = today, expectedBirthDate = null
 //  - SPOILAGE  → inventory.quantity -= spoiled amount
-//  - SALE      → asset.status = SOLD (plants/animals/equipment); animal groups shrink
+//  - SALE      → stock out (inventory), animal group shrinks, or asset.status = SOLD
 class ActivityLifecycleUseCase @Inject constructor(
     private val assetDao: AssetDao,
     private val animalDetailsDao: AnimalDetailsDao,
@@ -35,6 +36,7 @@ class ActivityLifecycleUseCase @Inject constructor(
         quantity: Double? = null,
         quantityUnit: String? = null,
         activityDateMs: Long = System.currentTimeMillis(),
+        allowOversell: Boolean = false,
         throwOnError: Boolean = false
     ) {
         try {
@@ -44,7 +46,7 @@ class ActivityLifecycleUseCase @Inject constructor(
                 ActivityType.SPOILAGE -> quantity?.let {
                     applySpoilage(assetId, it, quantityUnit, throwOnError)
                 }
-                ActivityType.SALE -> applySale(assetId, quantity, throwOnError)
+                ActivityType.SALE -> applySale(assetId, quantity, quantityUnit, allowOversell, throwOnError)
                 else -> Unit
             }
         } catch (e: Exception) {
@@ -114,23 +116,82 @@ class ActivityLifecycleUseCase @Inject constructor(
         }
     }
 
-    private suspend fun applySale(assetId: String, quantity: Double?, throwOnError: Boolean) {
-        // A sale needs a real, positive, whole number of heads; never invent 1.
-        val heads = quantity?.takeIf { it > 0 && it % 1.0 == 0.0 }?.toInt()
-        if (heads == null) {
-            val why = "SALE needs a positive whole number of animals (got ${quantity ?: "none"})"
+    private suspend fun applySale(
+        assetId: String,
+        quantity: Double?,
+        quantityUnit: String?,
+        allowOversell: Boolean,
+        throwOnError: Boolean
+    ) {
+        if (quantity == null || quantity <= 0.0) {
+            val why = "SALE needs a positive amount (got ${quantity ?: "none"})"
             if (throwOnError) throw IllegalArgumentException(why)
             Timber.w("asset=%s %s", assetId, why)
             return
         }
-        val details = animalDetailsDao.getById(assetId)
-        if (details == null) return missingDetails("animal", throwOnError)
+        val asset = assetDao.getByIdOnce(assetId)
+        if (asset == null) return missingDetails("asset", throwOnError)
+        when (asset.type) {
+            AssetType.INVENTORY_ITEM -> applySaleStock(assetId, quantity, quantityUnit, allowOversell, throwOnError)
+            AssetType.ANIMAL -> applySaleAnimal(assetId, quantity, allowOversell, throwOnError)
+            else -> markSold(assetId)
+        }
+    }
+
+    private suspend fun applySaleStock(
+        assetId: String,
+        quantity: Double,
+        quantityUnit: String?,
+        allowOversell: Boolean,
+        throwOnError: Boolean
+    ) {
+        val details = inventoryDetailsDao.getById(assetId) ?: return missingDetails("inventory", throwOnError)
+        val stockUnit = details.unit.trim().lowercase()
+        val loggedUnit = quantityUnit?.trim()?.lowercase().orEmpty()
+        if (stockUnit.isNotEmpty() && stockUnit != loggedUnit) {
+            val why = "SALE unit ${loggedUnit.ifBlank { "(none)" }} does not match stock $stockUnit"
+            if (throwOnError) throw IllegalArgumentException(why)
+            Timber.w("asset=%s %s — stock NOT deducted", assetId, why)
+            return
+        }
+        database.withTransaction {
+            val fresh = inventoryDetailsDao.getById(assetId) ?: return@withTransaction
+            if (quantity > fresh.quantity + 1e-9 && !allowOversell) {
+                throw IllegalArgumentException(
+                    "SALE of $quantity exceeds stock ${fresh.quantity} ${fresh.unit}"
+                )
+            }
+            val before = syncRecorder.assetPayload(assetId)
+            // Floor at zero; oversell is allowed only after the caller asked and confirmed.
+            inventoryDetailsDao.adjustQuantity(assetId, -quantity)
+            syncRecorder.asset(assetId, "upsert", before)
+        }
+    }
+
+    private suspend fun applySaleAnimal(
+        assetId: String,
+        quantity: Double,
+        allowOversell: Boolean,
+        throwOnError: Boolean
+    ) {
+        val details = animalDetailsDao.getById(assetId) ?: return missingDetails("animal", throwOnError)
         if (details.isGroup) {
+            val heads = quantity.takeIf { it % 1.0 == 0.0 }?.toInt()
+            if (heads == null) {
+                val why = "SALE needs a whole number of animals (got $quantity)"
+                if (throwOnError) throw IllegalArgumentException(why)
+                Timber.w("asset=%s %s", assetId, why)
+                return
+            }
             // Read and write inside one transaction so a sync cannot overwrite the count.
             database.withTransaction {
                 val fresh = animalDetailsDao.getById(assetId) ?: return@withTransaction
                 val remainingBefore = fresh.groupCount
-                if (remainingBefore <= 0) return@withTransaction
+                if (heads > remainingBefore && !allowOversell) {
+                    throw IllegalArgumentException(
+                        "SALE of $heads animals exceeds group count $remainingBefore"
+                    )
+                }
                 val remaining = (remainingBefore - heads).coerceAtLeast(0)
                 val before = syncRecorder.assetPayload(assetId)
                 animalDetailsDao.update(fresh.copy(groupCount = remaining))
@@ -138,6 +199,12 @@ class ActivityLifecycleUseCase @Inject constructor(
             }
             val after = animalDetailsDao.getById(assetId)
             if ((after?.groupCount ?: 1) == 0) markSold(assetId)
+            return
+        }
+        if (quantity != 1.0) {
+            val why = "SALE of one animal is one head (got $quantity)"
+            if (throwOnError) throw IllegalArgumentException(why)
+            Timber.w("asset=%s %s", assetId, why)
             return
         }
         markSold(assetId)

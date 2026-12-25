@@ -16,12 +16,14 @@ import app.farmeez.sync.verifyRootCa
 import com.farmos.mobile.BuildConfig
 import com.farmos.mobile.data.local.FarmDatabase
 import com.farmos.mobile.data.local.entity.SyncKvEntity
+import com.farmos.mobile.data.prefs.UserPrefsRepository
 import java.io.IOException
 import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 enum class PairingError {
@@ -33,6 +35,7 @@ enum class PairingError {
     UNAUTHORIZED,
     FORBIDDEN,
     RATE_LIMITED,
+    DEMO_ACTIVE,
     GENERIC
 }
 
@@ -91,13 +94,23 @@ data class StoredHub(
 @Singleton
 class PairingRepository @Inject constructor(
     private val database: FarmDatabase,
-    private val tokenStore: TokenStore
+    private val tokenStore: TokenStore,
+    // Optional so plain unit tests keep their two-argument construction. Hilt supplies it.
+    private val prefsRepository: UserPrefsRepository? = null
 ) {
     internal var caFetcher: RootCaFetcher = OneOffCaFetch
     internal var apiFactory: (String, ByteArray, suspend () -> String?) -> HubApi =
         { baseUrl, caDer, tokenProvider ->
             createHubApi(PinnedTrust.okHttpClient(caDer), baseUrl, tokenProvider)
         }
+
+    /** the sample farm is offline; pairing waits until the farmer leaves demo mode. */
+    suspend fun demoActive(): Boolean =
+        prefsRepository?.prefs?.first()?.demoMode == true
+
+    private suspend fun refuseInDemo() {
+        if (demoActive()) throw PairingFailure(PairingError.DEMO_ACTIVE)
+    }
 
     fun observeStatus(): Flow<HubStatus> =
         database.syncKvDao().observeAll().map { rows ->
@@ -159,6 +172,7 @@ class PairingRepository @Inject constructor(
 
     /** QR flow steps 2–5: parse, fetch /ca.crt, verify hash, check Hub id. */
     suspend fun prepareFromQr(uri: String): PreparedPairing {
+        refuseInDemo()
         val payload = try {
             parsePairingUri(uri)
         } catch (e: Exception) {
@@ -190,6 +204,7 @@ class PairingRepository @Inject constructor(
 
     /** Manual flow: fetch /ca.crt once, return DER + fingerprint groups for confirmation. */
     suspend fun prepareManual(hubUrlRaw: String): ManualFingerprint {
+        refuseInDemo()
         val hubUrl = normalizeHubUrl(hubUrlRaw)
         val caBytes = fetchRootBytes(hubUrl)
         val caDer = try {
@@ -206,6 +221,7 @@ class PairingRepository @Inject constructor(
 
     /** Manual flow after the user confirms the fingerprint: pin and read Hub info. */
     suspend fun confirmManual(fingerprint: ManualFingerprint, code: String): PreparedPairing {
+        refuseInDemo()
         val api = apiFactory(fingerprint.hubUrl, fingerprint.caDer) { null }
         val info = fetchInfo(api)
         return PreparedPairing(
@@ -218,6 +234,14 @@ class PairingRepository @Inject constructor(
         )
     }
 
+    /** Outbox rows a switch to this Hub would clear: unsent work of the old Hub.
+     *  Zero for the same Hub, or when nothing was ever paired. */
+    suspend fun unsentCountForSwitch(targetHubId: String): Int {
+        val oldHubId = database.syncKvDao().get(KEY_HUB_ID)
+        if (oldHubId.isNullOrBlank() || oldHubId == targetHubId) return 0
+        return database.syncOutboxDao().getAll().count { it.state != "SENT" }
+    }
+
     /** Sign-in + pair/complete; stores token and pairing metadata on success. */
     suspend fun pair(
         prepared: PreparedPairing,
@@ -225,6 +249,7 @@ class PairingRepository @Inject constructor(
         password: String?,
         extra: Map<String, String> = emptyMap()
     ): PairingResult {
+        refuseInDemo()
         val api = apiFactory(prepared.hubUrl, prepared.caDer) { null }
         val singleScan = prepared.singleScan
         val request = PairCompleteRequest(
@@ -291,6 +316,9 @@ class PairingRepository @Inject constructor(
                     database.photoDao().reofferUploaded()
                     database.syncOutboxDao().clear()
                     database.syncKvDao().remove(KEY_CURSOR)
+                    // N1: the opening balance belongs to the old Hub's cash book. Keeping it
+                    // would add the old farm's opening money to the new Hub's offline total.
+                    database.syncKvDao().remove(KEY_OPENING_BALANCE)
                 } else if (epochChanged) {
                     // Same Hub restored from an older copy: keep the queued work, but
                     // re-offer it against the new epoch with no stale revisions.
@@ -362,6 +390,8 @@ class PairingRepository @Inject constructor(
 
     /** API client for the stored Hub, or null when not paired. Token is loaded per request. */
     suspend fun storedHubApi(): HubApi? {
+        // demo mode makes no network calls, so nothing gets a client.
+        if (demoActive()) return null
         val hub = storedHub() ?: return null
         return apiFactory(hub.hubUrl, hub.caDer) { tokenStore.loadToken() }
     }
@@ -379,5 +409,7 @@ class PairingRepository @Inject constructor(
         const val KEY_CURSOR = "cursor"
         const val KEY_SYNC_STATE = "sync_state"
         const val KEY_FIRST_SYNC_PROMPT = "first_sync_prompt"
+        /** Cached Hub opening balance (N1); dropped whenever the paired Hub changes. */
+        const val KEY_OPENING_BALANCE = "cash_opening_balance"
     }
 }

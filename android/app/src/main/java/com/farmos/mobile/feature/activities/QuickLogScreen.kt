@@ -92,6 +92,9 @@ import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.rankedActivitiesForType
+import com.farmos.mobile.feature.holds.HoldRecordSection
+import com.farmos.mobile.feature.holds.HoldWarningDialog
+import com.farmos.mobile.feature.weigh.WeighRecordSection
 import com.farmos.mobile.ui.components.AssetTypeEmoji
 import com.farmos.mobile.ui.components.PhotoViewerDialog
 import com.farmos.mobile.ui.components.activityTypeAccent
@@ -104,7 +107,9 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import com.farmos.mobile.utils.AppDateFormats
+import com.farmos.mobile.utils.CURRENCY_CODE
 import com.farmos.mobile.ui.design5.FarmDatePickerDialog
+import java.math.BigDecimal
 
 // docs/02 §9 — shared activity-entry wizard: Type → Select Asset → Date → Worker → Notes →
 // Photos → Inventory Used → Save. Every asset-detail quick action arrives pre-filled via
@@ -156,6 +161,8 @@ fun QuickLogScreen(
     val inventoryRows by viewModel.inventoryRows.collectAsState()
     val amount by viewModel.amountText.collectAsState()
     val amountUnit by viewModel.amountUnit.collectAsState()
+    val saleMoney by viewModel.saleMoneyText.collectAsState()
+    val oversellAsk by viewModel.oversellAsk.collectAsState()
     val capturedPhotos by viewModel.capturedPhotos.collectAsState()
     val gpsLatitude by viewModel.gpsLatitude.collectAsState()
     val gpsLongitude by viewModel.gpsLongitude.collectAsState()
@@ -165,6 +172,22 @@ fun QuickLogScreen(
     val favorites by viewModel.favorites.collectAsState()
     val usageCounts by viewModel.usageCounts.collectAsState()
     val groupOrder by viewModel.groupOrder.collectAsState()
+    // G22 holds
+    val holdProduct by viewModel.holdProduct.collectAsState()
+    val holdReason by viewModel.holdReason.collectAsState()
+    val holdOutput by viewModel.holdOutput.collectAsState()
+    val holdDays by viewModel.holdDays.collectAsState()
+    val holdSource by viewModel.holdSource.collectAsState()
+    val holdNote by viewModel.holdNote.collectAsState()
+    val holdExisting by viewModel.holdExisting.collectAsState()
+    val holdWarning by viewModel.holdWarning.collectAsState()
+    val holdErrorRes by viewModel.holdErrorRes.collectAsState()
+    // G23 weigh sample
+    val weighCount by viewModel.weighCount.collectAsState()
+    val weighTotal by viewModel.weighTotal.collectAsState()
+    val weighUnit by viewModel.weighUnit.collectAsState()
+    val weighExisting by viewModel.weighExisting.collectAsState()
+    val weighErrorRes by viewModel.weighErrorRes.collectAsState()
 
     // build49 — only assets whose type supports the chosen activity appear (owner feedback
     // 2026-08-07: no fertilizing animals, no vaccinating plants). Null type = Add-tab pre-pick.
@@ -358,12 +381,27 @@ fun QuickLogScreen(
                     label = { Text(stringResource(R.string.activity_date)) },
                     trailingIcon = {
                         IconButton(onClick = { showDatePicker = true }) {
-                            Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+                            Icon(
+                                Icons.Rounded.CalendarMonth,
+                                contentDescription = stringResource(R.string.activity_date)
+                            )
                         }
                     },
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            WeighRecordSection(
+                visible = type == ActivityType.WEIGHT,
+                sampleCount = weighCount,
+                onSampleCount = viewModel::setWeighCount,
+                totalWeight = weighTotal,
+                onTotalWeight = viewModel::setWeighTotal,
+                unit = weighUnit,
+                onUnit = viewModel::setWeighUnit,
+                existing = weighExisting,
+                errorRes = weighErrorRes
+            )
 
             OutlinedTextField(
                 value = notes,
@@ -374,13 +412,16 @@ fun QuickLogScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // G23: WEIGHT saves a weigh_sample (no activity row), so photo, GPS and
+            // inventory controls are hidden there; nothing captured can be silently lost.
+            if (type != ActivityType.WEIGHT) {
             Text(stringResource(R.string.activity_photos), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 capturedPhotos.forEach { photo ->
                     Box {
                         AsyncImage(
                             model = File(photo.thumbnailUri),
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.photos_view),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(96.dp)
@@ -472,6 +513,7 @@ fun QuickLogScreen(
                     color = MaterialTheme.colorScheme.error
                 )
             }
+            }
 
             if (type == ActivityType.HARVEST) {
                 Row(
@@ -502,9 +544,37 @@ fun QuickLogScreen(
                 }
             }
 
-            // build61 — SPOILAGE (amount lost) and SALE (count/amount sold) share one row:
-            // amount + unit, uniform with the harvest yield row.
-            if (type == ActivityType.SPOILAGE || type == ActivityType.SALE || type == ActivityType.PURCHASE) {
+            // build61 — SPOILAGE (amount lost) and PURCHASE (money paid) share one row.
+            // G24: SALE has two fields: the quantity/head count sold, and the money received.
+            if (type == ActivityType.SALE) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = viewModel::setAmountText,
+                        label = { Text(stringResource(R.string.activity_sale_quantity)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f)
+                    )
+                    UnitPicker(
+                        value = amountUnit,
+                        onSelect = viewModel::setAmountUnit,
+                        modifier = Modifier.width(96.dp)
+                    )
+                }
+                OutlinedTextField(
+                    value = saleMoney,
+                    onValueChange = viewModel::setSaleMoneyText,
+                    label = { Text(stringResource(R.string.activity_sale_money)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else if (type == ActivityType.SPOILAGE || type == ActivityType.PURCHASE) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -521,18 +591,33 @@ fun QuickLogScreen(
                     UnitPicker(
                         value = amountUnit,
                         onSelect = viewModel::setAmountUnit,
+                        money = type == ActivityType.PURCHASE,
                         modifier = Modifier.width(96.dp)
-                    )
-                }
-                if (inventoryAssets.isNotEmpty()) {
-                    HarvestTargetPicker(
-                        assets = inventoryAssets,
-                        selectedId = harvestToInventoryId,
-                        onSelect = viewModel::setHarvestToInventoryId
                     )
                 }
             }
 
+            HoldRecordSection(
+                visible = type == ActivityType.VACCINATE || type == ActivityType.HEALTH_CHECK,
+                product = holdProduct,
+                onProduct = viewModel::setHoldProduct,
+                reason = holdReason,
+                onReason = viewModel::setHoldReason,
+                output = holdOutput,
+                onOutput = viewModel::setHoldOutput,
+                days = holdDays,
+                onDays = viewModel::setHoldDays,
+                source = holdSource,
+                onSource = viewModel::setHoldSource,
+                note = holdNote,
+                onNote = viewModel::setHoldNote,
+                treatedOnIso = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate().toString(),
+                existing = holdExisting,
+                onExtend = viewModel::extendHold,
+                errorRes = holdErrorRes
+            )
+
+            if (type != ActivityType.WEIGHT) {
             Text(stringResource(R.string.activity_inventory_used), style = MaterialTheme.typography.titleSmall)
             // build61 — uniform row anatomy: asset dropdown flexes, quantity and unit are
             // FIXED-width single-liners, delete is a fixed icon. No more mixed shapes/wraps.
@@ -605,8 +690,9 @@ fun QuickLogScreen(
                 Icon(Icons.Rounded.ManageSearch, contentDescription = null)
                 Text(stringResource(R.string.inventory_manage), modifier = Modifier.padding(start = 8.dp))
             }
+            }
 
-            if (saveFailed) {
+            if (saveFailed && !(type == ActivityType.WEIGHT && weighErrorRes != null)) {
                 Text(
                     text = stringResource(saveErrorRes ?: R.string.activity_save_error),
                     style = MaterialTheme.typography.bodySmall,
@@ -628,7 +714,7 @@ fun QuickLogScreen(
                 enabled = viewModel.canSave(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Text(stringResource(R.string.action_save), modifier = Modifier.padding(start = 8.dp))
             }
@@ -646,6 +732,53 @@ fun QuickLogScreen(
             utcDate = false
         )
     }
+
+    HoldWarningDialog(
+        gate = holdWarning,
+        workLabel = type?.let { activityTypeLabel(it) } ?: "",
+        onCancel = viewModel::dismissHoldWarning,
+        onRecordAnyway = { viewModel.recordAnyway(activitySelection.personId) }
+    )
+
+    // G24: a sale larger than what is on hand asks before anything is written.
+    oversellAsk?.let { ask ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissOversell,
+            title = { Text(stringResource(R.string.sale_oversell_title)) },
+            text = {
+                Text(
+                    when (ask.kind) {
+                        OversellKind.STOCK -> stringResource(
+                            R.string.sale_oversell_stock_body,
+                            formatSaleQty(ask.available),
+                            ask.unit,
+                            formatSaleQty(ask.requested)
+                        )
+                        OversellKind.HEADS -> stringResource(
+                            R.string.sale_oversell_heads_body,
+                            ask.available.toInt(),
+                            ask.requested.toInt()
+                        )
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.confirmOversell(activitySelection.personId) }) {
+                    Text(stringResource(R.string.sale_oversell_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissOversell) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
+}
+
+private fun formatSaleQty(value: Double): String {
+    if (!value.isFinite()) return "0"
+    return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
 }
 
 // Category cards pop up their activity list instead of inline dropdowns (owner feedback
@@ -793,11 +926,13 @@ private fun HarvestTargetPicker(
 private fun UnitPicker(
     value: String,
     onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    money: Boolean = false
 ) {
     val context = LocalContext.current
-    val presetOptions = remember {
-        context.resources.getStringArray(R.array.unit_options).toList()
+    val presetOptions = remember(money) {
+        if (money) listOf(CURRENCY_CODE)
+        else context.resources.getStringArray(R.array.unit_options).toList()
     }
     val options = remember(value) {
         if (value.isBlank() || value in presetOptions) presetOptions else listOf(value) + presetOptions

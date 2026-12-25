@@ -5,9 +5,14 @@ val releaseKeystore = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Optional build identity, supplied only by a local extension file (or -P).
+// Without that file the defaults below are used.
+val appIdOverride = findProperty("farmeezApplicationId") as String?
+val appLabelOverride = findProperty("farmeezAppLabel") as String?
+val appIconOverride = findProperty("farmeezAppIcon") as String?
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -26,7 +31,7 @@ android {
     defaultConfig {
         // Farmeez Go. Kotlin package stays com.farmos.mobile.
         // This installs beside the old Smart Farm app; data moves via backup ZIP.
-        applicationId = "app.farmeez.go"
+        applicationId = appIdOverride ?: "app.farmeez.go"
         minSdk = 26
         targetSdk = 36
         versionCode = 65
@@ -35,8 +40,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
-        manifestPlaceholders["appLabel"] = "@string/app_name"
-        manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
+        manifestPlaceholders["appLabel"] = appLabelOverride ?: "@string/app_name"
+        manifestPlaceholders["appIcon"] = appIconOverride ?: "@mipmap/ic_launcher"
         if (basicTestBuild) {
             applicationIdSuffix = ".basic"
             manifestPlaceholders["appLabel"] = "Farmeez Go Basic"
@@ -53,14 +58,33 @@ android {
                 keyPassword = releaseKeystore.getProperty("keyPassword")
             }
         }
+        // G12a: a throwaway TEST key for the release smoke build, made on alt and never a
+        // real key. The .jks is gitignored (*.jks); regenerate it with:
+        //   keytool -genkeypair -keystore keystore/throwaway-test.jks -storetype JKS \
+        //     -storepass throwaway-not-a-real-key -keypass throwaway-not-a-real-key \
+        //     -alias throwaway -keyalg RSA -keysize 2048 -validity 10000 \
+        //     -dname "CN=Farmeez Throwaway Test, OU=Test, O=Farmeez, L=Bangkok, S=Test, C=TH"
+        val throwaway = rootProject.file("keystore/throwaway-test.jks")
+        if (throwaway.exists()) {
+            create("throwawayTest") {
+                storeFile = throwaway
+                storePassword = "throwaway-not-a-real-key"
+                keyAlias = "throwaway"
+                keyPassword = "throwaway-not-a-real-key"
+            }
+        }
     }
 
     buildTypes {
         release {
-            // Upload key comes from an untracked keystore.properties (see docs/STORE_READINESS).
-            signingConfig = signingConfigs.findByName("release")
-            // Simple-first: minify off for v1; revisit at Release Candidate (docs/04 had true).
-            isMinifyEnabled = false
+            // The real upload key comes from an untracked keystore.properties (see
+            // docs/STORE_READINESS). For the smoke-test build G12a signs with the throwaway
+            // test key when no real key is present — never a real key in this path.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.findByName("throwawayTest")
+            // G12a: code shrinking on for the release build (SRP A1.4 / T17). Keep rules for
+            // Room, Hilt, kotlinx-serialization and Ktor are in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -71,9 +95,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -97,10 +118,40 @@ android {
         getByName("test").assets.srcDir("$projectDir/schemas")
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
+
+    // G37: loud warning when assembling release without any signing key.
+    tasks.register("validateReleaseSigning") {
+        doLast {
+            val hasRelease = signingConfigs.findByName("release") != null
+            val hasThrowaway = signingConfigs.findByName("throwawayTest") != null
+            if (!hasRelease && !hasThrowaway) {
+                logger.warn(
+                    """
+                    |************************************************************************
+                    |WARNING: No signing key configured for the release build.
+                    |  Provide keystore.properties (real upload key) or keystore/throwaway-test.jks
+                    |  (throwaway test key — regenerate with the keytool command in build.gradle.kts).
+                    |Without a signing key, assembleRelease will fail.
+                    |************************************************************************
+                    """.trimMargin()
+                )
+            }
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+gradle.projectsEvaluated {
+    tasks.named("assembleRelease") { dependsOn("validateReleaseSigning") }
+    tasks.named("bundleRelease") { dependsOn("validateReleaseSigning") }
 }
 
 dependencies {
@@ -147,16 +198,13 @@ dependencies {
     // DataStore preferences — Settings (language/theme/units/paddyTangToKg)
     implementation(libs.androidx.datastore.preferences)
 
-    // CameraX + ML Kit QR (docs/04 §5)
+    // CameraX + ZXing QR (docs/04 §5); ZXing core (below) also generates the labels
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
-    implementation(libs.mlkit.barcode.scanning)
 
-    // GPS (docs/04 §6)
-    implementation(libs.play.services.location)
-    implementation(libs.kotlinx.coroutines.play.services)
+    // GPS (docs/04 §6): Android's own LocationManager — no location dependency needed
 
     // Images
     implementation(libs.coil.compose)
@@ -164,7 +212,7 @@ dependencies {
     // Logging (docs/05 §1 — Timber)
     implementation(libs.timber)
 
-    // QR bitmap generation for labels (Step 19)
+    // QR generation (labels) and decoding (scanner) — Step 19, G11
     implementation(libs.zxing.core)
 
     // Testing (docs/05 §8)
@@ -178,7 +226,7 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.ui.test.junit4)
 
-    // Instrumented tests (Step 19 E2E: ML Kit QR decode proof on-device)
+    // Instrumented tests (Step 19 E2E: ZXing QR decode proof on-device)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.kotlinx.coroutines.test)

@@ -423,3 +423,65 @@ async def test_tv_board_token_is_read_only_and_revocable(client, owner):
     r = await client.post(f"/api/pair/devices/{body['device_id']}/revoke", headers=owner)
     assert r.status_code == 200, r.text
     assert (await client.get("/api/board", headers=board)).status_code == 401
+
+
+async def test_helper_nickname_on_create_and_update(client, owner):
+    """SL2: nickname on the user create/update API (trim, max 64, shared names allowed)."""
+    suffix = uuid.uuid4().hex[:6]
+    displays = [f"Nok Chaiyaporn {suffix}", f"Nok Siriporn {suffix}"]
+    ids = []
+    for i, display in enumerate(displays, 1):
+        r = await client.post(
+            "/api/users",
+            headers=owner,
+            json={
+                "username": f"nok{i}{suffix}",
+                "display_name": display,
+                "nickname": "  Nok  ",
+                "role": "worker",
+                "pin": "123412",
+            },
+        )
+        assert r.status_code == 201, r.text
+        body = r.json()
+        assert body["nickname"] == "Nok"  # trimmed
+        assert body["short_name"] == "Nok"
+        assert body["display_name"] == display  # full name stays in records
+        ids.append(body["id"])
+    assert len(set(ids)) == 2  # two people may share the same nickname
+
+    long_thai = "สมชายบุญมีสุขใจดีมีทรัพย์มั่นคงเจริญรุ่งเรืองมั่งคั่งยั่งยืน"
+    assert len(long_thai) == 60
+    r = await client.post(
+        "/api/users",
+        headers=owner,
+        json={"username": f"long{suffix}", "display_name": long_thai, "role": "worker", "pin": "123413"},
+    )
+    assert r.status_code == 201, r.text
+    long_user = r.json()
+    assert long_user["nickname"] is None and long_user["short_name"] == long_thai
+    assert long_user["display_name"] == long_thai
+
+    # Admin edit changes or clears the nickname; the full display name is untouched.
+    uid = ids[0]
+    r = await client.patch(f"/api/users/{uid}", headers=owner, json={"nickname": " Mai "})
+    assert r.status_code == 200 and r.json()["nickname"] == "Mai" and r.json()["short_name"] == "Mai"
+    assert r.json()["display_name"] == displays[0]
+    r = await client.patch(f"/api/users/{uid}", headers=owner, json={"nickname": ""})
+    assert r.status_code == 200 and r.json()["nickname"] is None and r.json()["short_name"] == "Nok"
+    # 64 characters is the limit; 65 is rejected on update and create.
+    assert (await client.patch(f"/api/users/{uid}", headers=owner, json={"nickname": "x" * 65})).status_code == 422
+    r = await client.post(
+        "/api/users",
+        headers=owner,
+        json={
+            "username": f"nick65{suffix}",
+            "display_name": "Long Nick",
+            "nickname": "x" * 65,
+            "role": "worker",
+            "pin": "123414",
+        },
+    )
+    assert r.status_code == 422
+    users = {u["username"]: u for u in (await client.get("/api/users", headers=owner)).json()}
+    assert users[f"nok2{suffix}"]["nickname"] == "Nok" and users[f"nok2{suffix}"]["short_name"] == "Nok"

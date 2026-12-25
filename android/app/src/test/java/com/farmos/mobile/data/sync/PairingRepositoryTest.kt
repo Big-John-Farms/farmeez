@@ -212,12 +212,27 @@ class PairingRepositoryTest {
         db.syncOutboxDao().insert(
             SyncOutboxEntity(opId = "op1", entity = "asset", entityId = "a1", action = "upsert", payloadJson = "{}", createdAt = 1)
         )
+        db.syncOutboxDao().insert(
+            SyncOutboxEntity(opId = "del1", entity = "asset", entityId = "gone", action = "delete", payloadJson = "{}", createdAt = 2)
+        )
         val prepared = repo.prepareFromQr(qr())
         repo.pair(prepared, "farmowner", password = "long" + "password")
         assertNull(db.syncKvDao().get(PairingRepository.KEY_CURSOR))
         assertNull(db.assetDao().getByIdOnce("a1")!!.rev)
         assertTrue(db.syncOutboxDao().getAll().isEmpty())
         assertEquals("1", db.syncKvDao().get(PairingRepository.KEY_FIRST_SYNC_PROMPT))
+    }
+
+    @Test
+    fun `unsent count for a hub switch counts only unsent rows and only for another hub`() = runBlocking {
+        db.syncOutboxDao().insert(SyncOutboxEntity(opId = "p1", entity = "asset", entityId = "a1", action = "upsert", payloadJson = "{}", createdAt = 1))
+        db.syncOutboxDao().insert(SyncOutboxEntity(opId = "p2", entity = "asset", entityId = "a2", action = "delete", payloadJson = "{}", state = "FAILED", createdAt = 2))
+        db.syncOutboxDao().insert(SyncOutboxEntity(opId = "s1", entity = "asset", entityId = "a3", action = "upsert", payloadJson = "{}", state = "SENT", createdAt = 3))
+        // Never paired: no old Hub, so nothing of an old Hub can be dropped.
+        assertEquals(0, repo.unsentCountForSwitch("h2"))
+        db.syncKvDao().put(SyncKvEntity(PairingRepository.KEY_HUB_ID, "h1"))
+        assertEquals(2, repo.unsentCountForSwitch("h2")) // pending + failed, not the sent one
+        assertEquals(0, repo.unsentCountForSwitch("h1")) // same Hub: nothing is dropped
     }
 
     @Test

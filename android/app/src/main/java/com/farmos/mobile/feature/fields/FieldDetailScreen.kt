@@ -56,6 +56,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -349,7 +350,7 @@ private fun FieldDetailContent(
                 state.photos.forEach { photo ->
                     AsyncImage(
                         model = rememberPhotoModel(photo, thumbnail = true),
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.photos_view),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(88.dp)
@@ -587,8 +588,9 @@ private fun CoordField(
     onCommit: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var text by remember { mutableStateOf(external?.let(::formatCoord) ?: "") }
-    var touched by remember { mutableStateOf(false) }
+    // SRP A3.3: typed coordinates survive turning the device.
+    var text by rememberSaveable { mutableStateOf(external?.let(::formatCoord) ?: "") }
+    var touched by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(external) {
         if (external != null && !touched) text = formatCoord(external)
     }

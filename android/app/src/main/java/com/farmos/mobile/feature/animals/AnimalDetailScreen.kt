@@ -48,6 +48,7 @@ import com.farmos.mobile.data.local.entity.ActivityType
 import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.local.relation.ActivityWithDetails
 import com.farmos.mobile.data.local.relation.AssetWithAnimalDetails
+import com.farmos.mobile.feature.holds.HoldWarningDialog
 import com.farmos.mobile.ui.components.QrLabelDialog
 import com.farmos.mobile.ui.components.QuickActionBar
 import com.farmos.mobile.ui.components.StatusChip
@@ -74,6 +75,7 @@ fun AnimalDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val undoButcher by viewModel.undoButcher.collectAsState()
+    val holdWarning by viewModel.holdWarning.collectAsState()
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
@@ -113,6 +115,13 @@ fun AnimalDetailScreen(
             )
         }
     }
+
+    HoldWarningDialog(
+        gate = holdWarning,
+        workLabel = stringResource(R.string.quick_butcher),
+        onCancel = viewModel::dismissHoldWarning,
+        onRecordAnyway = viewModel::butcherAnyway
+    )
 }
 
 
@@ -139,6 +148,9 @@ private fun AnimalDetailContent(
         item {
             SectionTitle(stringResource(R.string.section_information))
             AnimalInfoCard(animal)
+        }
+        if (state.weighSamples.isNotEmpty()) {
+            item { com.farmos.mobile.feature.weigh.WeighSummaryCard(state.weighSamples) }
         }
         item { ExtensionAssetDocs(animal.asset.id) }
         item {

@@ -7,21 +7,25 @@ export interface GeoPoint {
   lon: number;
 }
 
+/** A ring from a GeoJSON polygon, given as text or as the object a phone sync stores. */
 function parseRing(value: unknown): Ring {
-  if (typeof value !== "string" || !value) return [];
-  try {
-    const parsed = JSON.parse(value) as { coordinates?: unknown };
-    const raw = Array.isArray(parsed?.coordinates)
-      ? (parsed.coordinates[0] ?? parsed.coordinates)
-      : parsed;
-    if (!Array.isArray(raw)) return [];
-    return raw
-      .filter((p): p is number[] => Array.isArray(p) && p.length >= 2)
-      .map((p) => [Number(p[0]), Number(p[1])] as [number, number])
-      .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-  } catch {
-    return [];
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    if (!value) return [];
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return [];
+    }
   }
+  if (!parsed || typeof parsed !== "object") return [];
+  const geo = parsed as { coordinates?: unknown };
+  const raw = Array.isArray(geo.coordinates) ? (geo.coordinates[0] ?? geo.coordinates) : parsed;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((p): p is number[] => Array.isArray(p) && p.length >= 2)
+    .map((p) => [Number(p[0]), Number(p[1])] as [number, number])
+    .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
 }
 
 function detailsOf(a: Asset): Record<string, unknown> {
@@ -38,7 +42,9 @@ export function polygonOf(a: Asset): Ring {
   const d = detailsOf(a);
   const field = objectField(d, "field");
   const water = objectField(d, "water");
-  for (const raw of [field.polygonJson, water.polygonJson, d.polygonJson]) {
+  // The demo seed writes polygonJson text; a phone sync stores the same outline as
+  // an object under field.polygon / water.polygon (api/app/services/sync_map.py).
+  for (const raw of [field.polygonJson, field.polygon, water.polygonJson, water.polygon, d.polygonJson, d.polygon]) {
     const ring = parseRing(raw);
     if (ring.length >= 3) return ring;
   }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -41,6 +42,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -222,7 +224,7 @@ fun AddFieldScreen(
                 onTapPlace = viewModel::setCenterFromMap,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(200.dp)  // R5 fixed presentational size
             )
 
             var drawingBoundary by remember { mutableStateOf(false) }
@@ -262,6 +264,25 @@ fun AddFieldScreen(
                         Text(stringResource(R.string.field_boundary_clear))
                     }
                 }
+            val outlineSqm = if (polygonPoints.size >= 3) viewModel.outlineAreaSqm() else null
+            if (outlineSqm != null) {
+                Text(
+                    text = stringResource(
+                        R.string.field_outline_area,
+                        ThaiFarmUnitConverter.sqmToThaiLandText(outlineSqm),
+                        ThaiFarmUnitConverter.formatNumber(outlineSqm)
+                    ),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                TextButton(onClick = viewModel::useOutlineArea) {
+                    Text(stringResource(R.string.field_outline_use))
+                }
+                Text(
+                    text = stringResource(R.string.field_outline_estimate),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Spacer(Modifier.height(8.dp))
 
@@ -270,7 +291,7 @@ fun AddFieldScreen(
                 enabled = viewModel.canSave(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 AssetTypeEmoji(AssetType.FIELD, size = 18.dp)
                 Text(stringResource(R.string.action_save), modifier = Modifier.padding(start = 8.dp))
@@ -356,8 +377,9 @@ private fun CoordField(
     onCommit: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var text by remember { mutableStateOf(external?.let(::formatCoord) ?: "") }
-    var touched by remember { mutableStateOf(false) }
+    // SRP A3.3: typed coordinates survive turning the device.
+    var text by rememberSaveable { mutableStateOf(external?.let(::formatCoord) ?: "") }
+    var touched by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(external) {
         if (external != null && !touched) text = formatCoord(external)
     }

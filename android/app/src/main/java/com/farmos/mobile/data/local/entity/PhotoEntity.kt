@@ -15,7 +15,9 @@ import java.util.UUID
         ForeignKey(AssetEntity::class, ["id"], ["assetId"], onDelete = ForeignKey.CASCADE),
         ForeignKey(ActivityEntity::class, ["id"], ["activityId"], onDelete = ForeignKey.CASCADE)
     ],
-    indices = [Index("assetId"), Index("activityId")]
+    // G12b: the upload sweep filters remoteState and orders by takenAt; both columns in one
+    // index so it searches the few LOCAL photos instead of scanning every photo.
+    indices = [Index("assetId"), Index("activityId"), Index("remoteState", "takenAt")]
 )
 data class PhotoEntity(
     @PrimaryKey val id: String = UUID.randomUUID().toString(),

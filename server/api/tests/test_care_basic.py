@@ -6,6 +6,31 @@ async def test_care_species_requires_sign_in(client):
     assert r.status_code == 401
 
 
+async def test_setup_species_is_public_and_matches_the_signed_in_list(client, owner):
+    r = await client.get("/api/setup/species")
+    assert r.status_code == 200, r.text
+    public = r.json()
+    assert len(public) == 43
+    assert {row["key"] for row in public} >= {"tomato", "rice", "goat", "tilapia"}
+    signed = (await client.get("/api/care/species", headers=owner)).json()
+    assert public == signed
+
+
+async def test_what_you_farm_is_saved_as_a_hub_setting(client, owner):
+    r = await client.put(
+        "/api/settings", headers=owner, json={"species_kept": ["tomato", "goat", "tomato"]}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["species_kept"] == ["tomato", "goat"]
+    r = await client.get("/api/settings", headers=owner)
+    assert r.json()["species_kept"] == ["tomato", "goat"]
+    for bad in ({"species_kept": ["not_a_species"]}, {"species_kept": "tomato"}, {"species_kept": [1]}):
+        r = await client.put("/api/settings", headers=owner, json=bad)
+        assert r.status_code == 422, (bad, r.text)
+    r = await client.put("/api/settings", headers=owner, json={"species_kept": []})
+    assert r.status_code == 200 and r.json()["species_kept"] == []
+
+
 async def test_care_species_lists_core_read_only_catalogue(client, owner):
     r = await client.get("/api/care/species", headers=owner)
     assert r.status_code == 200, r.text

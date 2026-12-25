@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CURRENCY_CODE, CURRENCY_SYMBOL, THB, formatMoney } from "../src/lib/money.ts";
+import { CURRENCY_CODE, CURRENCY_SYMBOL, THB, formatMoney, formatMoneyShort } from "../src/lib/money.ts";
 
 test("formatMoney renders THB as ฿1,250 in whole baht", () => {
   assert.equal(THB, "THB");
@@ -41,4 +41,14 @@ test("no money strings built outside the helper", () => {
   };
   walk(src);
   assert.deepEqual(hits, []);
+});
+
+test("unknown money is a dash; a real zero stays ฿0", () => {
+  for (const unknown of [null, undefined, "", NaN]) {
+    assert.equal(formatMoney(unknown), "–");
+    assert.equal(formatMoneyShort(unknown), "–");
+  }
+  assert.equal(formatMoney(0), "฿0");
+  assert.equal(formatMoney("0"), "฿0");
+  assert.equal(formatMoneyShort(0), "0");
 });

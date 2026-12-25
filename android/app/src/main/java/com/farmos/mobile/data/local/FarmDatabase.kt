@@ -19,6 +19,7 @@ import com.farmos.mobile.data.local.dao.PhotoDao
 import com.farmos.mobile.data.local.dao.PlantDetailsDao
 import com.farmos.mobile.data.local.dao.ReminderDao
 import com.farmos.mobile.data.local.dao.TaskDao
+import com.farmos.mobile.data.local.dao.TreatmentHoldDao
 import com.farmos.mobile.data.local.dao.WorkerDao
 import com.farmos.mobile.data.local.dao.HubAreaDao
 import com.farmos.mobile.data.local.dao.HubUserDao
@@ -44,6 +45,7 @@ import com.farmos.mobile.data.local.entity.PhotoEntity
 import com.farmos.mobile.data.local.entity.PlantDetailsEntity
 import com.farmos.mobile.data.local.entity.ReminderEntity
 import com.farmos.mobile.data.local.entity.TaskEntity
+import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
 import com.farmos.mobile.data.local.entity.HubAreaEntity
 import com.farmos.mobile.data.local.entity.HubUserEntity
 import com.farmos.mobile.data.local.entity.SyncKvEntity
@@ -51,9 +53,9 @@ import com.farmos.mobile.data.local.entity.SyncOutboxEntity
 import com.farmos.mobile.data.local.entity.WeatherCacheEntity
 import com.farmos.mobile.data.local.entity.WorkerEntity
 
-const val FARM_DATABASE_VERSION = 8
+const val FARM_DATABASE_VERSION = 10
 
-// docs/01 §9 — 19 entities, v2. Migrations from v1 onward per ChatGPT's versioning rule; never
+// docs/01 §9 — 25 entities at version 10. Migrations from v1 onward per ChatGPT's versioning rule; never
 // fallbackToDestructiveMigration() in release — a farmer's only copy of their data lives here.
 @Database(
     entities = [
@@ -64,7 +66,7 @@ const val FARM_DATABASE_VERSION = 8
         PhotoEntity::class, DocumentEntity::class, ReminderEntity::class, NotificationEntity::class,
         FarmProfileEntity::class, WeatherCacheEntity::class, AuditLogEntity::class,
         SyncOutboxEntity::class, SyncKvEntity::class, HubAreaEntity::class, HubUserEntity::class,
-        ExtRowEntity::class
+        ExtRowEntity::class, TreatmentHoldEntity::class
     ],
     version = FARM_DATABASE_VERSION,
     exportSchema = true
@@ -91,6 +93,7 @@ abstract class FarmDatabase : RoomDatabase() {
     abstract fun hubAreaDao(): HubAreaDao
     abstract fun hubUserDao(): HubUserDao
     abstract fun extRowDao(): ExtRowDao
+    abstract fun treatmentHoldDao(): TreatmentHoldDao
 
     companion object {
         // build49 — activity_inventory_usage gains a unit column (round-2 owner feedback:
@@ -206,6 +209,39 @@ abstract class FarmDatabase : RoomDatabase() {
             }
         }
 
+        // G22 — treatment holds ("do not sell until") synced with the Hub. Additive table
+        // only; existing rows untouched.
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `treatment_holds` (" +
+                        "`id` TEXT NOT NULL, `assetId` TEXT NOT NULL, `productName` TEXT NOT NULL, " +
+                        "`reason` TEXT NOT NULL, `outputType` TEXT NOT NULL, `treatedOn` TEXT NOT NULL, " +
+                        "`releaseDate` TEXT, `releaseSource` TEXT NOT NULL, `note` TEXT, " +
+                        "`releasedAt` TEXT, `rev` INTEGER, " +
+                        "`createdAt` INTEGER NOT NULL DEFAULT 0, `updatedAt` INTEGER NOT NULL DEFAULT 0, " +
+                        "`deletedAt` INTEGER, PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_treatment_holds_assetId` " +
+                        "ON `treatment_holds` (`assetId`)"
+                )
+            }
+        }
+
+        // G12b index audit (SRP A15 / T17) — the hot queries below scanned whole tables:
+        // photo upload sweep (remoteState + takenAt), notification dedupe (type + relatedAssetId),
+        // weather cache newest/prune (fetchedAt), active worker list (active + name).
+        // Additive only: CREATE INDEX leaves every row in place.
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_photos_remoteState_takenAt` ON `photos` (`remoteState`, `takenAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_notifications_type_relatedAssetId` ON `notifications` (`type`, `relatedAssetId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_weather_cache_fetchedAt` ON `weather_cache` (`fetchedAt`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_workers_active_name` ON `workers` (`active`, `name`)")
+            }
+        }
+
         val ALL_MIGRATIONS: Array<Migration> = arrayOf(
             MIGRATION_1_2,
             MIGRATION_2_3,
@@ -213,7 +249,9 @@ abstract class FarmDatabase : RoomDatabase() {
             MIGRATION_4_5,
             MIGRATION_5_6,
             MIGRATION_6_7,
-            MIGRATION_7_8
+            MIGRATION_7_8,
+            MIGRATION_8_9,
+            MIGRATION_9_10
         )
 
     }

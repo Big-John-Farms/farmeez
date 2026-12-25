@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -279,8 +280,9 @@ private fun DashboardContent(
     }
 }
 
-// docs/02 §11 — weather card: Open-Meteo current conditions + 3-day outlook, anchored to
-// the first field that has GPS coordinates, cached for offline. Tap anywhere to refresh.
+// docs/02 §11 — weather card: local sensor readings through the paired Hub (DATA_SOURCES.md
+// uses no external weather service), anchored to the first field with GPS coordinates and
+// cached for offline. Tap anywhere to refresh.
 @Composable
 private fun WeatherCard(state: WeatherUiState, onRefresh: () -> Unit) {
     Card(
@@ -892,7 +894,7 @@ private fun QuickAction(
 ) {
     Column(
         modifier = modifier
-            .height(60.dp)
+            .heightIn(min = 60.dp)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 4.dp),

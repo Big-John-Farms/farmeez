@@ -3,11 +3,15 @@ package com.farmos.mobile.data.sync
 import app.farmeez.model.activityTypeFromHubType
 import app.farmeez.model.assetTypeFromHub
 import com.farmos.mobile.data.local.FarmDatabase
+import com.farmos.mobile.feature.holds.HoldRules
 import com.farmos.mobile.data.local.entity.ActivityEntity
 import com.farmos.mobile.data.local.entity.ActivityInventoryUsageEntity
 import com.farmos.mobile.data.local.entity.ActivityQuantityEntity
 import com.farmos.mobile.data.local.entity.ActivityRelatedAssetEntity
 import com.farmos.mobile.data.local.entity.ActivityType
+import com.farmos.mobile.data.local.entity.ExtRowEntity
+import com.farmos.mobile.data.weigh.WeighWire
+import kotlinx.serialization.json.Json
 import com.farmos.mobile.data.local.entity.AnimalDetailsEntity
 import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.AssetStatus
@@ -22,6 +26,7 @@ import com.farmos.mobile.data.local.entity.PlantDetailsEntity
 import com.farmos.mobile.data.local.entity.TaskEntity
 import com.farmos.mobile.data.local.entity.TaskPriority
 import com.farmos.mobile.data.local.entity.TaskStatus
+import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
 import java.util.UUID
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -73,7 +78,8 @@ internal object PullMapper {
         record: JsonObject?,
         pending: Set<String>,
         rev: Long?,
-        now: Long
+        now: Long,
+        authoritative: Boolean = false
     ) {
         if (record == null) return
         when (entity) {
@@ -81,6 +87,8 @@ internal object PullMapper {
             "log", "log_supersede" -> applyLog(db, entityId, record, pending, rev, now)
             "task" -> applyTask(db, entityId, record, pending, rev, now)
             "photo_link" -> Unit
+            "treatment_hold" -> applyTreatmentHold(db, entityId, record, rev, now, mergeRelease = !authoritative)
+            "weigh_sample" -> applyWeighSample(db, entityId, record, pending, rev, now, authoritative)
         }
     }
 
@@ -123,6 +131,8 @@ internal object PullMapper {
             "log", "log_supersede" -> applyLog(db, id, record, pending, rev, now)
             "task" -> applyTask(db, id, record, pending, rev, now)
             "photo" -> applyPhoto(db, id, record, rev)
+            "treatment_hold" -> applyTreatmentHold(db, id, record, rev, now, mergeRelease = true)
+            "weigh_sample" -> applyWeighSample(db, id, record, pending, rev, now, authoritative = false)
         }
     }
 
@@ -155,6 +165,26 @@ internal object PullMapper {
                 }
             }
             "photo" -> db.photoDao().getById(id)?.let { db.photoDao().insert(it.copy(rev = rev)) }
+            "treatment_hold" -> {
+                val existing = db.treatmentHoldDao().getById(id) ?: return
+                db.treatmentHoldDao().upsert(
+                    existing.copy(
+                        deletedAt = existing.deletedAt ?: now,
+                        rev = rev ?: existing.rev,
+                        updatedAt = now
+                    )
+                )
+            }
+            "weigh_sample" -> {
+                val existing = db.extRowDao().get(WeighWire.ENTITY, id) ?: return
+                db.extRowDao().upsert(
+                    existing.copy(
+                        state = "DELETED",
+                        rev = rev ?: existing.rev,
+                        updatedAt = now
+                    )
+                )
+            }
         }
     }
 
@@ -513,5 +543,100 @@ internal object PullMapper {
             sha256 = record.str("sha256")
         )
         db.photoDao().insert(row)
+    }
+
+    /**
+     * G22/H15: maps a Hub treatment_hold row (pull or push result). The longer release
+     * date wins; an unknown date is never replaced by a phone guess; releasedAt only
+     * ever comes from the Hub (the phone cannot release or un-release a hold).
+     */
+    private suspend fun applyTreatmentHold(
+        db: FarmDatabase,
+        id: String,
+        record: JsonObject,
+        rev: Long?,
+        now: Long,
+        mergeRelease: Boolean
+    ) {
+        val existing = db.treatmentHoldDao().getById(id)
+        val assetId = record.str("assetId")?.takeIf { it.isNotBlank() } ?: existing?.assetId ?: return
+        val productName = record.str("productName")?.takeIf { it.isNotBlank() } ?: existing?.productName ?: return
+        val reason = record.str("reason")?.takeIf { it.isNotBlank() } ?: existing?.reason ?: return
+        val outputType = record.str("outputType")?.takeIf { it.isNotBlank() } ?: existing?.outputType ?: return
+        val treatedOn = record.str("treatedOn")?.takeIf { it.isNotBlank() } ?: existing?.treatedOn ?: return
+        val releaseSource = record.str("releaseSource")?.takeIf { it.isNotBlank() } ?: existing?.releaseSource ?: return
+        val incomingRelease = if (record.containsKey("releaseDate")) record.str("releaseDate") else existing?.releaseDate
+        val releaseDate = if (mergeRelease) {
+            HoldRules.mergeReleaseDate(existing?.releaseDate, incomingRelease)
+        } else {
+            // A refused push: the Hub's stored row is the real state, even an unknown date.
+            if (record.containsKey("releaseDate")) record.str("releaseDate") else existing?.releaseDate
+        }
+        val releasedAt = record.str("releasedAt")?.takeIf { it.isNotBlank() } ?: existing?.releasedAt
+        val note = if (record.containsKey("note")) record.str("note") else existing?.note
+        val row = existing?.copy(
+            assetId = assetId,
+            productName = productName,
+            reason = reason,
+            outputType = outputType,
+            treatedOn = treatedOn,
+            releaseDate = releaseDate,
+            releaseSource = releaseSource,
+            note = note,
+            releasedAt = releasedAt,
+            rev = rev ?: existing.rev,
+            updatedAt = now
+        ) ?: TreatmentHoldEntity(
+            id = id,
+            assetId = assetId,
+            productName = productName,
+            reason = reason,
+            outputType = outputType,
+            treatedOn = treatedOn,
+            releaseDate = releaseDate,
+            releaseSource = releaseSource,
+            note = note,
+            releasedAt = releasedAt,
+            rev = rev,
+            createdAt = now,
+            updatedAt = now
+        )
+        db.treatmentHoldDao().upsert(row)
+    }
+
+    /**
+     * G23/H15: maps a Hub weigh_sample row (pull or push result) into the shared row store.
+     * Pending local fields stay until their own op is answered; a refused push replaces the
+     * local row with the Hub's stored record so the phone shows the truth.
+     */
+    private suspend fun applyWeighSample(
+        db: FarmDatabase,
+        id: String,
+        record: JsonObject,
+        pending: Set<String>,
+        rev: Long?,
+        now: Long,
+        authoritative: Boolean
+    ) {
+        val incoming = WeighWire.canonical(record, id) ?: return
+        val existing = db.extRowDao().get(WeighWire.ENTITY, id)
+        val merged = if (existing == null || authoritative || pending.isEmpty()) {
+            incoming
+        } else {
+            val old = runCatching {
+                Json.parseToJsonElement(existing.dataJson) as? JsonObject
+            }.getOrNull()
+            if (old == null) incoming else JsonObject(old + incoming.filterKeys { it !in pending })
+        }
+        db.extRowDao().upsert(
+            ExtRowEntity(
+                entity = WeighWire.ENTITY,
+                id = id,
+                dataJson = merged.toString(),
+                rev = rev ?: existing?.rev,
+                state = "SYNCED",
+                updatedAt = now
+            )
+        )
     }
 }

@@ -236,8 +236,7 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `rejected op is failed while others apply`() {
-        val hub = FakeHub()
+    fun `rejected op is failed while others apply`() {        val hub = FakeHub()
         val backend = FakeBackend(hub)
         backend.pending.add(op("op1"))
         backend.pending.add(op("op2", entityId = "a2"))
@@ -254,6 +253,134 @@ class SyncEngineTest {
         assertEquals(1, backend.failed)
         assertEquals(listOf("op1"), backend.failedOps)
         assertEquals(listOf("asset:a2:upsert"), backend.applied)
+    }
+
+    @Test
+    fun `a rejected op with a stored record applies it before it is failed`() {
+        // G22: the Hub refuses a hold edit and sends the stored hold back; the phone must
+        // show the Hub's state (for example a release) even though the op fails.
+        val hub = FakeHub()
+        val backend = FakeBackend(hub)
+        backend.pending.add(op("op1", entity = "treatment_hold", entityId = "h1"))
+        hub.pushResponses.add(
+            SyncPushResponse(
+                listOf(
+                    SyncOpResult(
+                        "op1", "rejected", rev = 5L,
+                        record = JsonObject(mapOf("id" to kotlinx.serialization.json.JsonPrimitive("h1"))),
+                        error = SyncOpError("hold_released", "the hold was released on the Hub")
+                    )
+                )
+            )
+        )
+        val status = run(backend)
+
+        assertEquals(SyncState.SYNCED, status.state)
+        assertEquals(listOf("treatment_hold:h1:upsert"), backend.applied)
+        assertEquals(listOf("op1"), backend.failedOps)
+        assertEquals(listOf(Triple("treatment_hold", "h1", 5L)), backend.refreshed)
+    }
+
+    @Test
+    fun `a closed pay period does not block other records and the phone shows it is waiting`() {
+        // D55 proof 2 and 3: the pay period stays closed for the whole run.
+        // The refused record must not stop the rest of the outbox, the run must
+        // end (no endless retry loop), and the record must stay pending so the
+        // phone shows it is waiting.
+        val hub = FakeHub()
+        val backend = FakeBackend(hub)
+        backend.pending.add(op("op1", entity = "record", entityId = "rec1", changed = listOf("status")))
+        backend.pending.add(op("op2", entity = "asset", entityId = "a2", changed = listOf("name")))
+        // The Hub answers the first batch: the record op is refused (period
+        // closed), the asset op applies. Every later answer refuses op1 again.
+        hub.pushResponses.add(
+            SyncPushResponse(
+                listOf(
+                    SyncOpResult("op1", "rejected", error = SyncOpError("period_closed", "pay period is closed")),
+                    SyncOpResult("op2", "applied", 1L, null)
+                )
+            )
+        )
+        repeat(200) {
+            hub.pushResponses.add(
+                SyncPushResponse(
+                    listOf(SyncOpResult("op1", "rejected", error = SyncOpError("period_closed", "pay period is closed")))
+                )
+            )
+        }
+        val status = run(backend)
+        assertEquals(SyncState.SYNCED, status.state)
+        // The other record went in, and the refused one is still waiting.
+        assertEquals(listOf("asset:a2:upsert"), backend.applied)
+        assertEquals(listOf("op1"), backend.pending.map { it.opId })
+        assertEquals(0, backend.failed)
+        // Bounded: one batch plus at most one retry pass per run, never 200.
+        assertTrue("pushed ${'$'}{hub.pushCalls} times, expected at most 3", hub.pushCalls <= 3)
+        // The phone shows the record is waiting.
+        assertEquals(1, status.waiting)
+        assertEquals(1, backend.savedStatus?.waiting)
+    }
+
+    @Test
+    fun `the refused record goes in once after the period reopens, never twice`() {
+        // D55 proof 1: run 1 with the period closed leaves the record pending;
+        // run 2 after the period reopens stores it exactly once; run 3 does not
+        // push it again.
+        val hub = FakeHub()
+        val backend = FakeBackend(hub)
+        backend.pending.add(op("op1", entity = "record", entityId = "rec1", changed = listOf("status")))
+        // Run 1: the period is closed; the Hub refuses the op on every push.
+        repeat(2) {
+            hub.pushResponses.add(
+                SyncPushResponse(
+                    listOf(SyncOpResult("op1", "rejected", error = SyncOpError("period_closed", "pay period is closed")))
+                )
+            )
+        }
+        val first = run(backend)
+        assertEquals(SyncState.SYNCED, first.state)
+        assertEquals(listOf("op1"), backend.pending.map { it.opId })
+        assertEquals(0, backend.failed)
+        assertEquals(emptyList<String>(), backend.applied)
+
+        // Run 2: the period reopened; the same op_id is pushed again and applied once.
+        hub.pushResponses.add(SyncPushResponse(listOf(SyncOpResult("op1", "applied", 2L, null))))
+        val second = run(backend)
+        assertEquals(SyncState.SYNCED, second.state)
+        assertEquals(listOf("record:rec1:upsert"), backend.applied)
+        assertEquals(emptyList<String>(), backend.pending.map { it.opId })
+        assertEquals(0, backend.failed)
+
+        // Run 3: nothing left to push; it is not stored a second time.
+        val third = run(backend)
+        assertEquals(SyncState.SYNCED, third.state)
+        assertEquals(listOf("record:rec1:upsert"), backend.applied)
+        assertEquals(emptyList<String>(), backend.pending.map { it.opId })
+        val pushesAfterReopen = hub.pushCalls
+        run(backend)
+        assertEquals(pushesAfterReopen, hub.pushCalls)
+    }
+
+    @Test
+    fun `pay-period rejection is retried and applied after the period reopens`() {
+        // Muse finding pay-services-sync_entities: a phone change refused in a
+        // closed pay period is transient - it stays pending and is pushed
+        // again; once the period reopens the Hub applies it (never "duplicate").
+        val hub = FakeHub()
+        val backend = FakeBackend(hub)
+        backend.pending.add(op("op1", entity = "record", entityId = "rec1", changed = listOf("status")))
+        hub.pushResponses.add(
+            SyncPushResponse(
+                listOf(SyncOpResult("op1", "rejected", error = SyncOpError("period_closed", "pay period is closed")))
+            )
+        )
+        // After the period reopens, the same op_id is pushed again and applied.
+        hub.pushResponses.add(SyncPushResponse(listOf(SyncOpResult("op1", "applied", 2L, null))))
+        val status = run(backend)
+        assertEquals(SyncState.SYNCED, status.state)
+        assertEquals(0, backend.failed)
+        assertEquals(2, hub.pushCalls)
+        assertEquals(listOf("record:rec1:upsert"), backend.applied)
     }
 
     @Test
@@ -360,5 +487,41 @@ class SyncEngineTest {
         assertEquals(listOf("epoch-1"), backend.epochChanges)
         assertEquals(0L, backend.cursorValue)
         assertEquals(0, hub.pullCalls - 1) // the failed pull was counted; no second pull happened
+    }
+
+    @Test
+    fun `epoch change on page two restarts the pull once from the beginning`() {
+        val hub = FakeHub()
+        val backend = FakeBackend(hub).apply { storedEpoch = "epoch-1" }
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar1", 5, data = null)), 5, true, "t", "epoch-1"))
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar2", 6, data = null)), 6, true, "t", "epoch-2"))
+        // After the reset the pull starts over and reads page one again under the new epoch.
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar1", 5, data = null)), 5, true, "t", "epoch-2"))
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar2", 6, data = null)), 6, true, "t", "epoch-2"))
+        hub.pullPages.add(SyncPullResponse(emptyList(), 6, false, "t", "epoch-2"))
+
+        val status = run(backend)
+
+        assertEquals(SyncState.SYNCED, status.state)
+        assertEquals(listOf("epoch-2"), backend.epochChanges)
+        // The reset clears the applied-page tracker, like a real reset clears the cursor.
+        assertEquals(listOf("ar1", "ar2"), backend.pulled.map { it.id })
+        assertEquals(5, hub.pullCalls)
+    }
+
+    @Test
+    fun `a second epoch change gives up instead of looping`() {
+        val hub = FakeHub()
+        val backend = FakeBackend(hub).apply { storedEpoch = "epoch-1" }
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar1", 5, data = null)), 5, true, "t", "epoch-1"))
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar2", 6, data = null)), 6, true, "t", "epoch-2"))
+        hub.pullPages.add(SyncPullResponse(listOf(SyncPullChange("area", "ar3", 7, data = null)), 7, true, "t", "epoch-3"))
+
+        val status = run(backend)
+
+        assertEquals(SyncState.WAITING, status.state)
+        assertEquals("sync_epoch_changed", status.lastError)
+        assertEquals(listOf("epoch-2", "epoch-3"), backend.epochChanges)
+        assertEquals(3, hub.pullCalls)
     }
 }

@@ -9,6 +9,9 @@ import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.local.entity.PhotoEntity
 import com.farmos.mobile.data.local.entity.TaskEntity
+import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
+import com.farmos.mobile.feature.weigh.WeighRules
+import com.farmos.mobile.feature.weigh.WeighSample
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -178,6 +181,31 @@ object PayloadBuilders {
         put("photo_id", photo.id)
         put("asset_id", str(photo.assetId))
         put("log_id", str(photo.activityId))
+    }
+
+    /** H15/G22 treatment_hold payload (camelCase wire fields; never rev/releasedAt). */
+    fun treatmentHold(hold: TreatmentHoldEntity): JsonObject = buildJsonObject {
+        put("id", hold.id)
+        put("assetId", hold.assetId)
+        put("productName", hold.productName)
+        put("reason", hold.reason)
+        put("treatedOn", hold.treatedOn)
+        put("outputType", hold.outputType)
+        put("releaseDate", str(hold.releaseDate))
+        put("releaseSource", hold.releaseSource)
+        put("note", str(hold.note))
+    }
+
+    /** H15/G23 weigh_sample payload (camelCase wire fields; 3-decimal weights; never rev). */
+    fun weighSample(sample: WeighSample): JsonObject = buildJsonObject {
+        put("id", sample.id)
+        put("assetId", sample.assetId)
+        put("day", sample.day)
+        put("sampleCount", sample.sampleCount)
+        put("totalWeight", WeighRules.formatWire(sample.totalWeight))
+        put("avgWeight", WeighRules.formatWire(sample.avgWeight))
+        put("unit", sample.unit)
+        put("note", str(sample.note))
     }
 
     /**

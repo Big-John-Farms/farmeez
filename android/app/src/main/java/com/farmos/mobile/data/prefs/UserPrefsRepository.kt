@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.farmos.mobile.ui.components.formatLatLng
@@ -38,7 +39,12 @@ data class UserPrefs(
     val farmLat: Double? = null,
     val farmLng: Double? = null,
     val hubCardDismissed: Boolean = false,
-    val demoMode: Boolean = false
+    val demoMode: Boolean = false,
+    // A2.7 (G31) phone-only backup: the folder the farmer chose, its shown name and the
+    // last successful backup into it. DataStore, not Room, so no schema change is needed.
+    val backupFolderUri: String? = null,
+    val backupFolderName: String? = null,
+    val phoneBackupAt: Long = 0L
 )
 
 @Singleton
@@ -66,7 +72,10 @@ class UserPrefsRepository @Inject constructor(
             farmLat = p[KEY_FARM_LOCATION]?.let { parseLatLng(it)?.lat },
             farmLng = p[KEY_FARM_LOCATION]?.let { parseLatLng(it)?.lng },
             hubCardDismissed = p[KEY_HUB_CARD_DISMISSED] ?: false,
-            demoMode = p[KEY_DEMO_MODE] ?: false
+            demoMode = p[KEY_DEMO_MODE] ?: false,
+            backupFolderUri = p[KEY_BACKUP_FOLDER_URI],
+            backupFolderName = p[KEY_BACKUP_FOLDER_NAME],
+            phoneBackupAt = p[KEY_PHONE_BACKUP_AT] ?: 0L
         )
     }
 
@@ -118,6 +127,23 @@ class UserPrefsRepository @Inject constructor(
         dataStore.edit { it[KEY_DEMO_MODE] = enabled }
     }
 
+    // A2.7 (G31) — the chosen backup folder (SAF tree URI) and the last backup written there.
+    suspend fun setBackupFolder(uri: String?, name: String?) {
+        dataStore.edit { prefs ->
+            if (uri == null) {
+                prefs.remove(KEY_BACKUP_FOLDER_URI)
+                prefs.remove(KEY_BACKUP_FOLDER_NAME)
+            } else {
+                prefs[KEY_BACKUP_FOLDER_URI] = uri
+                prefs[KEY_BACKUP_FOLDER_NAME] = name.orEmpty()
+            }
+        }
+    }
+
+    suspend fun setPhoneBackupAt(at: Long) {
+        dataStore.edit { it[KEY_PHONE_BACKUP_AT] = at }
+    }
+
     companion object {
         /** Legacy-name map for old saved names, matching the Hub console. */
         private val LEGACY_THEMES: Map<String, FarmeezThemeName> = mapOf(
@@ -159,5 +185,8 @@ class UserPrefsRepository @Inject constructor(
         private val KEY_FARM_LOCATION = stringPreferencesKey("farm_location")
         private val KEY_HUB_CARD_DISMISSED = booleanPreferencesKey("hub_card_dismissed")
         private val KEY_DEMO_MODE = booleanPreferencesKey("demo_mode")
+        private val KEY_BACKUP_FOLDER_URI = stringPreferencesKey("backup_folder_uri")
+        private val KEY_BACKUP_FOLDER_NAME = stringPreferencesKey("backup_folder_name")
+        private val KEY_PHONE_BACKUP_AT = longPreferencesKey("phone_backup_at")
     }
 }

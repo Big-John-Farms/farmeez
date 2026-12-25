@@ -42,7 +42,10 @@ data class BackupCheck(
     val tables: Int,
     val photos: Int,
     val documents: Int,
-    val workerPhotos: Int
+    val workerPhotos: Int,
+    val items: Int = 0,
+    val records: Int = 0,
+    val madeAt: Long = 0
 )
 
 @Singleton
@@ -92,62 +95,73 @@ class BackupRepository @Inject constructor(
      */
     suspend fun verifyBackup(entry: BackupEntry): Result<BackupCheck> = withContext(Dispatchers.IO) {
         runCatching {
-            val source = File(entry.absolutePath)
-            require(source.isFile) { "Backup file not found" }
-            val tmpDir = File(context.cacheDir, "verify_tmp").apply { deleteRecursively(); mkdirs() }
-            try {
-                var hasDb = false
-                var photos = 0
-                var documents = 0
-                var workerPhotos = 0
-                var settingsText: String? = null
-                ZipInputStream(FileInputStream(source)).use { zip ->
-                    var item = zip.nextEntry
-                    while (item != null) {
-                        when {
-                            item.name == "database.db" -> {
-                                hasDb = true
-                                FileOutputStream(File(tmpDir, "database.db")).use { out -> zip.copyTo(out) }
-                            }
-                            item.name == "settings.json" -> settingsText = zip.readBytes().decodeToString()
-                            item.name.startsWith("photos/") && !item.isDirectory -> photos++
-                            item.name.startsWith("documents/") && !item.isDirectory -> documents++
-                            item.name.startsWith("worker_photos/") && !item.isDirectory -> workerPhotos++
-                        }
-                        zip.closeEntry()
-                        item = zip.nextEntry
-                    }
-                }
-                check(hasDb) { "Backup contains no database" }
-                checkSchemaCompatible(settingsText)
-                val dbFile = File(tmpDir, "database.db")
-                checkDatabaseIntegrity(dbFile)
-                val tables = SQLiteDatabase.openDatabase(
-                    dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY
-                ).use { db ->
-                    db.rawQuery(
-                        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
-                        null
-                    ).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
-                }
-                val check = BackupCheck(
-                    fileName = entry.fileName,
-                    checkedAt = System.currentTimeMillis(),
-                    tables = tables,
-                    photos = photos,
-                    documents = documents,
-                    workerPhotos = workerPhotos
-                )
-                prefs("farm_prefs").edit()
-                    .putLong("last_verified_timestamp", check.checkedAt)
-                    .putString("last_verified_backup", check.fileName)
-                    .apply()
-                check
-            } finally {
-                tmpDir.deleteRecursively()
-            }
+            val check = checkBackup(entry)
+            prefs("farm_prefs").edit()
+                .putLong("last_verified_timestamp", check.checkedAt)
+                .putString("last_verified_backup", check.fileName)
+                .apply()
+            check
         }.onFailure { e ->
             Timber.e(e, "verifyBackup failed")
+        }
+    }
+
+    /**
+     * Reads what is inside one backup zip without touching live data and without
+     * recording the verified copy. The restore screen shows this before asking.
+     */
+    suspend fun inspectBackup(entry: BackupEntry): Result<BackupCheck> = withContext(Dispatchers.IO) {
+        runCatching { checkBackup(entry) }.onFailure { e ->
+            Timber.e(e, "inspectBackup failed")
+        }
+    }
+
+    private fun checkBackup(entry: BackupEntry): BackupCheck {
+        val source = File(entry.absolutePath)
+        require(source.isFile) { "Backup file not found" }
+        val tmpDir = File(context.cacheDir, "verify_tmp").apply { deleteRecursively(); mkdirs() }
+        try {
+            var hasDb = false
+            var photos = 0
+            var documents = 0
+            var workerPhotos = 0
+            var settingsText: String? = null
+            ZipInputStream(FileInputStream(source)).use { zip ->
+                var item = zip.nextEntry
+                while (item != null) {
+                    when {
+                        item.name == "database.db" -> {
+                            hasDb = true
+                            FileOutputStream(File(tmpDir, "database.db")).use { out -> zip.copyTo(out) }
+                        }
+                        item.name == "settings.json" -> settingsText = zip.readBytes().decodeToString()
+                        item.name.startsWith("photos/") && !item.isDirectory -> photos++
+                        item.name.startsWith("documents/") && !item.isDirectory -> documents++
+                        item.name.startsWith("worker_photos/") && !item.isDirectory -> workerPhotos++
+                    }
+                    zip.closeEntry()
+                    item = zip.nextEntry
+                }
+            }
+            check(hasDb) { "Backup contains no database" }
+            checkSchemaCompatible(settingsText)
+            val dbFile = File(tmpDir, "database.db")
+            checkDatabaseIntegrity(dbFile)
+            val inside = readBackupDatabase(dbFile)
+            val check = BackupCheck(
+                fileName = entry.fileName,
+                checkedAt = System.currentTimeMillis(),
+                tables = inside.tables,
+                photos = photos,
+                documents = documents,
+                workerPhotos = workerPhotos,
+                items = inside.items,
+                records = inside.records,
+                madeAt = source.lastModified()
+            )
+            return check
+        } finally {
+            tmpDir.deleteRecursively()
         }
     }
 
@@ -157,7 +171,8 @@ class BackupRepository @Inject constructor(
 
     /** File name of the last backup that passed a check, or null. */
     fun lastVerifiedBackup(): String? =
-        prefs("farm_prefs").getString("last_verified_backup", null)?.takeIf { it.isNotBlank() }
+        prefs("farm_prefs").getString("last_verified_backup", null)
+            ?.takeIf { it.isNotBlank() && File(backupsDir(), it).isFile }
 
     /** Fully replaces db + photos + documents + settings from a backup zip. */
     suspend fun restore(backupFile: File): Result<Unit> = withContext(Dispatchers.IO) {
@@ -201,6 +216,8 @@ class BackupRepository @Inject constructor(
             // Validate and rewrite paths in the extracted DB BEFORE anything live is destroyed
             val extractedDb = File(tmpDir, "database.db")
             checkDatabaseIntegrity(extractedDb)
+            // A valid but foreign or newer database must not replace live data (B2.9-r).
+            readBackupDatabase(extractedDb)
             rewriteRestoredPaths(extractedDb)
 
             // Commit phase — the Room singleton dies on close(); caller restarts the process
@@ -211,7 +228,14 @@ class BackupRepository @Inject constructor(
             File(tmpDir, "database.db").copyTo(stagedDb, overwrite = true)
             // Legacy zips may carry -wal/-shm; they are never restored (a torn pair corrupts),
             // the main file was checkpointed at backup time and is self-consistent.
-            listOf(File(dbFile.path + "-wal"), File(dbFile.path + "-shm")).forEach { it.delete() }
+            // Also drop a stale rollback journal (-journal): after the rename below no
+            // process holds the new file, so a leftover journal would be replayed onto
+            // the freshly restored database, rolling back its content.
+            listOf(
+                File(dbFile.path + "-wal"),
+                File(dbFile.path + "-shm"),
+                File(dbFile.path + "-journal")
+            ).forEach { it.delete() }
             if (!stagedDb.renameTo(dbFile)) {
                 stagedDb.copyTo(dbFile, overwrite = true)
                 stagedDb.delete()
@@ -304,10 +328,15 @@ class BackupRepository @Inject constructor(
                 }
             }
             // Restored rows must not auto-push; the first-sync dialog asks before upload.
-            for (table in listOf("assets", "activities", "tasks", "photos")) {
+            for (table in listOf("assets", "activities", "tasks", "photos", "treatment_holds")) {
                 if (hasTable(db, table) && hasColumn(db, table, "rev")) {
                     db.execSQL("UPDATE `$table` SET rev = NULL")
                 }
+            }
+            // G23 weighing samples share the row store; clear only their revs so a restored
+            // farm offers them through the first-sync dialog like every other record.
+            if (hasTable(db, "ext_rows") && hasColumn(db, "ext_rows", "rev")) {
+                db.execSQL("UPDATE ext_rows SET rev = NULL WHERE entity = ?", arrayOf("weigh_sample"))
             }
             if (hasTable(db, "sync_outbox")) db.execSQL("DELETE FROM sync_outbox")
             if (hasTable(db, "sync_kv")) {
@@ -348,6 +377,28 @@ class BackupRepository @Inject constructor(
             )
         }
     }
+
+    private data class DatabaseInside(val tables: Int, val items: Int, val records: Int)
+
+    /** What is in a backup database: it must be ours, and a schema this app can open. */
+    private fun readBackupDatabase(dbFile: File): DatabaseInside =
+        SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            val version = db.version
+            check(version <= CURRENT_SCHEMA_VERSION) {
+                "Backup was made by a newer app version (schema $version > $CURRENT_SCHEMA_VERSION)"
+            }
+            val names = mutableSetOf<String>()
+            db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'", null).use { c ->
+                while (c.moveToNext()) names.add(c.getString(0))
+            }
+            // Our own tables: a valid sqlite file from something else is not a Farmeez backup.
+            check("assets" in names && "activities" in names) {
+                "This file is not a Farmeez backup"
+            }
+            fun rows(table: String): Int =
+                db.rawQuery("SELECT count(*) FROM $table", null).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+            DatabaseInside(tables = names.size, items = rows("assets"), records = rows("activities"))
+        }
 
     private fun checkDatabaseIntegrity(dbCopy: File) {
         // Read-only open runs no journal recovery; a corrupt file fails here instead of
@@ -433,7 +484,16 @@ class BackupRepository @Inject constructor(
     private fun pruneOldBackups() {
         val backups = listBackups()
         if (backups.size > MAX_BACKUPS) {
-            backups.drop(MAX_BACKUPS).forEach { File(it.absolutePath).delete() }
+            backups.drop(MAX_BACKUPS).forEach {
+                File(it.absolutePath).delete()
+                // The mark only means something while its file is here.
+                if (it.fileName == prefs("farm_prefs").getString("last_verified_backup", null)) {
+                    prefs("farm_prefs").edit()
+                        .remove("last_verified_timestamp")
+                        .remove("last_verified_backup")
+                        .apply()
+                }
+            }
         }
     }
 

@@ -216,6 +216,22 @@ class SyncBackendTest {
     }
 
     @Test
+    fun `a hub switch drops an unsent delete and the first sync never offers it again`() = runBlocking {
+        db.assetDao().insert(
+            AssetEntity(id = "a1", type = AssetType.FIELD, name = "Field", qrCodeId = "C1", status = AssetStatus.HEALTHY)
+        )
+        db.syncOutboxDao().insert(SyncOutboxEntity(opId = "del1", entity = "asset", entityId = "gone", action = "delete", payloadJson = "{}", createdAt = 1))
+        db.syncOutboxDao().insert(SyncOutboxEntity(opId = "up1", entity = "asset", entityId = "a1", action = "upsert", payloadJson = "{}", createdAt = 2))
+        // What PairingRepository does when pairing to a different Hub.
+        db.syncOutboxDao().clear()
+        db.syncKvDao().put(SyncKvEntity(PairingRepository.KEY_FIRST_SYNC_PROMPT, "1"))
+        firstSync.uploadAll()
+        val ops = db.syncOutboxDao().getAll()
+        assertEquals(listOf("upsert"), ops.map { it.action }) // live rows come back, deletions do not
+        assertTrue(ops.none { it.entityId == "gone" })
+    }
+
+    @Test
     fun `uploadAll twice queues each row once`() = runBlocking {
         db.assetDao().insert(
             AssetEntity(id = "a1", type = AssetType.FIELD, name = "Field", qrCodeId = "C1", status = AssetStatus.HEALTHY)
@@ -294,10 +310,10 @@ class SyncBackendTest {
         )
         seeder.seedDemo()
         assertEquals(5, db.assetDao().count())
-        assertEquals(2, db.taskDao().getAllTasks().size)
+        assertEquals(9, db.taskDao().getAllTasks().size)
         seeder.resetDemo()
         assertEquals(5, db.assetDao().count())
-        assertEquals(2, db.taskDao().getAllTasks().size)
+        assertEquals(9, db.taskDao().getAllTasks().size)
         val prefs = UserPrefsRepository(context)
         prefs.setDemoMode(true)
         val demoBackend = RoomSyncBackend(

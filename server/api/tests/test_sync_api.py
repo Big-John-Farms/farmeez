@@ -1010,6 +1010,25 @@ async def test_old_phone_minimal_payloads_apply(client, owner):
         assert await session.get(Log, uuid.UUID(task_id)) is not None
 
 
+async def test_new_phone_unknown_fields_are_ignored(client, owner):
+    """A newer phone build sends fields an older Hub does not know. The old Hub
+    must ignore them (H45: new phone with old Hub) instead of refusing the batch."""
+    device = await _device(client, owner, "New phone")
+    asset_id = str(uuid.uuid4())
+    data = {
+        "id": asset_id,
+        "type": "PLANT",
+        "name": "New phone mango",
+        "details": {"species": "mango"},
+        # Fields a later phone build might add; the old Hub ignores them.
+        "futureField": "ignored",
+        "detailsFuture": {"aiHint": "ignored"},
+    }
+    results = (await _push(client, device, [_op(record_id=asset_id, data=data)]))["results"]
+    assert results[0]["status"] == "applied", results
+    assert results[0]["record"]["name"] == "New phone mango"
+
+
 async def test_repeated_batch_after_lost_response_is_idempotent(client, owner):
     """The phone repeats a whole batch after a lost response: every applied op replays
     as duplicate with the same rev, and no rows/revs/ops are added."""

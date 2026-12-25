@@ -1,5 +1,6 @@
 """B3 sensor card support: point names/units, latest interval and device labels."""
 
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 INGEST = {"X-Ingest-Key": "test-ingest"}
@@ -159,3 +160,18 @@ def test_demo_sensor_kit_modes():
     assert kit.readings_for("GREEN1", now, 0, "normal")["temp2_c"] > 0
     assert kit.readings_for("TANK1", now, 0, "normal")["tank_level_pct"] > 0
     assert kit.readings_for("SOLAR1", now, 0, "normal")["solar_watts"] >= 0
+
+
+async def test_two_first_readings_for_a_new_serial_do_not_collide(client):
+    """A brand-new device has no row to lock: without the per-serial advisory
+    lock both requests insert it and one loses on the primary key (Muse P0)."""
+    t0 = datetime.now(UTC)
+    first, second = await asyncio.gather(
+        client.post("/api/sensors", headers=INGEST, json={
+            "serial": "FIRST_RACE_KIT", "ph": 6.5, "recorded_at": t0.isoformat(),
+        }),
+        client.post("/api/sensors", headers=INGEST, json={
+            "serial": "FIRST_RACE_KIT", "ph": 6.6, "recorded_at": (t0 + timedelta(seconds=1)).isoformat(),
+        }),
+    )
+    assert (first.status_code, second.status_code) == (201, 201), (first.text, second.text)

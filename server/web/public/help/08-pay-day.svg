@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 640" role="img" aria-labelledby="title desc">
+  <title id="title">Pay day diagram</title>
+  <desc id="desc">A calendar of work days beside a person card and a coin, used for the People help page.</desc>
+  <rect width="1024" height="640" fill="#10261c"/>
+  <rect x="0" y="0" width="1024" height="640" fill="url(#bg)"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123326"/>
+      <stop offset="1" stop-color="#0d1f17"/>
+    </linearGradient>
+  </defs>
+  <!-- calendar card -->
+  <rect x="96" y="118" width="440" height="404" rx="28" fill="#173a2b" stroke="#2f7d55" stroke-width="4"/>
+  <rect x="96" y="118" width="440" height="84" rx="28" fill="#2f7d55"/>
+  <rect x="96" y="170" width="440" height="32" fill="#2f7d55"/>
+  <circle cx="156" cy="160" r="12" fill="#d9f2df"/>
+  <circle cx="210" cy="160" r="12" fill="#d9f2df"/>
+  <rect x="140" y="238" width="100" height="76" rx="14" fill="#214d39"/>
+  <rect x="260" y="238" width="100" height="76" rx="14" fill="#214d39"/>
+  <rect x="380" y="238" width="100" height="76" rx="14" fill="#214d39"/>
+  <rect x="140" y="338" width="100" height="76" rx="14" fill="#214d39"/>
+  <rect x="260" y="338" width="100" height="76" rx="14" fill="#214d39"/>
+  <rect x="380" y="338" width="100" height="76" rx="14" fill="#214d39"/>
+  <path d="M168 276 l14 16 28 -32" fill="none" stroke="#8fe0aa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M288 276 l14 16 28 -32" fill="none" stroke="#8fe0aa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M408 376 l14 16 28 -32" fill="none" stroke="#8fe0aa" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- person card -->
+  <rect x="588" y="118" width="340" height="212" rx="28" fill="#173a2b" stroke="#2f7d55" stroke-width="4"/>
+  <circle cx="676" cy="212" r="46" fill="#2f7d55"/>
+  <circle cx="676" cy="198" r="18" fill="#d9f2df"/>
+  <path d="M642 246 c8 -26 60 -26 68 0z" fill="#d9f2df"/>
+  <rect x="744" y="184" width="144" height="16" rx="8" fill="#3d7657"/>
+  <rect x="744" y="214" width="112" height="14" rx="7" fill="#2a5a42"/>
+  <rect x="744" y="242" width="126" height="14" rx="7" fill="#2a5a42"/>
+  <!-- coin / pay card -->
+  <rect x="588" y="362" width="340" height="160" rx="28" fill="#173a2b" stroke="#2f7d55" stroke-width="4"/>
+  <circle cx="676" cy="442" r="44" fill="#f2c14e" stroke="#c9942a" stroke-width="6"/>
+  <path d="M658 424 h20 a14 14 0 0 1 0 28 h-20z M658 466 h20 a14 14 0 0 1 0 28 h-20z" fill="none" stroke="#8a6215" stroke-width="8" stroke-linecap="round"/>
+  <rect x="744" y="416" width="144" height="16" rx="8" fill="#3d7657"/>
+  <rect x="744" y="446" width="104" height="14" rx="7" fill="#2a5a42"/>
+  <rect x="744" y="474" width="126" height="14" rx="7" fill="#2a5a42"/>
+</svg>

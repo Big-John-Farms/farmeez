@@ -4,8 +4,8 @@ import type { Role } from "./api";
 
 /** Menu place: top, farm and business are menu groups; work, places and settings are tabs inside those pages. */
 export type NavGroup = "top" | "farm" | "business" | "bottom" | "work" | "places" | "settings";
-export type ExtNavItem = { group?: NavGroup; to: string; label: { en: string; th: string }; icon?: string; capability?: string };
-export type ExtRoute = { path: string; element: ReactNode; capability?: string };
+export type ExtNavItem = { group?: NavGroup; to: string; label: { en: string; th: string }; icon?: string; capability?: string; ownerOnly?: boolean };
+export type ExtRoute = { path: string; element: ReactNode; capability?: string; ownerOnly?: boolean };
 export type ExtBoardPanel = {
   key: string;
   label: { en: string; th: string };
@@ -50,11 +50,12 @@ export type ExtModule = {
 const EXT_MODULES = {} as Record<string, ExtModule>;
 export default EXT_MODULES;
 
-const isActive = (x: { capability?: string }, capabilities: string[]) => !x.capability || capabilities.includes(x.capability);
+const isActive = (x: { capability?: string; ownerOnly?: boolean }, capabilities: string[], owner = false) =>
+  (!x.capability || capabilities.includes(x.capability)) && (!x.ownerOnly || owner);
 
 /** Routes the active extensions bring. A route with the same path replaces the core page. */
-export function extRoutes(capabilities: string[]): ExtRoute[] {
-  return Object.values(EXT_MODULES).flatMap((m) => m.routes ?? []).filter((r) => isActive(r, capabilities));
+export function extRoutes(capabilities: string[], owner = false): ExtRoute[] {
+  return Object.values(EXT_MODULES).flatMap((m) => m.routes ?? []).filter((r) => isActive(r, capabilities, owner));
 }
 
 export function extUserRoles(capabilities: string[]): Role[] {

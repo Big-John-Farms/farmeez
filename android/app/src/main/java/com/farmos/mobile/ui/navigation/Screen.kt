@@ -26,7 +26,11 @@ sealed interface Screen {
     @Serializable data class TaskDetail(val taskId: String) : Screen
     @Serializable data class AddTask(val taskId: String? = null, val dueDate: Long? = null) : Screen
     @Serializable data object ActivityList : Screen
-    @Serializable data class QuickLog(val assetId: String? = null, val activityType: String? = null) : Screen
+    @Serializable data class QuickLog(
+        val assetId: String? = null,
+        val activityType: String? = null,
+        val taskId: String? = null
+    ) : Screen
     @Serializable data class RecordAmount(val activityType: String? = null) : Screen
     @Serializable data object Reports : Screen
     @Serializable data class ReportDetail(val reportType: String) : Screen

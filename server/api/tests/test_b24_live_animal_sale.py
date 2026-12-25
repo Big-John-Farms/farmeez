@@ -84,6 +84,21 @@ async def test_single_animal_sale_marks_it_sold_once(client, owner):
     assert fresh["status"] == "sold"
 
 
+async def test_one_cow_cannot_be_sold_twice_with_distinct_sender_ids(client, owner):
+    cow = await _asset(client, owner, details={"animal": {"species": "cow"}})
+    first = await _sell(
+        client, owner, id=str(uuid.uuid4()), asset_id=cow["id"], quantity="1", unit_price="100",
+    )
+    assert first.status_code == 201, first.text
+    second = await _sell(
+        client, owner, id=str(uuid.uuid4()), asset_id=cow["id"], quantity="1", unit_price="100",
+    )
+    assert second.status_code == 409, second.text
+    assert second.json()["detail"] == "this item is already sold"
+    entries = [e for e in (await client.get("/api/cash-entries", headers=owner)).json() if e["asset_id"] == cow["id"]]
+    assert len(entries) == 1 and Decimal(str(entries[0]["amount"])) == Decimal("100")
+
+
 async def test_stock_item_sale_reduces_stock_once(client, owner):
     item = await _asset(
         client, owner, kind="inventory", details={"inventory": {"unit": "kg", "quantity": 10, "minimum_stock": 0}}
@@ -108,7 +123,10 @@ async def test_held_animal_cannot_be_sold_and_a_source_is_required(client, owner
     assert (await _sell(client, owner)).status_code == 422
     harvest = (await client.post(
         "/api/harvests", headers=owner,
-        json={"asset_id": cow["id"], "product_name": "Milk", "unit": "L", "quantity": "1", "day": str(local_today())},
+        json={
+            "id": str(uuid.uuid4()), "asset_id": cow["id"], "product_name": "Milk", "unit": "L",
+            "quantity": "1", "day": str(local_today()),
+        },
     )).json()
     r = await _sell(client, owner, asset_id=cow["id"], harvest_id=harvest["id"])
     assert r.status_code == 422 and "only one source" in r.json()["detail"]
@@ -118,7 +136,10 @@ async def test_a_sale_makes_one_money_entry_even_when_sent_twice(client, owner):
     cow = await _asset(client, owner, details={"animal": {"species": "cow"}})
     harvest = (await client.post(
         "/api/harvests", headers=owner,
-        json={"asset_id": cow["id"], "product_name": "Milk", "unit": "L", "quantity": "10", "day": str(local_today())},
+        json={
+            "id": str(uuid.uuid4()), "asset_id": cow["id"], "product_name": "Milk", "unit": "L",
+            "quantity": "10", "day": str(local_today()),
+        },
     )).json()
     sale_id = str(uuid.uuid4())
     body = {"id": sale_id, "harvest_id": harvest["id"], "quantity": "4", "unit_price": "25"}

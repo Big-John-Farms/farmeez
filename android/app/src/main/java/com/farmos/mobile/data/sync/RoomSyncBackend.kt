@@ -132,7 +132,8 @@ class RoomSyncBackend(
                 record = record,
                 pending = remaining,
                 rev = rev,
-                now = clock()
+                now = clock(),
+                authoritative = status == "rejected"
             )
             rowHandlers.filter { entity in it.entities }.forEach { handler ->
                 runCatching {
@@ -198,6 +199,8 @@ class RoomSyncBackend(
             database.activityDao().clearRevs()
             database.taskDao().clearRevs()
             database.photoDao().clearRevs()
+            database.treatmentHoldDao().clearRevs()
+            database.extRowDao().clearRevs(com.farmos.mobile.data.weigh.WeighWire.ENTITY)
             // Re-offer what the old Hub already acknowledged: its new epoch knows nothing
             // of those rows, and uploaded photos of that epoch must upload again.
             database.syncOutboxDao().reopenSent()

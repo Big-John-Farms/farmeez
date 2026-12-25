@@ -204,6 +204,8 @@ class Schedule(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     generated_until: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # H16/hidden from the lists, never physically removed.
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # ── Money (M2.5) ─────────────────────────────────────────────────────────────
@@ -309,6 +311,26 @@ class Device(Base):
     last_seen: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     online: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SensorLogin(Base):
+    """One MQTT login per sensor (H41/T7).
+
+    Stores only the mosquitto_passwd-compatible hash; the plain password is
+    shown once when the login is made. The serial is the primary key, so a new
+    login for the same sensor replaces the old password in place.
+    """
+
+    __tablename__ = "sensor_logins"
+    device_serial: Mapped[str] = mapped_column(ForeignKey("devices.serial"), primary_key=True)
+    username: Mapped[str] = mapped_column(String(96), unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    topic_root: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
 
 class Reading(Base):
@@ -506,12 +528,19 @@ class WeighSample(Base):
     note: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # H15: the sync columns (core migration 0014), so a phone can pull and push these rows.
+    rev: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
         CheckConstraint("sample_count > 0", name="ck_weigh_samples_count"),
         CheckConstraint("total_weight > 0", name="ck_weigh_samples_total"),
         CheckConstraint("unit <> ''", name="ck_weigh_samples_unit"),
         Index("ix_weigh_samples_asset_day", "asset_id", "day"),
+        Index("ix_weigh_samples_rev", "rev"),
     )
 
 
@@ -619,6 +648,8 @@ class TreatmentHold(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # H15: the sync columns (core migration 0014).
+    rev: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
     __table_args__ = (
         CheckConstraint("product_name <> ''", name="ck_treatment_holds_product"),
@@ -631,4 +662,41 @@ class TreatmentHold(Base):
         ),
         Index("ix_treatment_holds_asset", "asset_id"),
         Index("ix_treatment_holds_asset_active", "asset_id", "released_at"),
+        Index("ix_treatment_holds_rev", "rev"),
+    )
+class CropPlan(Base):
+    """One simple crop plan: a crop, a start day and the dated jobs the farmer typed.
+
+    The job lines are kept as a snapshot, and every dated job is an ordinary
+    pending task, so phones receive it through normal sync. A retry with the
+    same request id returns the first plan; the same id with other content is
+    refused.
+    """
+
+    __tablename__ = "crop_plans"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=_uuid)
+    request_id: Mapped[uuid.UUID] = mapped_column(unique=True)
+    crop_name: Mapped[str] = mapped_column(String(120))
+    asset_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"))
+    area_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("areas.id", ondelete="SET NULL"))
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    jobs: Mapped[list] = mapped_column(JSONB, default=list)
+    task_ids: Mapped[list] = mapped_column(JSONB, default=list)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rev: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint("status IN ('active','finished','stopped')", name="ck_crop_plans_status"),
+        CheckConstraint("crop_name <> ''", name="ck_crop_plans_name"),
+        Index("ix_crop_plans_rev", "rev"),
+        Index("ix_crop_plans_status", "status"),
     )

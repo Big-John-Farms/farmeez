@@ -3,10 +3,13 @@
 import { Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { extRoutes } from "./lib/extensions";
+import { useUser } from "./lib/app";
 import {
   LazyCalendar,
   LazyCodeRedirect,
   LazyConflicts,
+  LazyCropPlan,
+  LazyHelp,
   LazyHolds,
   LazyItemDetail,
   LazyItemNew,
@@ -37,7 +40,8 @@ export function Console({
   largeText: boolean;
   onToggleLargeText: () => void;
 }) {
-  const added = extRoutes(capabilities);
+  const { user } = useUser();
+  const added = extRoutes(capabilities, user?.role === "owner");
   return (
     <Shell
       capabilities={capabilities}
@@ -62,6 +66,7 @@ export function Console({
           <Route path="/logs" element={<LazyLogs />} />
           <Route path="/tasks" element={<LazyTasks />} />
           <Route path="/tasks/day-sheet" element={<LazyWorkSheet />} />
+          <Route path="/crop-plan" element={<LazyCropPlan />} />
           <Route path="/sensors" element={<LazySensors />} />
           <Route path="/phones" element={<Navigate to="/people" replace />} />
           <Route path="/settings" element={<LazySettings />} />
@@ -70,6 +75,8 @@ export function Console({
           <Route path="/stock" element={<LazyStock />} />
           <Route path="/sales" element={<LazySales />} />
           <Route path="/money" element={<LazyMoney />} />
+          <Route path="/help" element={<LazyHelp />} />
+          <Route path="/help/:job" element={<LazyHelp />} />
           {!added.some((r) => r.path === "/people") && <Route path="/people" element={<LazyPeople />} />}
           {added.map((r) => (
             <Route key={r.path} path={r.path} element={r.element} />
