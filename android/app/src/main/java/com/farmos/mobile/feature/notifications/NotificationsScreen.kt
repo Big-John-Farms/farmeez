@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.material.icons.rounded.Vaccines
@@ -229,6 +230,7 @@ private fun notificationTypeIcon(type: NotificationType): ImageVector = when (ty
     NotificationType.LOW_INVENTORY -> Icons.Rounded.Inventory2
     NotificationType.WEATHER_ALERT -> Icons.Rounded.Thunderstorm
     NotificationType.BACKUP_REMINDER -> Icons.Rounded.Backup
+    NotificationType.PHONE_BACKUP_REMINDER -> Icons.Rounded.Save
     NotificationType.AI_INSIGHT -> Icons.Rounded.Lightbulb
 }
 
@@ -244,6 +246,7 @@ private fun notificationTypeColor(type: NotificationType): Color = when (type) {
     NotificationType.LOW_INVENTORY -> D5WorkSupplies
     NotificationType.WEATHER_ALERT -> D5WorkWater
     NotificationType.BACKUP_REMINDER -> D5WorkFeed
+    NotificationType.PHONE_BACKUP_REMINDER -> D5WorkFeed
     NotificationType.AI_INSIGHT -> D5WorkPlants
 }
 

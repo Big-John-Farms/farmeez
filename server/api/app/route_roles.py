@@ -22,6 +22,7 @@ TV_BOARD = ("owner", "manager", "worker", "tv")
 CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     # auth
     ("GET", "/api/setup", PUBLIC, "first-run status"),
+    ("GET", "/api/setup/species", PUBLIC, "core species list for the first-run wizard"),
     ("POST", "/api/setup", PUBLIC, "first-run owner creation"),
     ("POST", "/api/auth/test-login", PUBLIC, "test hubs only; 404 when disabled"),
     ("GET", "/api/auth/users", PUBLIC, "names for sign-in screen"),
@@ -44,6 +45,7 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/sales", MANAGER, "sales list"),
     ("POST", "/api/sales", MANAGER, "create sale"),
     ("GET", "/api/sales/{sale_id}", MANAGER, "sale detail"),
+    ("GET", "/api/sales/{sale_id}/receipt.pdf", MANAGER, "sale receipt PDF, not a tax invoice"),
     ("POST", "/api/sales/convert-old", MANAGER, "link old sale records to sales without posting money"),
     # stock (B1.1/S3)
     ("GET", "/api/stock/moves", MANAGER, "stock moves"),
@@ -62,6 +64,12 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     # weighing samples (M4.3/I15)
     ("POST", "/api/weigh-samples", MANAGER, "record weighing sample"),
     ("GET", "/api/weigh-samples", ANY_USER, "weighing trend history"),
+    # crop plans (H21): owner and any role that may manage; workers meet the jobs as tasks
+    ("GET", "/api/crop-plans", MANAGER, "crop plans"),
+    ("POST", "/api/crop-plans", MANAGER, "create a plan and its dated jobs"),
+    ("POST", "/api/crop-plans/preview", MANAGER, "look at the dates; writes nothing"),
+    ("POST", "/api/crop-plans/{plan_id}/finish", MANAGER, "close a plan and count open jobs"),
+    ("POST", "/api/crop-plans/{plan_id}/stop", MANAGER, "stop a plan and cancel future jobs"),
     # overview counts independent of capped lists (A8/A9)
     ("GET", "/api/overview/summary", ANY_USER, "overview database counts"),
     # exports (managers)
@@ -112,6 +120,8 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/care/species", ANY_USER, "basic species list"),
     ("GET", "/api/areas", ANY_USER, "areas"),
     ("POST", "/api/areas", MANAGER, "create area"),
+    ("POST", "/api/example-farm", MANAGER, "labeled example farm data"),
+    ("DELETE", "/api/example-farm", MANAGER, "remove only the labeled example rows"),
     ("PUT", "/api/areas/{area_id}", MANAGER, "update area"),
     ("POST", "/api/photos", ANY_USER, "upload a photo"),
     ("GET", "/api/photos/{photo_id}", ANY_USER, "receipt photos refused to workers"),
@@ -131,6 +141,7 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/sensors/history", ANY_USER, "readings history"),
     ("GET", "/api/devices", ANY_USER, "devices"),
     ("PATCH", "/api/devices/{serial}", MANAGER, "rename/assign device"),
+    ("POST", "/api/devices/{serial}/login", MANAGER, "make a per-sensor MQTT login; password shown once"),
     ("GET", "/api/thresholds", ANY_USER, "sensor limits"),
     ("PUT", "/api/thresholds", MANAGER, "set sensor limit"),
     ("GET", "/api/alerts", ANY_USER, "alerts"),
@@ -157,6 +168,7 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("POST", "/api/backups/restore-activate", OWNER, "activate prepared restore"),
     ("POST", "/api/backups/restore-rollback", OWNER, "roll back activated restore"),
     ("POST", "/api/backups/restore-accept", OWNER, "accept activated restore"),
+    ("GET", "/api/backups/recovery-sheet", OWNER, "printable backup recovery sheet without the password"),
     ("GET", "/api/push/key", ANY_USER, "web push public key"),
     ("POST", "/api/push/subscribe", ANY_USER, "own push subscription"),
     ("POST", "/api/push/test", ANY_USER, "test notification"),

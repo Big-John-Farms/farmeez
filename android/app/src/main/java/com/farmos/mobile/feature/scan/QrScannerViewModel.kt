@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-// docs/02 §3 — Scan → ML Kit reads qrCodeId → AssetDao.getByQrCode() → open AssetDetail.
+// docs/02 §3 — Scan → ZXing reads qrCodeId → AssetDao.getByQrCode() → open AssetDetail.
 @HiltViewModel
 class QrScannerViewModel @Inject constructor(
     private val assetRepository: AssetRepository

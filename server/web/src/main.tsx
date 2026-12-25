@@ -4,7 +4,7 @@ import { BrowserRouter, Route, Routes, useNavigate } from "react-router";
 import { api, getToken, setToken, subscribeEvents, type User } from "./lib/api";
 import { CapabilitiesContext, emitLive, UserContext } from "./lib/app";
 import { asTheme, dictionaries, LangContext, type Lang, type ThemeName, type UiMode } from "./lib/i18n";
-import { LazyBoard, LazyLogin, LazySetup } from "./lazyPages";
+import { LazyBoard, LazyFirstRun, LazyLogin } from "./lazyPages";
 import "./theme/tokens.css";
 import "./theme/fonts.css";
 import "./style.css";
@@ -176,6 +176,12 @@ function App() {
     if (myTheme) setThemeNameState(myTheme);
     if (myMode) setUiModeState(myMode);
     setNeedsSetup(false);
+    // Setup may just have named the farm; the console header must not show the old default.
+    api<{ farm_name?: string }>("/api/setup")
+      .then((st) => {
+        if (st.farm_name) setFarmName(st.farm_name);
+      })
+      .catch(() => {});
     if (window.location.pathname !== "/board") navigate("/");
   };
 
@@ -189,7 +195,7 @@ function App() {
               <Route path="/board" element={<LazyBoard />} />
             </Routes>
           ) : needsSetup ? (
-            <LazySetup onDone={signedIn} />
+            <LazyFirstRun onDone={signedIn} />
           ) : !user ? (
             <Routes>
               <Route path="*" element={<LazyLogin onDone={signedIn} />} />

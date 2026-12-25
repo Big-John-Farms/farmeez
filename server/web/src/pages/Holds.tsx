@@ -9,12 +9,14 @@ import {
   Card, CheckField, Chip, DataTable, DateField, KpiTile, PageHeader, SelectField, TextField, type DtColumn,
 } from "../ui";
 import { useT } from "../lib/i18n";
+import { HelpButton } from "../ui/HelpButton";
 
 interface TreatmentHold {
   id: string;
   asset_id: string;
   asset_name: string;
   asset_code: string;
+  asset_removed?: boolean;
   product_name: string;
   reason: string;
   treated_on: string;
@@ -29,6 +31,7 @@ interface TreatmentHold {
   blocking: boolean;
   needs_review: boolean;
   days_left: number | null;
+  days_over?: number | null;
   created_at?: string | null;
 }
 
@@ -80,6 +83,17 @@ const H: Record<"en" | "th", Record<string, string>> = {
     statusDueReview: "Due review",
     statusReleased: "Released",
     daysLeft: "{n} day(s) left",
+    daysPast: "{n} day(s) past the date, please check",
+    itemRemoved: "Item removed ({code})",
+    itemRemovedNoCode: "Item removed",
+    releaseReason: "Reason for releasing",
+    reasonVet: "A vet said it is safe",
+    reasonLabel: "The label gives a shorter time",
+    reasonEmergency: "Emergency",
+    reasonOwner: "The owner decided after reading the label",
+    reasonOther: "Other (write it in the note)",
+    saidBy: "Who said so",
+    saidByHint: "Person, clinic or document you checked.",
     unknownRelease: "Unknown release date",
     dueReviewNeeded: "Release date reached — review needed",
     released: "Released",
@@ -134,6 +148,17 @@ const H: Record<"en" | "th", Record<string, string>> = {
     statusDueReview: "ครบกำหนดตรวจ", // TH-REVIEW
     statusReleased: "ปลดแล้ว", // TH-REVIEW
     daysLeft: "เหลือ {n} วัน", // TH-REVIEW
+    daysPast: "เลยวันที่กำหนดมา {n} วัน โปรดตรวจสอบ", // TH-REVIEW
+    itemRemoved: "รายการถูกลบแล้ว ({code})", // TH-REVIEW
+    itemRemovedNoCode: "รายการถูกลบแล้ว", // TH-REVIEW
+    releaseReason: "เหตุผลที่ปลด", // TH-REVIEW
+    reasonVet: "สัตวแพทย์บอกว่าปลอดภัยแล้ว", // TH-REVIEW
+    reasonLabel: "ฉลากระบุระยะเวลาสั้นกว่า", // TH-REVIEW
+    reasonEmergency: "เหตุฉุกเฉิน", // TH-REVIEW
+    reasonOwner: "เจ้าของตัดสินใจหลังอ่านฉลาก", // TH-REVIEW
+    reasonOther: "อื่น ๆ (เขียนในหมายเหตุ)", // TH-REVIEW
+    saidBy: "ใครบอก", // TH-REVIEW
+    saidByHint: "คน คลินิก หรือเอกสารที่ตรวจสอบ", // TH-REVIEW
     unknownRelease: "ไม่ทราบวันที่ปลด", // TH-REVIEW
     dueReviewNeeded: "ถึงวันที่ปลดแล้ว — ต้องตรวจสอบ", // TH-REVIEW
     released: "ปลดแล้ว", // TH-REVIEW
@@ -182,10 +207,19 @@ function flagText(hold: TreatmentHold, t: Record<string, string>): string {
   switch (hold.status) {
     case "active": return t.daysLeft.replace("{n}", String(hold.days_left ?? 0));
     case "unknown": return t.unknownRelease;
-    case "due_review": return t.dueReviewNeeded;
+    case "due_review":
+      return (hold.days_over ?? 0) > 0
+        ? t.daysPast.replace("{n}", String(hold.days_over))
+        : t.dueReviewNeeded;
     case "released": return t.released;
     default: return "";
   }
+}
+
+/** The item name, or plain words when the item was removed; never empty. */
+function itemText(hold: TreatmentHold, t: Record<string, string>): string {
+  if (!hold.asset_removed) return hold.asset_name;
+  return hold.asset_code ? t.itemRemoved.replace("{code}", hold.asset_code) : t.itemRemovedNoCode;
 }
 
 function formatSource(source: string): string {
@@ -217,7 +251,18 @@ const draftFrom = (hold: TreatmentHold): HoldDraft => ({
   note: hold.note ?? "",
 });
 
-type ReleaseState = { holdId: string; review_note: string; override_early: boolean };
+type ReleaseState = { holdId: string; review_note: string; override_early: boolean; reason: string; said_by: string };
+
+/** Early or undated releases need a chosen reason and who said so. */
+function releaseNeedsReason(hold: TreatmentHold): boolean {
+  return hold.release_date === null || hold.release_date > today();
+}
+
+function releaseIsEarly(hold: TreatmentHold): boolean {
+  return hold.release_date !== null && hold.release_date > today();
+}
+
+const REASON_OPTIONS = ["vet", "label", "emergency", "owner", "other"];
 
 function HoldFields({ t, draft, onChange }: {
   t: Record<string, string>; draft: HoldDraft; onChange: (d: HoldDraft) => void;
@@ -238,15 +283,30 @@ function HoldFields({ t, draft, onChange }: {
   );
 }
 
-function ReleaseBox({ t, state, onChange, onSubmit, busy }: {
+const REASON_WORDS: Record<string, string> = {
+  vet: "reasonVet", label: "reasonLabel", emergency: "reasonEmergency", owner: "reasonOwner", other: "reasonOther",
+};
+
+function ReleaseBox({ t, state, onChange, onSubmit, busy, needsReason, early }: {
   t: Record<string, string>; state: ReleaseState; onChange: (s: ReleaseState) => void;
-  onSubmit: () => void; busy: boolean;
+  onSubmit: () => void; busy: boolean; needsReason: boolean; early: boolean;
 }) {
   return (
     <div className="ui-form">
       <TextField label={t.reviewNote} value={state.review_note} onChange={(v) => onChange({ ...state, review_note: v })}
         hint={t.reviewNoteHint} required />
-      <CheckField label={t.overrideEarly} checked={state.override_early} onChange={(v) => onChange({ ...state, override_early: v })} />
+      {needsReason && (
+        <>
+          <SelectField label={t.releaseReason} value={state.reason} required
+            options={[{ value: "", label: "–" }, ...REASON_OPTIONS.map((code) => ({ value: code, label: t[REASON_WORDS[code]] }))]}
+            onChange={(v) => onChange({ ...state, reason: v })} />
+          <TextField label={t.saidBy} value={state.said_by} onChange={(v) => onChange({ ...state, said_by: v })}
+            hint={t.saidByHint} required />
+        </>
+      )}
+      {early && (
+        <CheckField label={t.overrideEarly} checked={state.override_early} onChange={(v) => onChange({ ...state, override_early: v })} />
+      )}
       <button type="button" className="btn small" disabled={busy} onClick={onSubmit}>{t.confirmRelease}</button>
     </div>
   );
@@ -305,7 +365,12 @@ export function ItemHolds({ assetId }: { assetId: string }) {
     try {
       await api(`/api/treatment-holds/${holdId}/release`, {
         method: "POST",
-        body: { review_note: release.review_note, override_early: release.override_early },
+        body: {
+          review_note: release.review_note,
+          override_early: release.override_early,
+          reason: release.reason || null,
+          said_by: release.said_by.trim() || null,
+        },
       });
       setRelease(null);
       holds.reload();
@@ -397,7 +462,7 @@ export function ItemHolds({ assetId }: { assetId: string }) {
                 {manager && hold.blocking && (
                   <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
                     <button type="button" className="btn small"
-                      onClick={() => { setRelease({ holdId: hold.id, review_note: "", override_early: false }); setEditing(null); }}>
+                      onClick={() => { setRelease({ holdId: hold.id, review_note: "", override_early: false, reason: "", said_by: "" }); setEditing(null); }}>
                       {t.release}
                     </button>
                     <button type="button" className="btn small secondary"
@@ -407,7 +472,8 @@ export function ItemHolds({ assetId }: { assetId: string }) {
                   </div>
                 )}
                 {release && release.holdId === hold.id && (
-                  <ReleaseBox t={t} state={release} onChange={setRelease} onSubmit={() => void submitRelease(hold.id)} busy={busy} />
+                  <ReleaseBox t={t} state={release} onChange={setRelease} onSubmit={() => void submitRelease(hold.id)} busy={busy}
+                    needsReason={releaseNeedsReason(hold)} early={releaseIsEarly(hold)} />
                 )}
                 {editing && editing.holdId === hold.id && (
                   <form className="ui-form" onSubmit={(e) => { e.preventDefault(); void saveEdit(hold.id, editing.draft); }}>
@@ -480,7 +546,12 @@ export function HoldsPage() {
     try {
       await api(`/api/treatment-holds/${holdId}/release`, {
         method: "POST",
-        body: { review_note: release.review_note, override_early: release.override_early },
+        body: {
+          review_note: release.review_note,
+          override_early: release.override_early,
+          reason: release.reason || null,
+          said_by: release.said_by.trim() || null,
+        },
       });
       setRelease(null);
       holds.reload();
@@ -496,12 +567,14 @@ export function HoldsPage() {
   const columns: DtColumn<TreatmentHold>[] = [
     {
       key: "item", label: t.item, sortValue: (h) => h.asset_name,
-      render: (h) => (
-        <>
-          <Link to={`/items/${h.asset_id}`}>{h.asset_name}</Link>{" "}
-          <span className="muted small">{h.asset_code}</span>
-        </>
-      ),
+      render: (h) => (h.asset_removed
+        ? <span className="muted">{itemText(h, t)}</span>
+        : (
+          <>
+            <Link to={`/items/${h.asset_id}`}>{h.asset_name}</Link>{" "}
+            <span className="muted small">{h.asset_code}</span>
+          </>
+        )),
     },
     { key: "product", label: t.product, render: (h) => h.product_name, sortValue: (h) => h.product_name },
     { key: "output", label: t.output, render: (h) => outputWord(h.output_type, t), sortValue: (h) => h.output_type },
@@ -525,7 +598,7 @@ export function HoldsPage() {
       render: (h) => (manager && h.blocking
         ? (
           <button type="button" className="btn small"
-            onClick={() => setRelease({ holdId: h.id, review_note: "", override_early: false })}>
+            onClick={() => setRelease({ holdId: h.id, review_note: "", override_early: false, reason: "", said_by: "" })}>
             {t.release}
           </button>
         )
@@ -535,7 +608,7 @@ export function HoldsPage() {
 
   return (
     <section>
-      <PageHeader title={t.holdsTitle} sub={t.holdsIntro} />
+      <PageHeader title={t.holdsTitle} sub={t.holdsIntro} actions={<HelpButton job="treat-goat" />} />
       {holds.error && <p className="error">{holds.error}</p>}
       {anyBlocking && <p className="error" role="alert">{t.blockedWarning}</p>}
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -572,7 +645,8 @@ export function HoldsPage() {
 
       {releaseHold && release && (
         <Card title={`${t.release}: ${releaseHold.product_name}`}>
-          <ReleaseBox t={t} state={release} onChange={setRelease} onSubmit={() => void submitRelease(releaseHold.id)} busy={busy} />
+          <ReleaseBox t={t} state={release} onChange={setRelease} onSubmit={() => void submitRelease(releaseHold.id)} busy={busy}
+            needsReason={releaseNeedsReason(releaseHold)} early={releaseIsEarly(releaseHold)} />
         </Card>
       )}
     </section>

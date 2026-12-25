@@ -6,6 +6,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.farmos.mobile.data.backup.BackupFolderWorker
 import com.farmos.mobile.data.backup.BackupWorker
 import java.time.Duration
 import java.time.LocalDateTime
@@ -32,6 +33,14 @@ object NotificationScheduler {
             PeriodicWorkRequestBuilder<BackupWorker>(1, TimeUnit.DAYS)
                 .setInitialDelay(6, TimeUnit.HOURS)
                 .build()
+        )
+
+        // A2.7 (G31) — weekly file in the farmer's chosen folder. KEEP keeps one chain; the
+        // worker itself skips a week when the newest file is younger than 7 days.
+        workManager.enqueueUniquePeriodicWork(
+            BackupFolderWorker.WORK_NAME,
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<BackupFolderWorker>(7, TimeUnit.DAYS).build()
         )
 
         // M2.5 — reminders and the morning summary are core features. Work names match

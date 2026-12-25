@@ -28,7 +28,7 @@ val activitiesForType: Map<AssetType, List<ActivityType>> = mapOf(
     ),
     AssetType.INVENTORY_ITEM to listOf(
         ActivityType.PURCHASE, ActivityType.INVENTORY_ADJUSTMENT, ActivityType.SPOILAGE,
-        ActivityType.NOTE
+        ActivityType.SALE, ActivityType.NOTE
     ),
     AssetType.FIELD to listOf(
         ActivityType.PLANT, ActivityType.WATER, ActivityType.FERTILIZE,

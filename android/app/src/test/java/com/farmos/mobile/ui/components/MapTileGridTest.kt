@@ -13,6 +13,13 @@ class MapTileGridTest {
     private val farm = MapCenter(13.756331, 100.501765)
 
     @Test
+    fun `no map layer uses an external tile provider`() {
+        // DATA_SOURCES.md in the Hub repo: OSM and Esri are not allowed for a sold,
+        // offline product, so the map is the farm's own drawing on a plain background.
+        assertTrue(MapLayer.entries.all { it.tileUrl == null })
+    }
+
+    @Test
     fun windowIsCenterOutCoversViewportAndRingExcludesVisible() {
         val w = tileWindow(farm, 16f, 1080, 1200, MapLayer.MAP)
         assertNotNull(w)

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { api, today, type Asset, type Log, type Quantity } from "../lib/api";
 import { fmtDate, itemName, Photo, PhotoInput } from "../lib/app";
-import { useEffect } from "react";
 import { useT } from "../lib/i18n";
 import { WorkSymbol, workKind, workWord } from "../ui/workSymbols";
 import { useTaskPanel } from "../ui/TaskPanel";
@@ -23,42 +22,9 @@ export function lowStock(assets: Asset[]): Asset[] {
   });
 }
 
-/** Weather from Open-Meteo, cached 30 minutes; silently absent without permission or network. */
+/** No external weather source (TMD requires account, prohibits commercial use). Shows nothing; local sensors only. */
 export function WeatherNow() {
-  const [wx, setWx] = useState<{ temp: number; at: number } | null>(null);
-  useEffect(() => {
-    const KEY = "farmeez.weather";
-    try {
-      const cached = JSON.parse(localStorage.getItem(KEY) ?? "null");
-      if (cached && Date.now() - cached.at < 30 * 60 * 1000) {
-        setWx(cached);
-        return;
-      }
-    } catch {
-      /* ignore a broken cache */
-    }
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const r = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current=temperature_2m&timezone=auto`,
-          );
-          const j = await r.json();
-          const value = { temp: Number(j.current?.temperature_2m), at: Date.now() };
-          if (Number.isFinite(value.temp)) {
-            setWx(value);
-            localStorage.setItem(KEY, JSON.stringify(value));
-          }
-        } catch {
-          /* offline: the page works without weather */
-        }
-      },
-      () => {},
-      { timeout: 8000, maximumAge: 10 * 60 * 1000 },
-    );
-  }, []);
-  return wx ? <> · {Math.round(wx.temp)}°C</> : null;
+  return null;
 }
 
 export function TaskCard({ task, areaLabel, onDone }: { task: Log; areaLabel: string; onDone?: () => void }) {

@@ -6,6 +6,7 @@ import { formatMoney } from "../lib/money";
 import { fmtQty, unitLabel } from "../lib/values";
 import { PeriodPicker, periodAround, addDays, type PeriodState } from "./moneyParts";
 import { showUndoToast } from "../ui/TaskPanel";
+import { HelpButton } from "../ui/HelpButton";
 import {
   Card, Chip, DataTable, DateField, EmptyState, FormActions, KpiTile, NumberField, PageHeader,
   SelectField, SidePanel, TextField, type DtColumn,
@@ -26,6 +27,8 @@ const S: Record<"en" | "th", Record<string, string>> = {
     cost: "Cost",
     day: "Day",
     excludedMoves: "{n} move(s) not counted (unit)",
+    expiresInDays: "expires in {n} days",
+    expiredDaysAgo: "{n} days out of date",
     item: "Item",
     itemName: "Item",
     low: "Low",
@@ -65,6 +68,8 @@ const S: Record<"en" | "th", Record<string, string>> = {
     cost: "ต้นทุน", // TH-REVIEW
     day: "วันที่", // TH-REVIEW
     excludedMoves: "{n} รายการเคลื่อนไหวไม่ได้นับ (หน่วย)", // TH-REVIEW
+    expiresInDays: "เหลืออีก {n} วัน", // TH-REVIEW
+    expiredDaysAgo: "หมดอายุแล้ว {n} วัน", // TH-REVIEW
     item: "รายการ", // TH-REVIEW
     itemName: "รายการ", // TH-REVIEW
     low: "ต่ำ", // TH-REVIEW
@@ -170,6 +175,7 @@ export function StockPage() {
   const [receiptPhoto, setReceiptPhoto] = useState<string>("");
   const clearReceipt = () => setReceiptPhoto("");
   const [err, setErr] = useState<string>();
+  const [sending, setSending] = useState(false);
   const asset = (id: string) => (assets.data ?? []).find((a) => a.id === id) ?? (allAssets.data ?? []).find((a) => a.id === id);
   const name = (id: string) => {
     const a = asset(id);
@@ -186,8 +192,13 @@ export function StockPage() {
   const itemUnit = (id: string) => String(invBlock(id).unit ?? "");
   const reasonWord = (code: string) => (l as Record<string, string>)[code] ?? code.replace(/_/g, " ");
   const low = (levels.data ?? []).filter((r) => r.low);
-  const levelValue = (r: StockLevel) => (r.stock_value != null ? Number(r.stock_value) : r.quantity * unitCost(r.item_asset_id));
-  const value = (levels.data ?? []).reduce((sum, r) => sum + levelValue(r), 0);
+  const levelValue = (r: StockLevel): number | null => {
+    if (r.stock_value != null) return Number(r.stock_value);
+    const cost = unitCost(r.item_asset_id);
+    return cost > 0 ? r.quantity * cost : null;
+  };
+  const value = (levels.data ?? []).reduce((sum, r) => sum + (levelValue(r) ?? 0), 0);
+  const withoutPrice = (levels.data ?? []).filter((r) => levelValue(r) == null).length;
   const places = placesLoad.data ?? [];
   const unitIsBag = /^bags?$/i.test(f.unit.trim());
 
@@ -245,20 +256,33 @@ export function StockPage() {
   const removeOf = (m: StockMove) => (
     <button type="button" className="btn secondary small" onClick={(e) => { e.stopPropagation(); void removeMove(m); }}>{l.remove}</button>
   );
+  const expiryOf = (id: string): string | null => {
+    const d = ((assets.data ?? []).find((a) => a.id === id)?.details ?? {}) as Record<string, unknown>;
+    const inv = (d.inventory ?? {}) as Record<string, unknown>;
+    const raw = inv.expiry_date ?? d.expiry_date;
+    return typeof raw === "string" && raw ? raw : null;
+  };
+  const expiryChip = (id: string) => {
+    const day = expiryOf(id);
+    if (!day) return null;
+    const days = Math.round((Date.parse(day) - Date.parse(today())) / 86400000);
+    if (days > 7) return <span className="hint">{day}</span>;
+    return <Chip tone={days < 0 ? "bad" : "warn"}>{days < 0 ? l.expiredDaysAgo.replace("{n}", String(-days)) : l.expiresInDays.replace("{n}", String(days))}</Chip>;
+  };
 
   const levelCols: DtColumn<StockLevel>[] = [
     { key: "item", label: l.itemName, render: (r) => <button type="button" className="link-btn stock-pick" onClick={() => setItem(r.item_asset_id)}>{name(r.item_asset_id)}</button>, sortValue: (r) => name(r.item_asset_id) },
     {
       key: "amount", label: l.quantity, sortValue: (r) => r.quantity,
-      render: (r) => <>{fmtQty(r.quantity, lang)} {unitLabel(r.unit, lang)} {r.low && <> <Chip tone="bad">{l.low}</Chip></>} {r.needs_count && <> <Chip tone="warn">{l.needsCount}</Chip></>} {(r.excluded_moves ?? 0) > 0 && <> <Chip tone="warn">{l.excludedMoves.replace("{n}", String(r.excluded_moves))}</Chip></>}</>,
+      render: (r) => <>{fmtQty(r.quantity, lang)} {unitLabel(r.unit, lang)} {r.low && <> <Chip tone="bad">{l.low}</Chip></>} {r.needs_count && <> <Chip tone="warn">{l.needsCount}</Chip></>} {(r.excluded_moves ?? 0) > 0 && <> <Chip tone="warn">{l.excludedMoves.replace("{n}", String(r.excluded_moves))}</Chip></>} {expiryChip(r.item_asset_id)}</>,
     },
     { key: "history", label: l.history, render: (r) => <StockLine steps={stepsOf(byItem.get(r.item_asset_id) ?? [])} from={addDays(today(), -90)} to={today()} minimum={r.minimum_stock} unit={r.unit} /> },
-    { key: "min", label: l.minimum, render: (r) => (r.minimum_stock == null ? "–" : fmtQty(r.minimum_stock, lang)), sortValue: (r) => r.minimum_stock ?? -1, align: "right" },
+    { key: "min", label: l.minimum, render: (r) => (r.minimum_stock == null ? <span className="hint">{l.noMinimumSet}</span> : fmtQty(r.minimum_stock, lang)), sortValue: (r) => r.minimum_stock ?? -1, align: "right" },
     {
       key: "avg", label: l.avgCost, align: "right", sortValue: (r) => Number(r.avg_unit_cost ?? 0),
       render: (r) => <>{r.avg_unit_cost != null ? `${formatMoney(r.avg_unit_cost)}/${unitLabel(r.unit, lang)}` : "–"} {(r.uncosted_moves ?? 0) > 0 && <> <Chip tone="warn">{l.uncostedCost.replace("{n}", String(r.uncosted_moves))}</Chip></>}</>,
     },
-    { key: "value", label: l.value, render: (r) => (r.stock_value == null && r.needs_count ? "–" : formatMoney(levelValue(r))), sortValue: levelValue, align: "right" },
+    { key: "value", label: l.value, render: (r) => (levelValue(r) == null ? "–" : formatMoney(levelValue(r) as number)), sortValue: (r) => levelValue(r) ?? -1, align: "right" },
   ];
   const moveCols: DtColumn<StockMove>[] = [
     { key: "day", label: l.day, render: (m) => fmtDate(m.day, lang), sortValue: (m) => m.day },
@@ -281,10 +305,13 @@ export function StockPage() {
     <section>
       <PageHeader
         title={l.stock}
-        actions={<button type="button" className="btn" onClick={() => { setMoveId(newId()); setOpen(true); }}>+ {l.addMove}</button>}
+        actions={<>
+          <HelpButton job="buy-feed" />
+          <button type="button" className="btn" onClick={() => { setMoveId(newId()); setOpen(true); }}>+ {l.addMove}</button>
+        </>}
       />
       <div className="ui-kpis">
-        <KpiTile label={l.stockValue} value={formatMoney(value)} />
+        <KpiTile label={l.stockValue} value={formatMoney(value)} note={withoutPrice ? l.itemsWithoutPrice.replace("{n}", String(withoutPrice)) : undefined} />
         <KpiTile label={l.lowStock} value={low.length} tone={low.length ? "bad" : undefined} note={low.length ? low.map((r) => name(r.item_asset_id)).join(", ") : undefined} />
       </div>
 
@@ -300,7 +327,7 @@ export function StockPage() {
                 <div className="stock-card" onClick={() => setItem(r.item_asset_id)}>
                   <b>{name(r.item_asset_id)}</b><strong className={r.low ? "stock-out" : ""}>{fmtQty(r.quantity, lang)} {unitLabel(r.unit, lang)}{r.low ? ` · ${l.low}` : ""}</strong>
                   <StockLine steps={stepsOf(byItem.get(r.item_asset_id) ?? [])} from={addDays(today(), -90)} to={today()} minimum={r.minimum_stock} unit={r.unit} />
-                  <span>{r.needs_count ? l.needsCount : formatMoney(levelValue(r))}</span>
+                  <span>{r.needs_count ? l.needsCount : levelValue(r) == null ? "–" : formatMoney(levelValue(r) as number)}</span>
                 </div>
               )} /></>}
       </Card>
@@ -351,19 +378,22 @@ export function StockPage() {
       {open && (
         <SidePanel title={l.addMove} onClose={() => setOpen(false)}>
           <form className="ui-form" onSubmit={async (e) => {
-            e.preventDefault(); setErr(undefined);
-            const level = (levels.data ?? []).find((r) => r.item_asset_id === f.item_asset_id);
-            if (Number(f.delta) < 0 && level && Math.abs(Number(f.delta)) > Number(level.quantity)) {
-              // Only the typed web form asks first; phone and feeding records are kept.
-              const ok = window.confirm(
-                l.overdrawConfirm
-                  .replace("{have}", fmtQty(level.quantity, lang))
-                  .replace("{use}", fmtQty(Math.abs(Number(f.delta)), lang))
-                  .replace("{unit}", unitLabel(level.unit, lang))
-              );
-              if (!ok) return;
-            }
+            e.preventDefault();
+            if (sending) return;
+            setSending(true);
+            setErr(undefined);
             try {
+              const level = (levels.data ?? []).find((r) => r.item_asset_id === f.item_asset_id);
+              if (Number(f.delta) < 0 && level && Math.abs(Number(f.delta)) > Number(level.quantity)) {
+                // Only the typed web form asks first; phone and feeding records are kept.
+                const ok = window.confirm(
+                  l.overdrawConfirm
+                    .replace("{have}", fmtQty(level.quantity, lang))
+                    .replace("{use}", fmtQty(Math.abs(Number(f.delta)), lang))
+                    .replace("{unit}", unitLabel(level.unit, lang))
+                );
+                if (!ok) return;
+              }
               await api("/api/stock/moves", { body: {
                 id: moveId,
                 item_asset_id: f.item_asset_id, delta: f.delta, unit: f.unit, reason: f.reason, day: f.day,
@@ -375,7 +405,7 @@ export function StockPage() {
               setReceiptPhoto("");
               levels.reload(); moves.reload(); setOpen(false);
               setMoveId(newId());
-            } catch (x) { setErr((x as Error).message); }
+            } catch (x) { setErr((x as Error).message); } finally { setSending(false); }
           }}>
             <SelectField label={l.item} value={f.item_asset_id} required onChange={(v) => {
               const u = itemUnit(v);
@@ -417,7 +447,7 @@ export function StockPage() {
               options={REASONS.map((r) => ({ value: r, label: reasonWord(r) }))} />
             <DateField label={l.day} value={f.day} onChange={(v) => setF({ ...f, day: v })} />
             {err && <p className="error">{err}</p>}
-            <FormActions onCancel={() => setOpen(false)} />
+            <FormActions busy={sending} onCancel={() => setOpen(false)} />
           </form>
         </SidePanel>
       )}

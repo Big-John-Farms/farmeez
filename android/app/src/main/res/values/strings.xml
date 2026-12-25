@@ -77,7 +77,6 @@
     <string name="alarm_point_do_lost">Oxygen reading lost</string>
     <string name="alarm_point_offline">Sensor offline</string>
     <string name="alarm_point_other">Alarm</string>
-    <string name="alarm_dismiss">Got it</string>
     <string name="settings_section_language">Language</string>
     <string name="language_english">English</string>
     <string name="language_thai">ไทย</string>
@@ -301,6 +300,9 @@
     <string name="field_area">Area</string>
     <string name="field_area_unit">Area unit</string>
     <string name="field_area_sqm">Sq m equivalent</string>
+    <string name="field_outline_area">About %1$s (%2$s m²) from the outline</string>
+    <string name="field_outline_use">Use this</string>
+    <string name="field_outline_estimate">An estimate from the drawn outline, not a land survey.</string>
     <string name="field_empty_title">No fields yet</string>
     <string name="field_empty_subtitle">Add your first field to track land area in Rai, Ngan, Sq Wa, or Sq m.</string>
     <string name="unit_sqm">Sq m</string>
@@ -387,6 +389,7 @@
     <string name="d5_less">Less</string>
     <string name="d5_more">More</string>
     <string name="task_start">Start task</string>
+    <string name="task_record_feed">Record feed</string>
     <string name="task_completed_at">Done at</string>
     <string name="task_status_completed">Done</string>
     <string name="task_complete_dialog_title">Mark done?</string>
@@ -483,6 +486,28 @@
     <string name="backup_saved">Backup copy saved</string>
     <string name="backup_import_error">Could not read backup: %1$s</string>
     <string name="backup_save_error">Could not save backup: %1$s</string>
+    <string name="backup_restore_checking">Checking the backup…</string>
+    <string name="backup_restore_contents">Inside: %1$d items, %2$d records. Made %3$s.</string>
+    <string name="backup_restore_zero_records">This backup has 0 records. Restoring it replaces everything with an empty backup.</string>
+    <string name="backup_restore_refused">This backup cannot be restored: %1$s</string>
+    <!-- G31: phone-only backup to a folder the farmer chooses (SD card, USB drive) -->
+    <string name="phone_backup_section">Phone backup</string>
+    <string name="phone_backup_hint">Choose a folder on this phone, an SD card or a USB drive. A new backup file is written there every week.</string>
+    <string name="phone_backup_no_folder">No folder chosen</string>
+    <string name="phone_backup_folder">Folder: %1$s</string>
+    <string name="phone_backup_choose_folder">Choose folder</string>
+    <string name="phone_backup_change_folder">Change folder</string>
+    <string name="phone_backup_now">Back up to folder now</string>
+    <string name="phone_backup_last">Last folder backup: %1$s</string>
+    <string name="phone_backup_never">No folder backup yet</string>
+    <string name="phone_backup_folder_chosen">Folder saved: %1$s</string>
+    <string name="phone_backup_folder_gone">The backup folder is gone or no longer allowed. Choose it again.</string>
+    <string name="phone_backup_unwritable">Could not write to this folder. Choose another folder.</string>
+    <string name="phone_backup_created">Backup saved in the folder</string>
+    <string name="phone_backup_failed">Folder backup failed: %1$s</string>
+    <string name="phone_backup_empty">No backup files in this folder yet</string>
+    <string name="notif_phone_backup_reminder">Phone backup is late</string>
+    <string name="notif_phone_backup_reminder_body">No backup to your folder for 7 days or more</string>
     <string name="notif_time_days">%1$dd ago</string>
 
     <!-- Step 21 — Reports (docs/02 §15) -->
@@ -547,7 +572,7 @@
     <string name="hub_not_now">Not now</string>
     <string name="demo_try">Try demo</string>
     <string name="demo_mode_title">Demo mode</string>
-    <string name="demo_mode_subtitle">Sample farm data only. Nothing connects to a Hub or the internet.</string>
+    <string name="demo_mode_subtitle">A week of sample farm work. Nothing connects to a Hub or the internet.</string>
     <string name="demo_section_title">Demo</string>
     <string name="demo_reset">Reset demo data</string>
     <string name="demo_exit">Exit demo and clear data</string>
@@ -559,6 +584,10 @@
     <string name="hub_pairing_title">Farmeez Hub</string>
     <string name="hub_pair_scan_hint">Open Farmeez Hub on the computer, then scan its QR code — no password needed</string>
     <string name="hub_pair_manual">Enter code manually</string>
+    <string name="hub_pair_switch_title">Switch to another Hub?</string>
+    <string name="hub_pair_switch_unsent">%1$d records have not been sent to the old Hub. If you switch, they are not sent to it, and the new Hub only receives what is still on this phone.</string>
+    <string name="hub_pair_switch_back">Go back</string>
+    <string name="hub_pair_switch_anyway">Switch to %1$s anyway</string>
     <string name="hub_pair_manual_title">Enter address and code</string>
     <string name="hub_pair_hub_address">Hub address (https://...)</string>
     <string name="hub_pair_code">Pairing code</string>
@@ -584,6 +613,7 @@
     <string name="hub_pair_signin_failed">Wrong username, password or pairing code</string>
     <string name="hub_pair_forbidden">This account cannot pair a phone</string>
     <string name="hub_pair_rate_limited">Too many attempts. Wait a minute and try again.</string>
+    <string name="hub_pair_demo_active">Leave the demo farm first. Demo mode never connects to a Hub.</string>
     <string name="hub_pair_failed">Pairing failed. Please try again.</string>
     <string name="hub_pair_try_again">Try again</string>
     <string name="hub_pair_scanning">Connecting to Hub…</string>
@@ -677,4 +707,126 @@
     <string name="workers_hub_subtitle">People, contact details, photos and pay</string>
     <string name="cash_photo_added">Bill photo added</string>
     <string name="money_worker_blocked">Money is for the farm owner or manager.</string>
+    <!-- G26: plain-word refusal sentences (the raw "code: detail" never reaches the screen) -->
+    <string name="refusal_already_done">This change was already done on the Hub.</string>
+    <string name="refusal_already_resolved">This change was already resolved on the Hub.</string>
+    <string name="refusal_cancelled">This change was canceled on the Hub.</string>
+    <string name="refusal_deleted">This record was deleted on the Hub.</string>
+    <string name="refusal_forbidden">This change is not allowed on the Hub.</string>
+    <string name="refusal_invalid_data">The Hub could not read this record.</string>
+    <string name="refusal_invalid_op">The Hub does not understand this change.</string>
+    <string name="refusal_not_found">The Hub no longer has this record.</string>
+    <string name="refusal_unknown_action">The Hub does not know this kind of change yet.</string>
+    <string name="refusal_unknown_entity">The Hub does not know this kind of record yet.</string>
+    <string name="refusal_unknown_ref">The Hub does not know one of the records in this change yet.</string>
+    <string name="refusal_code_reassigned">The label code of this record was already used on the Hub.</string>
+    <string name="refusal_conflict">The Hub kept its own version of this record.</string>
+    <string name="refusal_error">The Hub could not save this record.</string>
+    <string name="refusal_unknown">The Hub could not take this record.</string>
+    <!-- G22: hold and weighing sync refusal sentences -->
+    <string name="refusal_hold_shorter">The Hub kept the longer treatment hold date.</string>
+    <string name="refusal_hold_released">This treatment hold was already released on the Hub.</string>
+    <string name="refusal_asset_mismatch">This record belongs to a different item on the Hub.</string>
+    <string name="refusal_day_mismatch">This record belongs to a different day on the Hub.</string>
+    <string name="refusal_period_closed">This pay period is closed on the Hub. It will be sent later.</string>
+    <!-- G22: treatment holds on the phone ("do not sell until") -->
+    <string name="hold_section_title">Do not sell until</string>
+    <string name="hold_section_hint">Type the days from the medicine label. Leave it empty when the label does not say: the hold then stays "not yet".</string>
+    <string name="hold_product">Medicine or product</string>
+    <string name="hold_reason">Reason</string>
+    <string name="hold_output">What it affects</string>
+    <string name="hold_days">Days from the label</string>
+    <string name="hold_source">Where the days came from</string>
+    <string name="hold_note">Note</string>
+    <string name="hold_release_preview">Do not sell before %1$s</string>
+    <string name="hold_date_unknown_yet">No date yet: this hold stays until the Hub reviews it.</string>
+    <string name="hold_current">Holds on this item</string>
+    <string name="hold_extend">Make longer</string>
+    <string name="hold_extend_title">Make the hold longer</string>
+    <string name="hold_extend_hint">A phone can only make a hold longer. Releasing it is done on the Hub.</string>
+    <string name="hold_extend_released">This hold was released on the Hub. The phone cannot change it.</string>
+    <string name="hold_extend_unknown">The Hub has no date for this hold. The phone cannot add one.</string>
+    <string name="hold_extend_short">The new date is earlier than the current one.</string>
+    <string name="hold_pick_new_date">Pick the new date</string>
+    <string name="hold_unknown_date">No date yet</string>
+    <string name="hold_status_released">Released on the Hub</string>
+    <string name="hold_status_active">%1$d day(s) left</string>
+    <string name="hold_status_past">%1$d day(s) past the date</string>
+    <string name="hold_status_due">Date reached: check with the Hub</string>
+    <string name="hold_blocking_title">Do not sell yet</string>
+    <string name="hold_blocking_body">%1$s is under a treatment hold until %2$s.</string>
+    <string name="hold_blocking_body_unknown">%1$s is under a treatment hold with no known date.</string>
+    <string name="hold_blocking_question">Record this %1$s anyway?</string>
+    <string name="hold_record_anyway">Record anyway</string>
+    <string name="hold_output_meat">Meat</string>
+    <string name="hold_output_milk">Milk</string>
+    <string name="hold_output_eggs">Eggs</string>
+    <string name="hold_output_fish">Fish</string>
+    <string name="hold_output_slaughter">Slaughter</string>
+    <string name="hold_output_treatment">Treatment</string>
+    <string name="hold_output_other">Other</string>
+    <string name="hold_error_asset">Choose the item first.</string>
+    <string name="hold_error_product">Type the medicine or product name.</string>
+    <string name="hold_error_reason">Type the reason.</string>
+    <string name="hold_error_output">Choose what the hold affects.</string>
+    <string name="hold_error_treated">The treatment date is missing.</string>
+    <string name="hold_error_days">Type the days as a whole number.</string>
+    <string name="hold_error_date">The release date is not a real date.</string>
+    <string name="hold_error_release_before_treated">The release date is before the treatment date.</string>
+    <string name="hold_error_source">Say where the days came from (label, vet).</string>
+    <string name="hold_error_note">The note is too long.</string>
+    <string name="hold_error_not_found">This hold is no longer on the phone.</string>
+    <string name="hold_error_exists">This hold was already saved with other details.</string>
+
+    <!-- G23 weighing samples (SRP A2.3) -->
+    <string name="weigh_section_title">Weighing</string>
+    <string name="weigh_section_hint">Enter how many animals you weighed and their total weight. The average is worked out for you.</string>
+    <string name="weigh_animals">Number of animals</string>
+    <string name="weigh_total_weight">Total weight</string>
+    <string name="weigh_unit">Unit</string>
+    <string name="weigh_unit_hint">For example kg, g or another unit.</string>
+    <string name="weigh_average_preview">Average: %1$s %2$s</string>
+    <string name="weigh_average_hint">Enter the number of animals and the total weight to see the average.</string>
+    <string name="weigh_growth_title">Growth line</string>
+    <string name="weigh_growth_latest">Latest average: %1$s %2$s on %3$s</string>
+    <string name="weigh_growth_change">Change since first weighing: %1$s %2$s</string>
+    <string name="weigh_growth_previous">Previous weighings</string>
+    <string name="weigh_growth_point">%1$s: %2$s %3$s average</string>
+    <string name="weigh_growth_counts">%1$d animals · %2$s %3$s total</string>
+    <string name="weigh_error_asset">Choose the item first.</string>
+    <string name="weigh_error_day">Choose a valid date.</string>
+    <string name="weigh_error_count_missing">Type the number of animals weighed.</string>
+    <string name="weigh_error_count">The number of animals must be a whole number above zero.</string>
+    <string name="weigh_error_count_large">That number of animals is too large.</string>
+    <string name="weigh_error_total_missing">Type the total weight.</string>
+    <string name="weigh_error_total">The total weight must be a number above zero.</string>
+    <string name="weigh_error_total_small">The total weight is too small. The smallest step is 0.001.</string>
+    <string name="weigh_error_total_large">The total weight is too large.</string>
+    <string name="weigh_error_unit_missing">Type the unit, for example kg or g.</string>
+    <string name="weigh_error_unit_long">The unit is too long.</string>
+    <string name="weigh_error_note_long">The note is too long.</string>
+    <string name="weigh_error_exists">This weighing was already saved with other numbers.</string>
+    <!-- G24: harvest and simple sale -->
+    <string name="activity_sale_quantity">Quantity sold</string>
+    <string name="activity_sale_money">Money received (THB)</string>
+    <string name="activity_save_sale_quantity">Enter how much you sold (more than zero).</string>
+    <string name="activity_save_sale_money">Enter the money received (more than zero).</string>
+    <string name="activity_save_sale_stock_missing">This stock item is missing its stock details.</string>
+    <string name="activity_save_sale_unit_mismatch">The sale unit does not match the stock item. Change the unit or the item.</string>
+    <string name="activity_save_sale_animal_missing">This animal is missing its animal details.</string>
+    <string name="activity_save_sale_whole_heads">Enter a whole number of animals.</string>
+    <string name="activity_save_sale_one_animal">Sell one animal at a time.</string>
+    <string name="sale_oversell_title">Sell anyway?</string>
+    <string name="sale_oversell_stock_body">Only %1$s %2$s in stock. Sell %3$s anyway?</string>
+    <string name="sale_oversell_heads_body">Only %1$d animals in this group. Sell %2$d anyway?</string>
+    <string name="sale_oversell_confirm">Sell anyway</string>
+
+    <!-- G32: pictures, listen, large text, screen reader -->
+    <string name="task_listen">Listen</string>
+    <string name="photos_view">View photo</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+
+    <!-- G33: tablet two panels -->
+    <string name="two_pane_choose_job">Choose a job to see its details</string>
 </resources>

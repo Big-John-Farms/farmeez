@@ -125,17 +125,17 @@ def list_jobs(include_secrets: bool = False) -> list[dict]:
 
 def _checksum_files(folder: Path) -> list[dict]:
     result: list[dict] = []
-    if folder.is_dir():
-        for path in sorted(folder.glob(f"{backups.PREFIX}*.tar.gz"), reverse=True):
-            stat = path.stat()
-            result.append(
-                {
-                    "name": path.name,
-                    "size": stat.st_size,
-                    "modified_at": datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(),
-                    "sha256": archive.sha256_file(path),
-                }
-            )
+    for path in backups.backup_files(folder):
+        stat = path.stat()
+        result.append(
+            {
+                "name": path.name,
+                "size": stat.st_size,
+                "modified_at": datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(),
+                "sha256": archive.sha256_file(path),
+                "encrypted": path.name.endswith(archive.ENC_SUFFIX),
+            }
+        )
     return result
 
 
@@ -159,8 +159,9 @@ async def inventory() -> dict:
     last_good = cfg.get("_last_good_backup")
     age_hours = None
     if last_good and last_good.get("at"):
-        age_hours = round(
-            (datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1
+        age_hours = max(
+            0.0,
+            round((datetime.now(UTC) - datetime.fromisoformat(last_good["at"])).total_seconds() / 3600, 1),
         )
     stale = bool(cfg.get("backup_enabled", True)) and (age_hours is None or age_hours > 48)
     writable = _backup_folder_writable(folder)
@@ -222,11 +223,11 @@ async def inventory() -> dict:
 
 def _resolve_backup_path(folder: Path, filename: str | None) -> Path:
     if filename:
-        if Path(filename).name != filename or not filename.endswith(".tar.gz"):
+        if not backups.is_backup_filename(filename):
             raise RestoreRequestError("invalid backup file")
         path = folder / filename
     else:
-        files = sorted(folder.glob(f"{backups.PREFIX}*.tar.gz"), reverse=True)
+        files = backups.backup_files(folder)
         if not files:
             raise FileNotFoundError("no backup files")
         path = files[0]
@@ -249,14 +250,24 @@ async def _counts_for_tables(dest_url: str) -> dict:
         await conn.close()
 
 
-async def prepare(filename: str | None, username: str, secret: str) -> dict:
-    """Run all restore checks into an isolated target; live data stays untouched."""
+async def prepare(
+    filename: str | None,
+    username: str,
+    secret: str,
+    backup_password: str | None = None,
+) -> dict:
+    """Run all restore checks into an isolated target; live data stays untouched.
+
+    A password-locked archive is authenticated and unpacked into the isolated
+    staging folder first; a wrong password, cut file or changed byte fails
+    before a safety copy, target database or restore job exists.
+    """
     cur_settings = get_settings()
     job_id = uuid.uuid4().hex[:12]
     stage = _stage_dir(job_id)
     target_db = f"farmeez_restore_{job_id}"
     started = datetime.now(UTC)
-    result: dict = {"at": started.isoformat(), "ok": False, "checks": [], "job_id": None}
+    result: dict = {"at": started.isoformat(), "ok": False, "checks": [], "job_id": None, "encrypted": False}
     created = False
     keep_stage = False
     try:
@@ -264,15 +275,10 @@ async def prepare(filename: str | None, username: str, secret: str) -> dict:
             cfg = await settings_store.get_all(session)
         folder = backups.backup_folder(cfg["backup_subdir"])
         path = _resolve_backup_path(folder, filename)
-        # Take a safety copy of the live Hub before anything else.
-        async with SessionLocal() as session:
-            safety = await backups.run_backup(session)
-        result["safety_copy"] = safety
-        if not safety.get("ok"):
-            raise RuntimeError("safety backup failed: " + str(safety.get("error") or "unknown error"))
-        info = await asyncio.to_thread(archive.inspect_and_extract, path, stage)
+        info = await asyncio.to_thread(archive.inspect_and_extract, path, stage, backup_password)
         result["archive"] = info["archive"]
         result["space"] = info["space"]
+        result["encrypted"] = info["encrypted"]
         manifest = info["manifest"]
         if manifest is not None:
             result["manifest"] = {
@@ -283,6 +289,12 @@ async def prepare(filename: str | None, username: str, secret: str) -> dict:
                 "schema": manifest["database"]["migrations"],
                 "photos": manifest["photos_summary"],
             }
+        # Take a safety copy of the live Hub only after the archive was accepted.
+        async with SessionLocal() as session:
+            safety = await backups.run_backup(session)
+        result["safety_copy"] = safety
+        if not safety.get("ok"):
+            raise RuntimeError("safety backup failed: " + str(safety.get("error") or "unknown error"))
         current_snapshot = await archive.db_snapshot()
         dest_url = await backups.restore_to_database(info["dump_path"], target_db)
         created = True
@@ -316,6 +328,7 @@ async def prepare(filename: str | None, username: str, secret: str) -> dict:
                 "id": job_id,
                 "status": "prepared",
                 "file": path.name,
+                "encrypted": info["encrypted"],
                 "created_at": started.isoformat(),
                 "archive": info["archive"],
                 "manifest": result.get("manifest"),
@@ -339,13 +352,16 @@ async def prepare(filename: str | None, username: str, secret: str) -> dict:
         raise
     except (archive.ArchiveError, ValueError, FileNotFoundError) as exc:
         message = str(exc)
+        for hidden in (backup_password, secret):
+            if hidden:
+                message = message.replace(str(hidden), "***")
         result["error"] = message[:300]
         result["checks"] = [{"id": "archive", "ok": False, "detail": message[:300]}]
     except Exception as exc:  # noqa: BLE001 - report every failure to the admin screen
         message = str(exc)
-        password = make_url(get_settings().database_url).password
-        if password:
-            message = message.replace(str(password), "***")
+        for hidden in (make_url(get_settings().database_url).password, backup_password, secret):
+            if hidden:
+                message = message.replace(str(hidden), "***")
         log.exception("restore prepare failed")
         result["error"] = message[:300]
         result["checks"] = [{"id": "prepare", "ok": False, "detail": message[:300]}]

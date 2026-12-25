@@ -4,7 +4,6 @@ import inspect
 import io
 import json
 import uuid
-from pathlib import Path
 from typing import Annotated
 
 from datetime import datetime
@@ -20,7 +19,7 @@ from ..models import Area, Asset, CashEntry, Log, Photo, log_assets
 from ..schemas import AreaIn, AreaOut, AssetIn, AssetOut, AssetUpdate, LogOut
 from ..extensions import hooks
 import segno
-from ..services import events, labels, pairing, privacy, settings_store
+from ..services import events, example_farm, labels, pairing, privacy, settings_store, species as species_service
 from ..services.photos import PhotoError, photo_file, save_photo
 from .logs import log_out
 
@@ -35,26 +34,15 @@ def _asset_out(asset: Asset, user) -> AssetOut:
 
 
 # C3: basic read-only care list in core, so the item care card works without extensions.
-_CARE_SPECIES = Path(__file__).resolve().parents[1] / "data" / "species_care.json"
-
-
 @router.get("/care/species")
 async def care_species(_: CurrentUser) -> list[dict]:
-    rows = json.loads(_CARE_SPECIES.read_text(encoding="utf-8"))
-    return [
-        {
-            "key": r["key"],
-            "type": str(r.get("type", "")).lower(),
-            "species_en": r.get("speciesEn", ""),
-            "species_th": r.get("speciesTh", ""),
-            "aliases": list(r.get("aliases") or []),
-            "growing_days": int(r.get("growingDays") or 0),
-            "gestation_days": int(r.get("gestationDays") or 0),
-            "care_en": r.get("careEn", ""),
-            "care_th": r.get("careTh", ""),
-        }
-        for r in rows
-    ]
+    return species_service.species_rows()
+
+
+@router.get("/setup/species")
+async def setup_species() -> list[dict]:
+    """Core species list for the first-run wizard, readable before setup."""
+    return species_service.species_rows()
 
 
 # ── Areas ──────────────────────────────────────────────────────────────────
@@ -64,6 +52,20 @@ async def care_species(_: CurrentUser) -> list[dict]:
 async def list_areas(_: CurrentUser) -> list[Area]:
     async with SessionLocal() as session:
         return list((await session.execute(select(Area).order_by(Area.name))).scalars())
+
+
+@router.post("/example-farm", status_code=201)
+async def create_example_farm(actor: Manager) -> dict:
+    """Labeled sample data for a first run; a second press adds nothing."""
+    async with SessionLocal() as session:
+        return await example_farm.create_example_farm(session, actor)
+
+
+@router.delete("/example-farm")
+async def remove_example_farm(actor: Manager) -> dict:
+    """Remove only the labeled example rows; real records are untouched."""
+    async with SessionLocal() as session:
+        return await example_farm.remove_example_farm(session, actor)
 
 
 @router.post("/areas", response_model=AreaOut, status_code=201)

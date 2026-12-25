@@ -318,3 +318,10 @@ async def test_free_money_forecast_and_noop_edit(client, owner):
         assert r.status_code == 200 and r.json()["edited"] is True
     finally:
         await client.put("/api/settings", headers=owner, json={"cash_opening_balance": before})
+
+
+def test_reminder_minutes_keeps_a_saved_zero():
+    """0 means "at the due time"; only an unset value means 30."""
+    assert task_svc.reminder_minutes(0) == 0
+    assert task_svc.reminder_minutes(None) == 30
+    assert task_svc.reminder_minutes(15) == 15

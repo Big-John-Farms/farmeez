@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from .models import ASSET_TYPES, LOG_TYPES
-from .services import alarms
+from .services import alarms, species as species_service
 
 AssetType = Literal[ASSET_TYPES]  # type: ignore[valid-type]
 LogType = Literal[LOG_TYPES]  # type: ignore[valid-type]
@@ -47,6 +47,7 @@ class SettingsUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     farm_name: str | None = Field(default=None, min_length=1, max_length=128)
+    species_kept: list[str] | None = Field(default=None, max_length=64)
     farm_lat: float | None = Field(default=None, ge=-90, le=90)
     farm_lng: float | None = Field(default=None, ge=-180, le=180)
     default_lang: Lang | None = None
@@ -64,7 +65,7 @@ class SettingsUpdate(BaseModel):
     frigate_topic_prefix: str | None = Field(default=None, min_length=1, max_length=64)
     frigate_url: str | None = Field(default=None, max_length=255)
     work_by_person: bool | None = None
-    board_screens: list[Literal["farm", "power", "animals", "cameras"]] | None = Field(default=None, min_length=1, max_length=4)
+    board_screens: list[Literal["farm", "power", "animals", "cameras", "map", "work", "crops"]] | None = Field(default=None, min_length=1, max_length=7)
     board_seconds: int | None = Field(default=None, ge=5, le=120)
     board_hide_names: bool | None = None
     board_night_dim: bool | None = None
@@ -72,6 +73,21 @@ class SettingsUpdate(BaseModel):
     # M2.5: reminders and simple cash book.
     reminder_minutes_before: int | None = Field(default=None, ge=0, le=1440)
     cash_opening_balance: float | None = None
+
+    @field_validator("species_kept")
+    @classmethod
+    def _clean_species_kept(cls, v):
+        if v is None:
+            return v
+        known = species_service.species_keys()
+        out: list[str] = []
+        for key in v:
+            key = key.strip().lower()
+            if key not in known:
+                raise ValueError("unknown species")
+            if key not in out:
+                out.append(key)
+        return out
 
     @field_validator("default_theme", mode="before")
     @classmethod
@@ -264,10 +280,15 @@ class ConflictResolveIn(BaseModel):
     resolution: Literal["keep_server", "use_client"]
 
 
+class BackupRunIn(BaseModel):
+    password: str | None = Field(default=None, max_length=256)
+
+
 class RestoreCheckIn(BaseModel):
     file: str | None = Field(default=None, max_length=255)
     username: str | None = Field(default=None, max_length=64)
     secret: str | None = Field(default=None, max_length=256)
+    backup_password: str | None = Field(default=None, max_length=256)
 
 
 class RestorePrepareIn(RestoreCheckIn):
@@ -585,6 +606,17 @@ class DeviceOut(ORM):
     points: list
     last_seen: datetime | None
     online: bool
+    login_username: str | None = None
+    login_created_at: datetime | None = None
+
+
+class SensorLoginOut(BaseModel):
+    """The one-time password response; the password is never stored or shown again."""
+
+    serial: str
+    username: str
+    password: str
+    topic: str
 
 
 class DeviceUpdate(BaseModel):
@@ -697,6 +729,9 @@ class TreatmentHoldUpdate(BaseModel):
 class TreatmentHoldReleaseIn(BaseModel):
     review_note: str = Field(min_length=3, max_length=1000)
     override_early: bool = False
+    # Needed when the release is early or the hold has no documented date.
+    reason: str | None = Field(default=None, max_length=64)
+    said_by: str | None = Field(default=None, max_length=200)
 
 
 class TreatmentHoldOut(BaseModel):
@@ -704,6 +739,7 @@ class TreatmentHoldOut(BaseModel):
     asset_id: uuid.UUID
     asset_name: str = ""
     asset_code: str = ""
+    asset_removed: bool = False
     product_name: str
     reason: str
     treated_on: date
@@ -718,6 +754,7 @@ class TreatmentHoldOut(BaseModel):
     blocking: bool
     needs_review: bool
     days_left: int | None = None
+    days_over: int | None = None
     created_at: datetime | None = None
 
 
@@ -799,7 +836,7 @@ class StockLevelOut(BaseModel):
 
 # ── Harvest and sales (B1.1/S4) ───────────────
 class HarvestIn(BaseModel):
-    id: uuid.UUID | None = None  # sender-made id: a retry with the same id returns the first record
+    id: uuid.UUID | None = None  # sender-made id: required for a new credit; a retry with the same id returns the first record
     asset_id: uuid.UUID | None = None
     log_id: uuid.UUID | None = None
     product_name: str = Field(min_length=1, max_length=128)
@@ -829,6 +866,7 @@ class HarvestOut(BaseModel):
     quantity: Decimal
     sold_quantity: Decimal = Decimal("0")
     remaining_quantity: Decimal = Decimal("0")
+    amount_known: bool = True  # False when the harvest record has no recorded amount for this unit
     day: date
     note: str | None = None
     created_at: datetime | None = None

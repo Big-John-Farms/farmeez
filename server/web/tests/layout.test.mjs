@@ -12,7 +12,10 @@ const ROUTES = ["/", "/items", "/animals", "/crops", "/places", "/map", "/calend
   "/tasks/day-sheet", "/sensors", "/settings", "/conflicts", "/board", "/stock", "/money",
   "/people", "/reports", "/schedules", "/care", "/audit"];
 
-test("390px pages: no sideways scroll, no cut tables, touch targets >= 44px", { skip: !HUB || !CHROME, timeout: 300000 }, async () => {
+// 390 is the phone, 1024 the tablet, 1440 the desk screen (the sweep asks for all three).
+const WIDTHS = [390, 1024, 1440];
+
+test("pages at 390, 1024 and 1440: no sideways scroll, no cut tables, touch targets >= 44px", { skip: !HUB || !CHROME, timeout: 900000 }, async () => {
   const login = await fetch(HUB + "/api/auth/login", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username: USER, password: PASS }),
@@ -29,10 +32,11 @@ test("390px pages: no sideways scroll, no cut tables, touch targets >= 44px", { 
   for (const a of assets) if (!types.has(a.type)) { types.add(a.type); paths.add(`/items/${a.id}`); }
 
   const browser = await chromium.launch({ executablePath: CHROME, args: ["--no-sandbox"] });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const failures = [];
+  for (const width of WIDTHS) {
+  const ctx = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } });
   await ctx.addInitScript((t) => localStorage.setItem("farmeez.token", t), token);
   const page = await ctx.newPage();
-  const failures = [];
   for (const path of paths) {
     await page.goto(HUB + path, { waitUntil: "load", timeout: 60000 });
     await page.waitForTimeout(1200);
@@ -55,9 +59,12 @@ test("390px pages: no sideways scroll, no cut tables, touch targets >= 44px", { 
       }
       return { overflow, tables, small: [...new Set(small)].slice(0, 10) };
     });
-    if (out.overflow > 1) failures.push(`${path}: horizontal overflow ${out.overflow}px`);
-    for (const t of out.tables) failures.push(`${path}: cut table ${t}`);
-    for (const s of out.small) failures.push(`${path}: small target ${s}`);
+    if (out.overflow > 1) failures.push(`${width} ${path}: horizontal overflow ${out.overflow}px`);
+    for (const t of out.tables) failures.push(`${width} ${path}: cut table ${t}`);
+    // The 44 px rule is for fingers; a 1440 desk screen uses a mouse.
+    if (width <= 1024) for (const s of out.small) failures.push(`${width} ${path}: small target ${s}`);
+  }
+  await ctx.close();
   }
   await browser.close();
   assert.deepEqual(failures, []);

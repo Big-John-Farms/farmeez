@@ -296,9 +296,11 @@ class SyncEngine(
     private suspend fun pushOutbox(conn: SyncConnection) {
         var queue = coalescePendingOps(backend.pendingOps())
         val deferred = mutableListOf<PendingSyncOp>()
+        var transientRetried = false
         while (queue.isNotEmpty()) {
             var current = queue
             deferred.clear()
+            val transient = mutableSetOf<String>()
             var progress = false
             while (current.isNotEmpty()) {
                 val batch = current.take(MAX_PUSH_OPS)
@@ -332,9 +334,26 @@ class SyncEngine(
                             progress = true
                         }
                         "rejected" -> {
-                            if (result.error?.code == "unknown_ref") {
+                            val code = result.error?.code
+                            if (code == "unknown_ref" || code == "period_closed") {
                                 deferred.add(op)
+                                if (code == "period_closed") transient.add(op.opId)
                             } else {
+                                // H15/G22: a refused hold or weighing may carry the stored Hub
+                                // record so the phone shows the real state (for example a hold
+                                // released on the Hub). Apply it without marking the op sent.
+                                if (result.record != null) {
+                                    backend.applyPushSuccess(
+                                        opIds = emptyList(),
+                                        entity = op.entity,
+                                        entityId = op.entityId,
+                                        action = op.action,
+                                        status = result.status,
+                                        rev = result.rev,
+                                        record = result.record
+                                    )
+                                    result.rev?.let { backend.refreshBaseRevs(op.entity, op.entityId, it) }
+                                }
                                 backend.markOpsFailed(
                                     op.sourceOpIds,
                                     result.error?.let { "${it.code}: ${it.detail ?: ""}" } ?: "rejected"
@@ -347,36 +366,61 @@ class SyncEngine(
             }
             if (deferred.isEmpty()) break
             if (!progress) {
-                deferred.forEach { backend.markOpsFailed(it.sourceOpIds, "unknown_ref: dependency was not applied") }
-                break
+                // Without progress in this pass the deferred ops can never run
+                // now; fail them, except transient rejections (e.g. period_closed),
+                // which are retried on the next cycle.
+                deferred.filterNot { it.opId in transient }.forEach {
+                    backend.markOpsFailed(it.sourceOpIds, "unknown_ref: dependency was not applied")
+                }
             }
-            queue = deferred.toList()
+            val retry = if (progress) deferred else deferred.filter { it.opId in transient }
+            if (retry.isEmpty()) break
+            // a transient rejection (period_closed) with no progress this
+            // pass is retried at most once more inside this run; after that the
+            // record stays pending and is pushed again on the next sync, once
+            // the pay period has reopened. Without this bound a closed period
+            // would loop forever inside one run.
+            if (!progress && retry.all { it.opId in transient }) {
+                if (transientRetried) break
+                transientRetried = true
+            }
+            queue = retry.toList()
         }
     }
 
     private suspend fun pullChanges(conn: SyncConnection): Boolean {
-        var since = backend.cursor()
-        var pages = 0
+        var restarts = 0
         while (true) {
-            val page = conn.api.pull(since, PULL_LIMIT)
-            val pageEpoch = page.syncEpoch
-            if (pageEpoch != null) {
-                val stored = backend.syncEpoch()
-                if (stored == null) {
-                    backend.storeSyncEpoch(pageEpoch)
-                } else if (stored != pageEpoch) {
-                    backend.onSyncEpochChanged(pageEpoch)
-                    return false
+            var since = backend.cursor()
+            var pages = 0
+            var restart = false
+            while (true) {
+                val page = conn.api.pull(since, PULL_LIMIT)
+                val pageEpoch = page.syncEpoch
+                if (pageEpoch != null) {
+                    val stored = backend.syncEpoch()
+                    if (stored == null) {
+                        backend.storeSyncEpoch(pageEpoch)
+                    } else if (stored != pageEpoch) {
+                        // The epoch changed in the middle of this pull: earlier pages were
+                        // applied from the old epoch. Reset and pull again from the
+                        // beginning ONCE; a second change gives up (the next sync retries).
+                        backend.onSyncEpochChanged(pageEpoch)
+                        if (restarts >= 1) return false
+                        restarts++
+                        restart = true
+                        break
+                    }
                 }
+                backend.applyPullPage(page.changes, page.nextSince)
+                if (!page.hasMore) break
+                if (page.nextSince <= since && pages > 0) break
+                since = page.nextSince
+                pages++
+                if (pages > MAX_PULL_PAGES) break
             }
-            backend.applyPullPage(page.changes, page.nextSince)
-            if (!page.hasMore) break
-            if (page.nextSince <= since && pages > 0) break
-            since = page.nextSince
-            pages++
-            if (pages > MAX_PULL_PAGES) break
+            if (!restart) return true
         }
-        return true
     }
 
     companion object {

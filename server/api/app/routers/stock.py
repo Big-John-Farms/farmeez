@@ -113,9 +113,10 @@ async def restore_move(move_id: uuid.UUID, actor: Manager) -> StockMove:
         if move is None or move.deleted_at is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such removed stock move")
         before = {"deleted_at": move.deleted_at.isoformat()}
+        previous_deleted_at = move.deleted_at
         move.deleted_at = None
         await session.flush()
-        await purchase_cash.follow_move_removal(session, move)
+        await purchase_cash.follow_move_removal(session, move, previous_deleted_at=previous_deleted_at)
         _asset, alert = await stock_svc.recalculate_item(session, move.item_asset_id)
         await audit_svc.write(
             session, actor, "stock_move", str(move.id), "restore", before=before,

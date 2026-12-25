@@ -18,6 +18,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models import Alert, Asset, log_assets
+from .farm_day import farm_day, farm_today
 from .scheduler import local_today
 
 from ..models import TreatmentHold
@@ -25,26 +26,57 @@ from . import idempotency as idem
 
 BLOCKING_LOG_TYPES = {"sale", "slaughter", "harvest"}
 
+# A chosen reason is kept for a release that is early or has no documented date.
+RELEASE_REASONS = {
+    "vet": "vet said it is safe",
+    "label": "the label gives a shorter time",
+    "emergency": "emergency",
+    "owner": "the owner decided after reading the label",
+    "other": "other reason",
+}
+
 
 def hold_state(hold: TreatmentHold, today=None) -> dict:
     today = today or local_today()
     if hold.released_at is not None:
-        return {"status": "released", "blocking": False, "needs_review": False, "days_left": None}
+        return {
+            "status": "released", "blocking": False, "needs_review": False,
+            "days_left": None, "days_over": None,
+        }
     if hold.release_date is None:
-        return {"status": "unknown", "blocking": True, "needs_review": True, "days_left": None}
+        return {
+            "status": "unknown", "blocking": True, "needs_review": True,
+            "days_left": None, "days_over": None,
+        }
     days = (hold.release_date - today).days
     if days > 0:
-        return {"status": "active", "blocking": True, "needs_review": False, "days_left": days}
-    return {"status": "due_review", "blocking": True, "needs_review": True, "days_left": 0}
+        return {
+            "status": "active", "blocking": True, "needs_review": False,
+            "days_left": days, "days_over": 0,
+        }
+    # Due today or overdue: days_left stays 0 for older clients, days_over says
+    # how long it has been past the documented date.
+    return {
+        "status": "due_review", "blocking": True, "needs_review": True,
+        "days_left": 0, "days_over": -days,
+    }
 
 
 def hold_out(hold: TreatmentHold, asset: Asset | None = None, today=None) -> dict:
     state = hold_state(hold, today)
+    removed = asset is None or asset.deleted_at is not None
+    code = asset.code if asset is not None else ""
+    if removed:
+        # A missing or removed item never shows as an empty name.
+        name = f"Item removed ({code})" if code else "Item removed"
+    else:
+        name = asset.name
     return {
         "id": hold.id,
         "asset_id": hold.asset_id,
-        "asset_name": asset.name if asset else "",
-        "asset_code": asset.code if asset else "",
+        "asset_name": name,
+        "asset_code": code,
+        "asset_removed": removed,
         "product_name": hold.product_name,
         "reason": hold.reason,
         "treated_on": hold.treated_on,
@@ -83,9 +115,8 @@ def _validate_dates(treated_on, release_date) -> None:
         )
 
 
-async def create_hold(session: AsyncSession, body, actor) -> tuple[TreatmentHold, Asset]:
-    await lock_assets(session, [body.asset_id])
-    asset = await _asset(session, body.asset_id)
+def clean_hold_body(body) -> dict:
+    """Validate and trim a hold request (shared by the Hub API and phone sync)."""
     _validate_dates(body.treated_on, body.release_date)
     clean = {
         "product_name": body.product_name.strip(),
@@ -94,6 +125,19 @@ async def create_hold(session: AsyncSession, body, actor) -> tuple[TreatmentHold
         "release_source": body.release_source.strip(),
         "note": (body.note or "").strip() or None,
     }
+    if not clean["product_name"] or not clean["reason"] or not clean["output_type"] or not clean["release_source"]:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "required treatment hold field is empty")
+    if len(clean["release_source"]) < 2:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "release_source is too short (min 2)")
+    if len(clean["release_source"]) > 1000:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "release_source is too long (max 1000)")
+    return clean
+
+
+async def create_hold(session: AsyncSession, body, actor) -> tuple[TreatmentHold, Asset]:
+    await lock_assets(session, [body.asset_id])
+    asset = await _asset(session, body.asset_id)
+    clean = clean_hold_body(body)
     await idem.lock_id(session, "treatment_hold", body.id)
     if body.id is not None:
         existing = await session.get(TreatmentHold, body.id)
@@ -114,17 +158,15 @@ async def create_hold(session: AsyncSession, body, actor) -> tuple[TreatmentHold
     hold = TreatmentHold(
         id=body.id or uuid.uuid4(),
         asset_id=body.asset_id,
-        product_name=body.product_name.strip(),
-        reason=body.reason.strip(),
+        product_name=clean["product_name"],
+        reason=clean["reason"],
         treated_on=body.treated_on,
-        output_type=body.output_type.strip(),
+        output_type=clean["output_type"],
         release_date=body.release_date,
-        release_source=body.release_source.strip(),
-        note=(body.note or "").strip() or None,
+        release_source=clean["release_source"],
+        note=clean["note"],
         created_by=getattr(actor, "id", None),
     )
-    if not hold.product_name or not hold.reason or not hold.output_type or not hold.release_source:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "required treatment hold field is empty")
     session.add(hold)
     await session.flush()
     return hold, asset
@@ -148,10 +190,26 @@ async def update_hold(session: AsyncSession, hold: TreatmentHold, changes: dict)
             value = value.strip()
             if key in ("product_name", "reason", "output_type", "release_source") and not value:
                 raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"{key} cannot be empty")
+            if key == "release_source":
+                if len(value) < 2:
+                    raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "release_source is too short (min 2)")
+                if len(value) > 1000:
+                    raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "release_source is too long (max 1000)")
             if key == "note" and not value:
                 value = None
         setattr(hold, key, value)
     return hold, asset
+
+
+def _release_note(note: str, reason: str, said_by: str) -> str:
+    """The stored review note: the person's note plus the chosen reason and
+    who said it, so an early or undated release keeps its justification."""
+    parts = [note]
+    if reason:
+        parts.append(f"Reason: {RELEASE_REASONS.get(reason, reason)}")
+    if said_by:
+        parts.append(f"Said by: {said_by}")
+    return " · ".join(parts)
 
 
 async def release_hold(session: AsyncSession, hold: TreatmentHold, body, actor) -> tuple[TreatmentHold, Asset]:
@@ -162,22 +220,39 @@ async def release_hold(session: AsyncSession, hold: TreatmentHold, body, actor) 
     note = (body.review_note or "").strip()
     if len(note) < 3:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "review_note must describe the safe review")
+    reason = (getattr(body, "reason", None) or "").strip()
+    said_by = (getattr(body, "said_by", None) or "").strip()
+    record_note = _release_note(note, reason, said_by)
     if hold.released_at is not None:
-        if hold.release_review_note == note:
+        if hold.release_review_note == record_note:
             # The same release sent twice (retry) returns the released hold.
             asset = await _asset(session, hold.asset_id)
             return hold, asset
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "treatment hold is already released")
     today = local_today()
-    if hold.release_date is not None and today < hold.release_date and not body.override_early:
+    early = hold.release_date is not None and today < hold.release_date
+    if early and not body.override_early:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             f"release date {hold.release_date.isoformat()} has not been reached; "
             "use override_early with a review note to release early",
         )
+    if early or hold.release_date is None:
+        # A normal release stays one tap and a note; an early or undated one
+        # needs a chosen reason and the person or document that said so.
+        if not reason or not said_by:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "releasing early or with an unknown date needs a reason and who said so",
+            )
+        if reason not in RELEASE_REASONS:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                f"reason must be one of: {', '.join(sorted(RELEASE_REASONS))}",
+            )
     hold.released_at = datetime.now(UTC)
     hold.released_by = getattr(actor, "id", None)
-    hold.release_review_note = note
+    hold.release_review_note = record_note
     asset = await _asset(session, hold.asset_id)
     await resolve_hold_alerts(session, hold.asset_id)
     return hold, asset
@@ -250,6 +325,72 @@ async def _log_asset_ids(session: AsyncSession, log) -> set:
     ).scalars().all()
     asset_ids.update(linked)
     return asset_ids
+
+
+def hold_covers_day(hold: TreatmentHold, day, moment=None) -> bool:
+    """Did this hold cover the given farm day?
+
+    Same rule as the harvest credit check: a hold blocks from treated_on until
+    a person releases it, a passed release date releases nothing, and on the
+    release day the moment decides (an unknown moment counts as blocked).
+    """
+    if hold.treated_on > day:
+        return False
+    if hold.released_at is None:
+        return True
+    end = farm_day(hold.released_at)
+    if day > end:
+        return False
+    if day < end:
+        return True
+    if moment is None:
+        return True
+    if getattr(moment, "tzinfo", None) is None:
+        moment = moment.replace(tzinfo=UTC)
+    release = hold.released_at
+    if getattr(release, "tzinfo", None) is None:
+        release = release.replace(tzinfo=UTC)
+    return moment <= release
+
+
+async def sale_log_block_reason(session: AsyncSession, log) -> str | None:
+    """Why a completed sale log is quarantined by a treatment hold, or None.
+
+    Checks every linked source and the record's own farm day against the hold
+    rows (including soft-deleted ones, because an unreleased hold keeps
+    blocking). The stored hold_review flag is also evidence: a record flagged
+    during a hold stays blocked unless every listed hold began after its day.
+    """
+    if getattr(log, "type", None) != "sale":
+        return None
+    asset_ids = await _log_asset_ids(session, log)
+    if not asset_ids:
+        return None
+    day = farm_day(getattr(log, "timestamp", None)) or farm_today()
+    moment = getattr(log, "timestamp", None)
+    rows = list(
+        (
+            await session.execute(
+                select(TreatmentHold)
+                .where(TreatmentHold.asset_id.in_(asset_ids))
+                .order_by(TreatmentHold.treated_on.desc())
+            )
+        ).scalars()
+    )
+    covering = [h for h in rows if h.treated_on <= day and hold_covers_day(h, day, moment)]
+    if covering:
+        names = ", ".join(sorted({h.product_name for h in covering})[:3])
+        return f"this sale record was made during a treatment hold ({names}); review it before posting money or converting it"
+    details = getattr(log, "details", None) or {}
+    review = details.get("hold_review") if isinstance(details.get("hold_review"), dict) else None
+    if not review or not review.get("recorded_during_hold"):
+        return None
+    listed = [str(x) for x in (review.get("hold_ids") or []) if x]
+    known = {str(h.id): h for h in rows}
+    # A delayed phone record made before treatment began is not held.
+    if listed and all(hid in known and known[hid].treated_on > day for hid in listed):
+        return None
+    return "this sale record carries a treatment hold review flag; review it before posting money or converting it"
 
 
 async def guard_log(session: AsyncSession, log, _user) -> None:

@@ -36,7 +36,8 @@ if [ -f .env ]; then
   say ".env already exists; keeping it"
 else
   rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
-  ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
+  # hostname -I does not exist everywhere (macOS, some busybox); never let it stop the install.
+  ip="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
   hosts="localhost"; sni="localhost"
   [ -n "$ip" ] && hosts="${ip}, $(hostname).local, localhost" && sni="$ip"
   devpw="$(rnd | cut -c1-20)"
@@ -68,8 +69,9 @@ cat <<MSG
 
 Farmeez is running.
 
-  1. On each phone (farm Wi-Fi), open   http://${host}/ca.crt   and install the certificate (see README).
-  2. Then open   https://${host}   and create the owner account (first time only).
+  1. Create the owner account: open   https://${host}   (first time only).
+  2. Phones: install the Farmeez Go app and pair it from Settings > People (see README).
+     A phone that only uses the browser needs the certificate first:   http://${host}/ca.crt
   3. Sensors/controllers: MQTT ${host}:1883, user "$(grep '^MQTT_DEVICE_USER=' .env | cut -d= -f2)", password in .env (MQTT_DEVICE_PASSWORD).
 
 MSG

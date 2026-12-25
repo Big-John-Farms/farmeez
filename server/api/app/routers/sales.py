@@ -3,13 +3,14 @@
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
 
 from ..auth import Manager
 from ..db import SessionLocal
+from ..extensions import hooks
 
-from ..models import HarvestCredit, Sale
+from ..models import HarvestCredit, Log, Sale
 from ..schemas import (
     HarvestDispositionIn,
     HarvestHoldAckIn,
@@ -19,6 +20,7 @@ from ..schemas import (
     SaleOut,
 )
 from ..services import audit as audit_svc
+from ..services import sale_receipt_pdf as receipt_pdf
 from ..services import sales as svc
 from ..services import treatment_holds as holds_svc
 
@@ -35,6 +37,11 @@ async def list_harvests(_: Manager) -> list[dict]:
                 .order_by(HarvestCredit.day.desc(), HarvestCredit.created_at.desc())
             )
         ).scalars().all()
+        # Load the source harvest logs once so harvest_out reads them from the
+        # session identity map instead of one query per row.
+        log_ids = {h.log_id for h in rows if h.log_id is not None}
+        if log_ids:
+            await session.execute(select(Log).where(Log.id.in_(log_ids)))
         return [await svc.harvest_out(session, h) for h in rows]
 
 
@@ -111,6 +118,8 @@ async def create_sale(body: SaleIn, actor: Manager) -> dict:
         sale.created_by = actor.id
         await session.flush()
         out = await svc.sale_out(session, sale, harvest)
+        for hook in hooks.sale_created:
+            await hook(session, sale, actor)
         await audit_svc.write(
             session, actor, "sale", str(sale.id), "create",
             after={
@@ -150,3 +159,18 @@ async def get_sale(sale_id: uuid.UUID, _: Manager) -> dict:
         if sale is None or sale.deleted_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such sale")
         return await svc.sale_out(session, sale)
+
+
+@router.get("/sales/{sale_id}/receipt.pdf")
+async def get_sale_receipt(sale_id: uuid.UUID, _: Manager, lang: str = Query("en")) -> Response:
+    async with SessionLocal() as session:
+        sale = await session.get(Sale, sale_id)
+        if sale is None or sale.deleted_at is not None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such sale")
+        pdf = await receipt_pdf.sale_receipt_pdf(session, sale, lang="th" if lang == "th" else "en")
+        name = f"receipt-{str(sale.id)[:8]}.pdf"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{name}"'},
+    )

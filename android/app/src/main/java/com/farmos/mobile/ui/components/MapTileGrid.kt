@@ -10,10 +10,15 @@ import kotlin.math.pow
 import kotlin.math.sinh
 import kotlin.math.tan
 
-/** Keyless tile layers: normal street map by default, satellite (Earth) on request. */
-enum class MapLayer(val tileUrl: String) {
-    MAP("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile"),
-    SATELLITE("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile")
+/**
+ * Map views. DATA_SOURCES.md in the Hub repo: no external tile provider is used, because
+ * none of the checked ones allows a sold, offline product. The farm's own drawing (fields,
+ * pins, farm location) on a plain background is the whole map, so no layer has a tile URL.
+ * The enum stays so saved screens and the drawing code keep one shape.
+ */
+enum class MapLayer(val tileUrl: String?) {
+    MAP(null),
+    SATELLITE(null)
 }
 
 data class MapCenter(val lat: Double, val lng: Double)

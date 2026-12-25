@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,8 +64,10 @@ import com.farmos.mobile.ui.design5.D5EmptyState
 import com.farmos.mobile.ui.design5.D5LargeTitle
 import com.farmos.mobile.ui.design5.D5NavBar
 import com.farmos.mobile.ui.theme.LocalFarmeezColors
+import com.farmos.mobile.utils.CURRENCY_CODE
 import com.farmos.mobile.utils.CURRENCY_SYMBOL
 import com.farmos.mobile.utils.formatMoney
+import com.farmos.mobile.utils.formatSatang
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -78,6 +81,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -179,7 +183,7 @@ class MoneyViewModel @Inject constructor(
     }
 
     companion object {
-        const val KEY_OPENING_BALANCE = "cash_opening_balance"
+        const val KEY_OPENING_BALANCE = PairingRepository.KEY_OPENING_BALANCE
     }
 
     suspend fun categories(localeIsThai: Boolean): List<CashCategory> {
@@ -297,20 +301,40 @@ object MoneyEnricher : PayloadEnricher {
         if (entity != "log" && entity != "log_supersede") return payload
         val type = payload["activityType"]?.jsonPrimitive?.contentOrNull ?: return payload
         if (type != "SALE" && type != "PURCHASE") return payload
-        val amount = (payload["quantities"] as? JsonArray)
-            ?.filterIsInstance<JsonObject>()
-            ?.firstOrNull { it["measure"]?.jsonPrimitive?.contentOrNull == "AMOUNT" }
-            ?.get("value")?.jsonPrimitive?.doubleOrNull
-            ?.takeIf { it > 0 } ?: return payload
+        val quantities = payload["quantities"] as? JsonArray ?: return payload
+        // G24: only an AMOUNT row in THB is money. A sale quantity/head count
+        // lives in its own QUANTITY row with the stock unit, never in THB.
+        val amountIndex = quantities.indexOfFirst {
+            val row = it as? JsonObject ?: return@indexOfFirst false
+            row["measure"]?.jsonPrimitive?.contentOrNull == "AMOUNT" &&
+                row["unit"]?.jsonPrimitive?.contentOrNull.equals(CURRENCY_CODE, ignoreCase = true) &&
+                (row["value"]?.jsonPrimitive?.doubleOrNull ?: 0.0) > 0
+        }
+        if (amountIndex < 0) return payload
+        val amount = quantities[amountIndex].jsonPrimitiveAmount() ?: return payload
         val details = payload["details"] as? JsonObject ?: JsonObject(emptyMap())
         val merged = JsonObject(
             details + mapOf(
-                "amount_thb" to JsonPrimitive(amount),
+                // Plain satang string: the Hub's Decimal reads the same figure, so
+                // phone and Hub cash entries agree to the satang after sync.
+                "amount_thb" to JsonPrimitive(formatSatang(amount)),
                 "cash_direction" to JsonPrimitive(if (type == "SALE") "in" else "out")
             )
         )
-        return JsonObject(payload + ("details" to merged))
+        // G25: a purchase amount is the money paid, not stock. Leave it out of the
+        // quantity list so the Hub never turns baht into a stock move; the stock
+        // itself arrives from the inventory item. A sale keeps its quantity row
+        // and its money row; the Hub's sale log hook does not move stock from it.
+        val kept = if (type == "PURCHASE") {
+            JsonArray(quantities.filterIndexed { index, _ -> index != amountIndex })
+        } else {
+            quantities
+        }
+        return JsonObject(payload + mapOf("quantities" to kept, "details" to merged))
     }
+
+    private fun JsonElement.jsonPrimitiveAmount(): Double? =
+        (this as? JsonObject)?.get("value")?.jsonPrimitive?.doubleOrNull
 }
 
 /** Dashboard money card, hidden while unpaired or for a worker account. */
@@ -389,10 +413,11 @@ fun MoneyScreen(
     var tick by remember { mutableIntStateOf(0) }
     var loadFailed by remember { mutableStateOf(false) }
 
-    var direction by remember { mutableStateOf("in") }
-    var amountText by remember { mutableStateOf("") }
-    var categoryCode by remember { mutableStateOf("other") }
-    var note by remember { mutableStateOf("") }
+    // SRP A3.3: typed money form values survive turning the device.
+    var direction by rememberSaveable { mutableStateOf("in") }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var categoryCode by rememberSaveable { mutableStateOf("other") }
+    var note by rememberSaveable { mutableStateOf("") }
     var billBytes by remember { mutableStateOf<ByteArray?>(null) }
     var expanded by remember { mutableStateOf(false) }
 

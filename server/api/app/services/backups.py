@@ -4,6 +4,8 @@ The mount (BACKUP_DIR) can be a local disk or a network share mounted on the
 host. Admin settings choose the sub-folder, the hour and how many to keep."""
 
 import asyncio
+import errno
+import html
 import json
 import logging
 import os
@@ -19,11 +21,25 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
+from ..storage_errors import backup_error_message
 from . import archive, settings_store
 from .archive import ArchiveError, disk_free
 
 log = logging.getLogger("farmeez.backup")
 PREFIX = "farmeez-"
+PLAIN_SUFFIX = ".tar.gz"
+
+
+def is_backup_filename(name: str) -> bool:
+    return archive.is_backup_filename(name)
+
+
+def backup_files(folder: Path) -> list[Path]:
+    """Newest first: both unlocked .tar.gz and password-locked .tar.gz.enc."""
+    if not folder.is_dir():
+        return []
+    files = list(folder.glob(f"{PREFIX}*{PLAIN_SUFFIX}")) + list(folder.glob(f"{PREFIX}*{archive.ENC_SUFFIX}"))
+    return sorted(files, reverse=True)
 
 
 def _libpq_url(url: str) -> str:
@@ -40,20 +56,34 @@ def backup_folder(subdir: str) -> Path:
 
 def list_backups(subdir: str) -> list[dict]:
     folder = backup_folder(subdir)
-    if not folder.is_dir():
-        return []
-    files = sorted(folder.glob(f"{PREFIX}*.tar.gz"), reverse=True)
-    return [{"name": f.name, "size": f.stat().st_size} for f in files]
+    return [
+        {
+            "name": f.name,
+            "size": f.stat().st_size,
+            "encrypted": f.name.endswith(archive.ENC_SUFFIX),
+        }
+        for f in backup_files(folder)
+    ]
 
 
-async def run_backup(session: AsyncSession) -> dict:
+async def run_backup(session: AsyncSession, password: str | None = None) -> dict:
     cfg = await settings_store.get_all(session)
     started = datetime.now(UTC)
-    result: dict = {"at": started.isoformat(), "ok": False}
+    if password == "":
+        password = None
+    result: dict = {"at": started.isoformat(), "ok": False, "encrypted": bool(password)}
     try:
+        if password is not None and not isinstance(password, str):
+            raise ValueError("backup password must be text")
+        # A missing mount is not a folder to create on the Hub's own disk: the
+        # backup would look good while sitting on the wrong drive (H46).
+        base = Path(get_settings().backup_dir)
+        if not base.is_dir():
+            raise FileNotFoundError(errno.ENOENT, "backup location is not connected", str(base))
         folder = backup_folder(cfg["backup_subdir"])
         folder.mkdir(parents=True, exist_ok=True)
-        name = f"{PREFIX}{started:%Y%m%d-%H%M%S}-{started.microsecond // 1000:03d}.tar.gz"
+        suffix = archive.ENC_SUFFIX if password else PLAIN_SUFFIX
+        name = f"{PREFIX}{started:%Y%m%d-%H%M%S}-{started.microsecond // 1000:03d}{suffix}"
         with tempfile.TemporaryDirectory() as tmp:
             dump = Path(tmp) / "db.dump"
             dump_url, pg_env = archive.pg_env()
@@ -80,15 +110,15 @@ async def run_backup(session: AsyncSession) -> dict:
                 photos=photos,
             )
             manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-            await asyncio.to_thread(_write_archive, folder / name, dump, manifest_path)
+            await asyncio.to_thread(_write_archive, folder / name, dump, manifest_path, password)
         _prune(folder, int(cfg["backup_keep"]))
-        result.update(ok=True, file=name, size=(folder / name).stat().st_size)
+        result.update(ok=True, file=name, size=(folder / name).stat().st_size, encrypted=bool(password))
     except Exception as exc:  # noqa: BLE001 - report every failure to the admin screen
         log.exception("backup failed")
-        message = str(exc)
-        password = make_url(get_settings().database_url).password
-        if password:
-            message = message.replace(str(password), "***")
+        message = backup_error_message(exc)
+        for secret_value in (make_url(get_settings().database_url).password, password):
+            if secret_value:
+                message = message.replace(str(secret_value), "***")
         result["error"] = message[:500]
     await settings_store.put(session, "_last_backup", result)
     if result["ok"]:
@@ -97,20 +127,40 @@ async def run_backup(session: AsyncSession) -> dict:
     return result
 
 
-def _write_archive(target: Path, dump: Path, manifest_path: Path | None = None) -> None:
-    partial = target.with_suffix(".partial")
+def _write_archive(
+    target: Path,
+    dump: Path,
+    manifest_path: Path | None = None,
+    password: str | None = None,
+) -> None:
+    partial = target.with_name(target.name + ".partial")
     photos = Path(get_settings().data_dir) / "photos"
-    with tarfile.open(partial, "w:gz") as tar:
-        if manifest_path is not None:
-            tar.add(manifest_path, arcname=archive.MANIFEST_NAME)
-        tar.add(dump, arcname=archive.DUMP_NAME)
-        if photos.is_dir():
-            tar.add(photos, arcname=archive.PHOTOS_DIR)
-    os.replace(partial, target)
+    try:
+        if password:
+            with partial.open("wb") as raw:
+                writer = archive.EncryptedBackupWriter(raw, password)
+                with tarfile.open(fileobj=writer, mode="w:gz") as tar:
+                    if manifest_path is not None:
+                        tar.add(manifest_path, arcname=archive.MANIFEST_NAME)
+                    tar.add(dump, arcname=archive.DUMP_NAME)
+                    if photos.is_dir():
+                        tar.add(photos, arcname=archive.PHOTOS_DIR)
+                writer.close()
+        else:
+            with tarfile.open(partial, "w:gz") as tar:
+                if manifest_path is not None:
+                    tar.add(manifest_path, arcname=archive.MANIFEST_NAME)
+                tar.add(dump, arcname=archive.DUMP_NAME)
+                if photos.is_dir():
+                    tar.add(photos, arcname=archive.PHOTOS_DIR)
+        os.replace(partial, target)
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
 
 
 def _prune(folder: Path, keep: int) -> None:
-    files = sorted(folder.glob(f"{PREFIX}*.tar.gz"), reverse=True)
+    files = backup_files(folder)
     for old in files[max(keep, 1) :]:
         old.unlink(missing_ok=True)
 
@@ -182,6 +232,7 @@ async def restore_check(
     *,
     username: str | None = None,
     secret: str | None = None,
+    backup_password: str | None = None,
 ) -> dict:
     """Restore the newest (or named) backup into a temporary database and verify it.
 
@@ -189,22 +240,23 @@ async def restore_check(
     live database and settings are never changed; only `_last_restore_check`
     is recorded. The report compares the archive manifest with the restored
     copy, checks schema, settings, attachments and (when credentials are
-    supplied) owner sign-in against the restored copy.
+    supplied) owner sign-in against the restored copy. A password-locked
+    backup needs ``backup_password``; the password is never stored or logged.
     """
     cfg = await settings_store.get_all(session)
     started = datetime.now(UTC)
-    result: dict = {"at": started.isoformat(), "ok": False, "checks": []}
+    result: dict = {"at": started.isoformat(), "ok": False, "checks": [], "encrypted": False}
     tmp_db = f"farmeez_restore_{uuid.uuid4().hex[:10]}"
     admin_url, dest_url = archive.postgres_urls(tmp_db)
     created = False
     try:
         folder = backup_folder(cfg["backup_subdir"])
         if filename:
-            if Path(filename).name != filename or not filename.endswith(".tar.gz"):
+            if not is_backup_filename(filename):
                 raise ValueError("invalid backup file")
             path = folder / filename
         else:
-            files = sorted(folder.glob(f"{PREFIX}*.tar.gz"), reverse=True)
+            files = backup_files(folder)
             if not files:
                 raise FileNotFoundError("no backup files")
             path = files[0]
@@ -213,9 +265,12 @@ async def restore_check(
         current_snapshot = await archive.db_snapshot()
         with tempfile.TemporaryDirectory() as tmp:
             stage = Path(tmp) / "stage"
-            info = await asyncio.to_thread(archive.inspect_and_extract, path, stage)
+            info = await asyncio.to_thread(
+                archive.inspect_and_extract, path, stage, backup_password
+            )
             result["archive"] = info["archive"]
             result["space"] = info["space"]
+            result["encrypted"] = info["encrypted"]
             manifest = info["manifest"]
             if manifest is not None:
                 result["manifest"] = {
@@ -269,14 +324,17 @@ async def restore_check(
                 result["error"] = "restore checks failed: " + ", ".join(str(c["id"]) for c in failed)
     except (ArchiveError, ValueError, FileNotFoundError) as exc:
         message = str(exc)
+        for hidden in (backup_password, secret):
+            if hidden:
+                message = message.replace(str(hidden), "***")
         result["ok"] = False
         result["error"] = message[:300]
         result["checks"] = [{"id": "archive", "ok": False, "detail": message[:300]}]
     except Exception as exc:  # noqa: BLE001 - report every failure to the admin screen
         message = str(exc)
-        password = make_url(get_settings().database_url).password
-        if password:
-            message = message.replace(str(password), "***")
+        for hidden in (make_url(get_settings().database_url).password, backup_password, secret):
+            if hidden:
+                message = message.replace(str(hidden), "***")
         result["error"] = message[:300]
         result["checks"] = [{"id": "restore", "ok": False, "detail": message[:300]}]
     finally:
@@ -293,3 +351,172 @@ async def restore_check(
     await settings_store.put(session, "_last_restore_check", result)
     await session.commit()
     return result
+
+
+# Printable recovery sheet (H42). Thai lines are drafts marked TH-REVIEW.
+RECOVERY_TEXT = {
+    "en": {
+        "title": "Backup recovery sheet",
+        "print_button": "Print this page",
+        "subtitle": "Print this page and keep it somewhere safe, away from the Hub.",
+        "warning": archive.LOCK_WARNING_EN,
+        "warning_note": (
+            "The Hub does not store the backup password and cannot reset it. "
+            "If you lose the password, a password-locked backup cannot be restored."
+        ),
+        "password_place": "Where the password is kept: ______________________________________",
+        "no_password_note": (
+            "The Hub prints this sheet without the password. Keep the password "
+            "somewhere else, safe from the Hub and from the backup files."
+        ),
+        "farm": "Farm",
+        "hub": "Hub id",
+        "generated": "Printed",
+        "folder": "Backup folder",
+        "backups": "Backups on this Hub",
+        "selected": "This backup",
+        "file": "File",
+        "size": "Size",
+        "locked": "Locked with a password",
+        "unlocked": "No password",
+        "none": "No backup files found.",
+        "restore_heading": "How to restore",
+        "steps": [
+            "In Settings, open Data and backup, then Restore.",
+            "Choose the backup file and type the backup password when the file is locked.",
+            "Enter the owner username and password that exist in that backup, then run the check.",
+            "If the check passes, type RESTORE to switch. The Hub keeps a safety copy so you can undo.",
+            "Keep this sheet and the password in separate safe places.",
+        ],
+        "footer": "Farmeez Hub printed this sheet without the password.",
+    },
+    "th": {  # TH-REVIEW
+        "title": "ใบข้อมูลสำรองสำหรับกู้คืน",
+        "print_button": "พิมพ์หน้านี้",
+        "subtitle": "พิมพ์หน้านี้และเก็บไว้ในที่ปลอดภัย ห่างจาก Hub",
+        "warning": archive.LOCK_WARNING_TH,
+        "warning_note": (
+            "Hub ไม่เก็บรหัสผ่านของข้อมูลสำรองและไม่สามารถตั้งรหัสใหม่ได้ "
+            "ถ้าลืมรหัสผ่าน ข้อมูลสำรองที่ล็อกไว้จะกู้คืนไม่ได้"
+        ),
+        "password_place": "เก็บรหัสผ่านไว้ที่: ______________________________________",
+        "no_password_note": (
+            "Hub พิมพ์หน้านี้โดยไม่ใส่รหัสผ่าน เก็บรหัสผ่านไว้ที่อื่นให้ปลอดภัย "
+            "ห่างจาก Hub และห่างจากไฟล์สำรอง"
+        ),
+        "farm": "ฟาร์ม",
+        "hub": "รหัส Hub",
+        "generated": "พิมพ์เมื่อ",
+        "folder": "โฟลเดอร์ข้อมูลสำรอง",
+        "backups": "ข้อมูลสำรองใน Hub นี้",
+        "selected": "ข้อมูลสำรองนี้",
+        "file": "ไฟล์",
+        "size": "ขนาด",
+        "locked": "ล็อกด้วยรหัสผ่าน",
+        "unlocked": "ไม่มีรหัสผ่าน",
+        "none": "ไม่พบไฟล์ข้อมูลสำรอง",
+        "restore_heading": "วิธีกู้คืน",
+        "steps": [
+            "ในหน้าตั้งค่า เปิด ข้อมูลและการสำรอง แล้วเลือก กู้คืน",
+            "เลือกไฟล์ข้อมูลสำรอง และใส่รหัสผ่านของข้อมูลสำรองเมื่อไฟล์ถูกล็อก",
+            "ใส่ชื่อผู้ใช้และรหัสผ่านเจ้าของที่มีอยู่ในข้อมูลสำรองนั้น แล้วตรวจสอบ",
+            "ถ้าผ่าน พิมพ์ RESTORE เพื่อสลับข้อมูล Hub จะเก็บสำเนาปลอดภัยไว้ให้ย้อนกลับได้",
+            "เก็บใบนี้กับรหัสผ่านไว้คนละที่ที่ปลอดภัย",
+        ],
+        "footer": "Farmeez Hub พิมพ์หน้านี้โดยไม่ใส่รหัสผ่าน",
+    },
+}
+
+
+def _format_size(size: int) -> str:
+    if size >= 1024 * 1024:
+        return f"{size / (1024 * 1024):.1f} MB"
+    if size >= 1024:
+        return f"{size / 1024:.1f} KB"
+    return f"{size} B"
+
+
+async def recovery_sheet(session: AsyncSession, filename: str | None = None, lang: str = "en") -> str:
+    """Printable HTML recovery sheet with the exact lock warning and no password."""
+    if lang not in RECOVERY_TEXT:
+        raise ValueError("unsupported language")
+    text = RECOVERY_TEXT[lang]
+    cfg = await settings_store.get_all(session)
+    folder = backup_folder(cfg["backup_subdir"])
+    entries = list_backups(cfg["backup_subdir"])
+    if filename:
+        if not is_backup_filename(filename):
+            raise ValueError("invalid backup file")
+        if not (folder / filename).is_file():
+            raise FileNotFoundError("backup file not found")
+        selected = filename
+    else:
+        selected = entries[0]["name"] if entries else None
+    selected_entry = next((e for e in entries if e["name"] == selected), None)
+    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    esc = html.escape
+    rows = []
+    for entry in entries[:50]:
+        marked = ' class="chosen"' if entry["name"] == selected else ""
+        lock = text["locked"] if entry["encrypted"] else text["unlocked"]
+        rows.append(
+            f"<tr{marked}><td>{esc(entry['name'])}</td>"
+            f"<td>{esc(_format_size(entry['size']))}</td><td>{esc(lock)}</td></tr>"
+        )
+    table = (
+        "<table><thead><tr>"
+        f"<th>{esc(text['file'])}</th><th>{esc(text['size'])}</th><th></th>"
+        "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
+        if rows
+        else f"<p>{esc(text['none'])}</p>"
+    )
+    if selected_entry:
+        selected_lock = text["locked"] if selected_entry["encrypted"] else text["unlocked"]
+        selected_box = (
+            f"<div class=\"box\"><p><b>{esc(text['selected'])}</b></p>"
+            f"<p>{esc(selected_entry['name'])}<br>"
+            f"{esc(_format_size(selected_entry['size']))} · {esc(selected_lock)}</p></div>"
+        )
+    else:
+        selected_box = ""
+    steps = "".join(f"<li>{esc(step)}</li>" for step in text["steps"])
+    return f"""<!doctype html>
+<html lang="{esc(lang)}">
+<meta charset="utf-8">
+<title>{esc(text['title'])}</title>
+<style>
+  body {{ font-family: system-ui, "Noto Sans Thai", sans-serif; margin: 0 auto; max-width: 820px; padding: 24px; color: #111; line-height: 1.45; }}
+  h1 {{ margin: 0 0 4px; }}
+  .warning {{ border: 3px solid #a00; padding: 14px 16px; margin: 18px 0; font-size: 1.2em; font-weight: 700; }}
+  .box, .info {{ border: 1px solid #555; padding: 10px 14px; margin: 12px 0; }}
+  table {{ border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.92em; }}
+  th, td {{ border: 1px solid #777; padding: 6px 8px; text-align: left; }}
+  tr.chosen td {{ font-weight: 700; }}
+  .line {{ margin: 20px 0 8px; font-size: 1.1em; }}
+  .print {{ padding: 8px 16px; }}
+  @media print {{ .no-print {{ display: none; }} body {{ max-width: none; padding: 0; }} @page {{ size: A4; margin: 16mm; }} }}
+</style>
+<body>
+<button type="button" class="no-print print" onclick="window.print()">{esc(text['print_button'])}</button>
+<h1>{esc(text['title'])}</h1>
+<p>{esc(text['subtitle'])}</p>
+<div class="warning">{esc(text['warning'])}</div>
+<p>{esc(text['warning_note'])}</p>
+<div class="info">
+  <p>{esc(text['farm'])}: {esc(str(cfg.get('farm_name') or ''))}<br>
+  {esc(text['hub'])}: {esc(str(cfg.get('hub_id') or ''))}<br>
+  {esc(text['generated'])}: {esc(now)}<br>
+  {esc(text['folder'])}: {esc(str(cfg.get('backup_subdir') or ''))}</p>
+</div>
+<h2>{esc(text['selected'])}</h2>
+{selected_box}
+<h2>{esc(text['backups'])}</h2>
+{table}
+<div class="line">{esc(text['password_place'])}</div>
+<p>{esc(text['no_password_note'])}</p>
+<h2>{esc(text['restore_heading'])}</h2>
+<ol>{steps}</ol>
+<footer><p>{esc(text['footer'])}</p></footer>
+</body>
+</html>
+"""

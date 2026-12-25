@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,9 +75,9 @@ fun InventoryDetailScreen(
     onEdit: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var showRestockDialog by remember { mutableStateOf(false) }
-    var showUseDialog by remember { mutableStateOf(false) }
-    var quantityInput by remember { mutableStateOf("") }
+    var showRestockDialog by rememberSaveable { mutableStateOf(false) }
+    var showUseDialog by rememberSaveable { mutableStateOf(false) }
+    var quantityInput by rememberSaveable { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
         com.farmos.mobile.ui.design5.D5ScreenHeader(

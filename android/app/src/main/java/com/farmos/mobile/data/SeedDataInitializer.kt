@@ -29,7 +29,7 @@ import javax.inject.Singleton
 
 // First-launch demo seed: a brand-new install has zero assets, which leaves the dashboard
 // empty and every QR scan "not found". These five rows match the printed QR labels the
-// owner ships with the app (sample QR labels), so scanning works
+// owner ships with the app (the printed label sheets), so scanning works
 // out of the box. Gate = assets table completely empty; never overwrites user data.
 @Singleton
 class SeedDataInitializer @Inject constructor(
@@ -46,12 +46,14 @@ class SeedDataInitializer @Inject constructor(
         // Demo data is for debug builds only; release installs start empty.
         if (!BuildConfig.DEBUG) return
         renameLegacySeedIds(database)
-        if (assetDao.count() > 0) return
         seedRows()
     }
 
     private suspend fun seedRows() {
         database.withTransaction {
+            // The check and the inserts are one transaction: two callers at once
+            // (debug/demo only) cannot seed the same rows twice.
+            if (assetDao.count() > 0) return@withTransaction
             assetDao.insert(jasmineRice)
             assetDao.insert(mooMoo)
             assetDao.insert(tractor)
@@ -62,10 +64,48 @@ class SeedDataInitializer @Inject constructor(
             equipmentDetailsDao.insert(EquipmentDetailsEntity(assetId = tractor.id, equipmentType = "Tractor", brand = "Kubota", model = "L3301"))
             inventoryDetailsDao.insert(InventoryDetailsEntity(assetId = fertilizer.id, category = "Fertilizer", quantity = 62.0, unit = "kg", minimumStock = 20.0))
             fieldDetailsDao.insert(FieldDetailsEntity(assetId = northField.id, areaValue = 10.0, areaUnit = "rai"))
-            val due = System.currentTimeMillis()
-            taskDao.insert(TaskEntity(id = seedId("seed-task-feed-fish"), title = "Feed the fish", assetId = northField.id, priority = TaskPriority.NORMAL, dueDate = due))
-            taskDao.insert(TaskEntity(id = seedId("seed-task-check-pump"), title = "Check water pump", assetId = tractor.id, priority = TaskPriority.NORMAL, dueDate = due))
+            demoWeek().forEach { taskDao.insert(it) }
         }
+    }
+
+    /** a full week of believable work, from three days ago to three days ahead. */
+    private fun demoWeek(): List<TaskEntity> {
+        fun due(days: Int, hour: Int = 8): Long =
+            java.time.LocalDate.now()
+                .plusDays(days.toLong())
+                .atTime(hour, 0)
+                .atZone(java.time.ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+        fun task(
+            key: String,
+            title: String,
+            days: Int,
+            assetId: String? = null,
+            priority: TaskPriority = TaskPriority.NORMAL,
+            done: Boolean = false,
+            hour: Int = 8
+        ) = TaskEntity(
+            id = seedId("seed-task-$key"),
+            title = title,
+            description = "Sample task from the demo farm.",
+            assetId = assetId,
+            priority = priority,
+            status = if (done) TaskStatus.COMPLETED else TaskStatus.OPEN,
+            dueDate = due(days, hour),
+            completedAt = if (done) due(days, hour) + 60 * 60 * 1000 else null
+        )
+        return listOf(
+            task("water-seedlings", "Water the rice seedlings", -3, jasmineRice.id, done = true),
+            task("clean-tractor", "Clean the tractor after plowing", -2, tractor.id, done = true),
+            task("weigh-calf", "Weigh the calf", -1, mooMoo.id, done = true),
+            task("feed-fish", "Feed the fish", 0, northField.id, TaskPriority.HIGH, hour = 7),
+            task("check-pump", "Check the water pump", 0, tractor.id, TaskPriority.URGENT, hour = 16),
+            task("fertilize-north", "Fertilize the north field", 1, northField.id),
+            task("vaccinate-cow", "Vaccinate Moo Moo", 2, mooMoo.id, TaskPriority.HIGH),
+            task("count-stock", "Count the fertilizer stock", 3, fertilizer.id),
+            task("repair-fence", "Repair the field fence", 3, northField.id, hour = 15)
+        )
     }
 
     /** Demo: sample farm data with no Hub account or credentials.
@@ -80,7 +120,7 @@ class SeedDataInitializer @Inject constructor(
 
     private fun demoAssetIds() = listOf(jasmineRice.id, mooMoo.id, tractor.id, fertilizer.id, northField.id)
 
-    private fun demoTaskIds() = listOf(seedId("seed-task-feed-fish"), seedId("seed-task-check-pump"))
+    private fun demoTaskIds() = demoWeek().map { it.id }
 
     /** Delete only the sample rows; real records, sync state and the outbox stay. */
     private suspend fun deleteDemoRows() {
@@ -208,7 +248,8 @@ class SeedDataInitializer @Inject constructor(
             "documents" to "assetId",
             "photos" to "assetId",
             "tasks" to "assetId",
-            "notifications" to "relatedAssetId"
+            "notifications" to "relatedAssetId",
+            "treatment_holds" to "assetId"
         )
 
         /** Fixed UUID for a demo row, the same on every install. */

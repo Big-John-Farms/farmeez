@@ -37,6 +37,8 @@ interface SyncRecorder {
         completionNote: String? = null
     )
     suspend fun photo(photo: PhotoEntity)
+    suspend fun treatmentHold(holdId: String, before: JsonObject? = null, baseRev: Long? = null)
+    suspend fun weighSample(sampleId: String, before: JsonObject? = null, baseRev: Long? = null)
 }
 
 /** No-op recorder for tests that do not exercise sync. */
@@ -50,6 +52,8 @@ object NoopSyncRecorder : SyncRecorder {
         taskId: String, action: String, before: JsonObject?, baseRev: Long?, completionNote: String?
     ) = Unit
     override suspend fun photo(photo: PhotoEntity) = Unit
+    override suspend fun treatmentHold(holdId: String, before: JsonObject?, baseRev: Long?) = Unit
+    override suspend fun weighSample(sampleId: String, before: JsonObject?, baseRev: Long?) = Unit
 }
 
 @Singleton
@@ -180,6 +184,21 @@ class RoomSyncRecorder @Inject constructor(
     override suspend fun photo(photo: PhotoEntity) {
         if (!isPaired()) return
         record("photo_link", photo.id, "upsert", PayloadBuilders.photoLink(photo), listOf("photo_id", "asset_id", "log_id"), photo.rev)
+    }
+
+    override suspend fun treatmentHold(holdId: String, before: JsonObject?, baseRev: Long?) {
+        val hold = database.treatmentHoldDao().getById(holdId) ?: return
+        val after = PayloadBuilders.treatmentHold(hold)
+        val changed = PayloadBuilders.diffPayload(before, after)
+        record("treatment_hold", holdId, "upsert", after, changed, baseRev ?: hold.rev)
+    }
+
+    override suspend fun weighSample(sampleId: String, before: JsonObject?, baseRev: Long?) {
+        val row = database.extRowDao().get(com.farmos.mobile.data.weigh.WeighWire.ENTITY, sampleId) ?: return
+        val sample = com.farmos.mobile.data.weigh.WeighWire.parseStored(row.dataJson, row.state) ?: return
+        val after = PayloadBuilders.weighSample(sample)
+        val changed = PayloadBuilders.diffPayload(before, after)
+        record(com.farmos.mobile.data.weigh.WeighWire.ENTITY, sampleId, "upsert", after, changed, baseRev ?: row.rev)
     }
 
     companion object {

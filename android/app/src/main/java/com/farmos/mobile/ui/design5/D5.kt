@@ -90,6 +90,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -341,17 +344,19 @@ fun D5LargeTitle(title: String, sayText: String? = null, modifier: Modifier = Mo
         )
         if (sayText != null) {
             val speaker = rememberD5Speaker()
+            val listenLabel = stringResource(R.string.d5_read_aloud)
             Box(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
                     .background(c.d5fill)
-                    .clickable { speaker.speak(sayText) },
+                    .clickable(role = Role.Button) { speaker.speak(sayText) }
+                    .semantics { contentDescription = listenLabel },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Rounded.VolumeUp,
-                    contentDescription = stringResource(R.string.d5_read_aloud),
+                    contentDescription = null,
                     tint = c.d5tint,
                     modifier = Modifier.size(22.dp)
                 )
@@ -530,7 +535,8 @@ fun D5CheckCircle(checked: Boolean, label: String, onToggle: () -> Unit) {
     Box(
         modifier = Modifier
             .size(width = 56.dp, height = 60.dp)
-            .clickable(onClick = onToggle),
+            .clickable(role = Role.Checkbox, onClick = onToggle)
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -544,7 +550,7 @@ fun D5CheckCircle(checked: Boolean, label: String, onToggle: () -> Unit) {
             if (checked) {
                 Icon(
                     Icons.Rounded.Check,
-                    contentDescription = label,
+                    contentDescription = null,
                     tint = c.d5ont,
                     modifier = Modifier.size(18.dp)
                 )
@@ -945,7 +951,7 @@ fun D5TabBar(tabs: List<D5Tab>) {
                             style = t.Tab,
                             color = if (tab.selected) c.d5tint else c.d5sub,
                             fontWeight = if (tab.selected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center
                         )

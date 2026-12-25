@@ -8,9 +8,17 @@ from sqlalchemy.dialects.postgresql import insert
 from ..auth import CurrentUser, Manager
 from ..config import get_settings
 from ..db import SessionLocal
-from ..models import Alert, Device, Reading, Threshold
-from ..schemas import AlertHandleIn, AlertOut, DeviceOut, DeviceUpdate, ThresholdIn, ThresholdOut
-from ..services import alarms, events, sensors
+from ..models import Alert, Device, Reading, SensorLogin, Threshold
+from ..schemas import (
+    AlertHandleIn,
+    AlertOut,
+    DeviceOut,
+    DeviceUpdate,
+    SensorLoginOut,
+    ThresholdIn,
+    ThresholdOut,
+)
+from ..services import alarms, events, sensor_logins, sensors
 
 router = APIRouter(prefix="/api", tags=["sensors"])
 
@@ -89,14 +97,50 @@ async def history(
     return [{"t": t, "v": round(v, 3)} for t, v in rows]
 
 
+def _device_out(device: Device, login: SensorLogin | None = None) -> DeviceOut:
+    out = DeviceOut.model_validate(device)
+    if login is not None:
+        out = out.model_copy(
+            update={"login_username": login.username, "login_created_at": login.created_at}
+        )
+    return out
+
+
 @router.get("/devices", response_model=list[DeviceOut])
-async def list_devices(_: CurrentUser) -> list[Device]:
+async def list_devices(_: CurrentUser) -> list[DeviceOut]:
     async with SessionLocal() as session:
-        return list((await session.execute(select(Device).order_by(Device.serial))).scalars())
+        devices = list((await session.execute(select(Device).order_by(Device.serial))).scalars())
+        logins = {
+            row.device_serial: row
+            for row in (await session.execute(select(SensorLogin))).scalars()
+        }
+    return [_device_out(device, logins.get(device.serial)) for device in devices]
+
+
+@router.post("/devices/{serial}/login", response_model=SensorLoginOut)
+async def make_device_login(serial: str, actor: Manager) -> SensorLoginOut:
+    """Make (or replace) one sensor's MQTT login; the password is shown only now."""
+    async with SessionLocal() as session:
+        if await session.get(Device, serial) is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such device")
+        try:
+            row, password = await sensor_logins.create_login(session, serial, actor)
+        except LookupError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such device") from exc
+        except ValueError as exc:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        except sensor_logins.AuthFilesError as exc:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    return SensorLoginOut(
+        serial=serial,
+        username=row.username,
+        password=password,
+        topic=sensor_logins.topic_for(serial, row.topic_root),
+    )
 
 
 @router.patch("/devices/{serial}", response_model=DeviceOut)
-async def update_device(serial: str, body: DeviceUpdate, _: Manager) -> Device:
+async def update_device(serial: str, body: DeviceUpdate, _: Manager) -> DeviceOut:
     async with SessionLocal() as session:
         device = await session.get(Device, serial)
         if not device:
@@ -104,7 +148,8 @@ async def update_device(serial: str, body: DeviceUpdate, _: Manager) -> Device:
         for k, v in body.model_dump(exclude_unset=True).items():
             setattr(device, k, v)
         await session.commit()
-        return device
+        login = await session.get(SensorLogin, serial)
+        return _device_out(device, login)
 
 
 @router.get("/thresholds", response_model=list[ThresholdOut])

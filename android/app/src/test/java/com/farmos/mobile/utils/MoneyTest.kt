@@ -21,6 +21,19 @@ class MoneyTest {
     }
 
     @Test
+    fun satangStringsMatchHubHalfUpRule() {
+        assertEquals("1250.50", formatSatang(1250.5))
+        assertEquals("12.35", formatSatang(12.345))
+        assertEquals("0.01", formatSatang(0.005))
+        assertEquals(1250.5, parseMoneyToSatang("1250.50")!!, 0.0)
+        assertEquals(12.35, parseMoneyToSatang("12.345")!!, 0.0)
+        assertEquals(null, parseMoneyToSatang(""))
+        assertEquals(null, parseMoneyToSatang("abc"))
+        assertEquals(null, parseMoneyToSatang("0"))
+        assertEquals(null, parseMoneyToSatang("0.001"))
+    }
+
+    @Test
     fun noMoneyStringsBuiltOutsideTheHelper() {
         val appDir = File(System.getProperty("user.dir") ?: ".").let {
             if (File(it, "src/main/java").isDirectory) it else File(it, "app")

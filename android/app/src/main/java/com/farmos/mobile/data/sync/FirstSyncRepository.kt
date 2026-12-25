@@ -92,6 +92,18 @@ class FirstSyncRepository @Inject constructor(
             val payload = PayloadBuilders.asset(asset, database)
             add("asset", asset.id, "upsert", payload, asset.rev)
         }
+        // G22: holds recorded on the phone before pairing travel after their items.
+        for (hold in database.treatmentHoldDao().getAllOnce()) {
+            if (hold.deletedAt != null) continue
+            val payload = PayloadBuilders.treatmentHold(hold)
+            add("treatment_hold", hold.id, "upsert", payload, hold.rev)
+        }
+        // G23: weighing samples recorded before pairing travel after their items.
+        for (row in database.extRowDao().byEntity(com.farmos.mobile.data.weigh.WeighWire.ENTITY)) {
+            val sample = com.farmos.mobile.data.weigh.WeighWire.parseStored(row.dataJson, row.state) ?: continue
+            val payload = PayloadBuilders.weighSample(sample)
+            add(com.farmos.mobile.data.weigh.WeighWire.ENTITY, sample.id, "upsert", payload, row.rev)
+        }
         for (activity in database.activityDao().getAllOnce()) {
             val payload = PayloadBuilders.activity(
                 activity = activity,

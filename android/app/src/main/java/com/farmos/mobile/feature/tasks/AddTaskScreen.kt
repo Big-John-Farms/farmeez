@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -139,7 +140,10 @@ fun AddTaskScreen(
                     label = { Text(stringResource(R.string.task_due_date)) },
                     trailingIcon = {
                         IconButton(onClick = { showDuePicker = true }) {
-                            Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+                            Icon(
+                                Icons.Rounded.CalendarMonth,
+                                contentDescription = stringResource(R.string.task_due_date)
+                            )
                         }
                     },
                     modifier = Modifier.weight(1f)
@@ -200,7 +204,7 @@ fun AddTaskScreen(
                 enabled = viewModel.canSave(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
             ) {
                 Icon(Icons.Rounded.TaskAlt, contentDescription = null)
                 Text(stringResource(R.string.action_save), modifier = Modifier.padding(start = 8.dp))

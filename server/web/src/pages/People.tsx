@@ -10,6 +10,7 @@ import {
   SidePanel, TextField,
 } from "../ui";
 import { PeopleCards } from "../ui/PeopleCards";
+import { HelpButton } from "../ui/HelpButton";
 
 type Panel = { kind: "add" } | { kind: "pin"; person: User } | { kind: "edit"; person: User } | null;
 
@@ -24,7 +25,7 @@ function MyAccount({ user }: { user: User }) {
   const { s, lang } = useT();
   return (
     <section>
-      <PageHeader title={s.myAccount} />
+      <PageHeader title={s.myAccount} actions={<HelpButton job="pay-day" />} />
       <Card title={s.account}>
         <p><strong>{personName(user.display_name, lang, user.nickname)}</strong></p>
         <p className="muted small">{s.role}: {s[user.role]}</p>
@@ -53,7 +54,10 @@ export function PeopleAdmin({ inSettings = false }: { inSettings?: boolean }) {
       ) : (
         <PageHeader
           title={<>{s.people} <span className="muted count">{rows.length}</span></>}
-          actions={<button type="button" className="btn" onClick={() => open({ kind: "add" })}>+ {s.addPerson}</button>}
+          actions={<>
+            <HelpButton job="pay-day" />
+            <button type="button" className="btn" onClick={() => open({ kind: "add" })}>+ {s.addPerson}</button>
+          </>}
         />
       )}
       {msg && <p className="muted small" role="status">{msg}</p>}

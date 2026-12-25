@@ -32,6 +32,48 @@ class HubPairingViewModel @Inject constructor(
 
     private var manualFingerprint: ManualFingerprint? = null
     private var prepared: PreparedPairing? = null
+    // Held while the user decides whether to leave unsent records behind.
+    private var pendingPair: (suspend () -> PairingResult)? = null
+    private var pendingBack: HubPairingUiState? = null
+
+    /** True when pairing must wait: unsent records would be dropped by a Hub switch. */
+    private suspend fun askBeforeSwitch(prep: PreparedPairing, back: HubPairingUiState): Boolean {
+        val unsent = repository.unsentCountForSwitch(prep.hubId)
+        if (unsent <= 0) return false
+        pendingBack = back
+        _uiState.value = HubPairingUiState.ConfirmHubSwitch(hubName = prep.hubName, count = unsent)
+        return true
+    }
+
+    /** "Go back" is the default: nothing is switched, the code stays valid on screen. */
+    fun goBackFromSwitch() {
+        val back = pendingBack ?: HubPairingUiState.Scan()
+        pendingPair = null
+        pendingBack = null
+        _uiState.value = back
+    }
+
+    fun confirmHubSwitch() {
+        val current = _uiState.value as? HubPairingUiState.ConfirmHubSwitch ?: return
+        if (current.loading) return
+        val work = pendingPair ?: return
+        _uiState.value = current.copy(loading = true, error = null)
+        viewModelScope.launch {
+            try {
+                _uiState.value = successState(work())
+            } catch (e: Exception) {
+                val back = pendingBack ?: HubPairingUiState.Scan()
+                _uiState.value = when (back) {
+                    is HubPairingUiState.SignIn -> back.copy(loading = false, error = failReason(e))
+                    is HubPairingUiState.Scan -> back.copy(loading = false, error = failReason(e))
+                    else -> HubPairingUiState.Scan(error = failReason(e))
+                }
+            } finally {
+                pendingPair = null
+                pendingBack = null
+            }
+        }
+    }
 
     private fun failReason(e: Throwable): PairingError =
         (e as? PairingFailure)?.reason ?: PairingError.GENERIC
@@ -58,6 +100,10 @@ class HubPairingViewModel @Inject constructor(
                 if (result.singleScan) {
                     // Code was created for a specific Hub user: pair straight away,
                     // no username/password step.
+                    if (askBeforeSwitch(result, HubPairingUiState.Scan(epoch = current.epoch + 1))) {
+                        pendingPair = { repository.pair(result, username = "", password = null) }
+                        return@launch
+                    }
                     val paired = repository.pair(result, username = "", password = null)
                     _uiState.value = successState(paired)
                 } else {
@@ -162,6 +208,10 @@ class HubPairingViewModel @Inject constructor(
         _uiState.value = current.copy(loading = true, error = null)
         viewModelScope.launch {
             try {
+                if (askBeforeSwitch(prep, current)) {
+                    pendingPair = { repository.pair(prep, current.username, current.password, extra) }
+                    return@launch
+                }
                 val result = repository.pair(prep, current.username, current.password, extra)
                 _uiState.value = successState(result)
             } catch (e: Exception) {
@@ -200,5 +250,13 @@ sealed interface HubPairingUiState {
         val username: String,
         val role: String?,
         val displayName: String? = null
+    ) : HubPairingUiState
+
+    /** Pairing would switch Hub and the outbox still holds unsent records. */
+    data class ConfirmHubSwitch(
+        val hubName: String,
+        val count: Int,
+        val loading: Boolean = false,
+        val error: PairingError? = null
     ) : HubPairingUiState
 }

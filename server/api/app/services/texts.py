@@ -72,6 +72,7 @@ FIRST_STEPS = {
     "offline": {"en": "Nobody is watching this place now. Go and look: animals and water first, then the sensor's power and signal.",
                 "th": "ตอนนี้ไม่มีตัววัดเฝ้าที่นี่ ไปดูสัตว์และน้ำก่อน แล้วตรวจไฟและสัญญาณของตัววัด"},
     "low_stock": {"en": "Count the stock and refill it.", "th": "นับของคงเหลือและเติมให้พอ"},
+    "stock_expiry": {"en": "Use it first, or take it out.", "th": "ใช้ก่อน หรือเอาออก"},
 }
 FIRST_STEP_GENERAL = {"en": "Go to the sensor and check it and its equipment.",
                       "th": "ไปที่ตัววัด ตรวจตัววัดและอุปกรณ์ของมัน"}
@@ -109,7 +110,7 @@ ACTION_WORDS = {
     "other": {"en": "Handled", "th": "จัดการแล้ว"},
 }
 
-POINT_UNITS = {"low_stock": "", "offline": ""}
+POINT_UNITS = {"low_stock": "", "stock_expiry": "", "offline": ""}
 
 
 def action_word(action: str, lang: str) -> str:

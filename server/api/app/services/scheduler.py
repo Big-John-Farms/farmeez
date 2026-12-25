@@ -61,6 +61,7 @@ async def tick() -> None:
     """Each job gets its own session and its own error handling, so one failing
     job (a bad setting, a push timeout) cannot stop the others, above all the backup."""
     now = datetime.now(UTC)
+    from . import expiry as expiry_service
     from . import money as money_service
     from . import tasks as tasks_service
 
@@ -68,6 +69,7 @@ async def tick() -> None:
         ("offline", _offline_check),
         ("backup", maybe_backup),
         ("ha_diagnostics", _ha_diagnostics),
+        ("expiry", expiry_service.run_expiry_job),
         ("tasks", tasks_service.run_tasks_job),
         ("reminders", tasks_service.run_reminders_job),
         ("morning_summary", tasks_service.run_morning_job),

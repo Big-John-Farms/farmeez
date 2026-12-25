@@ -8,7 +8,7 @@ import { join } from "node:path";
 
 const ROOT = join(process.cwd(), "src");
 const weighFile = readFileSync(join(ROOT, "pages", "Weigh.tsx"), "utf8");
-const index = readFileSync(join(ROOT, "pages", "Items.tsx"), "utf8");
+const index = readFileSync(join(ROOT, "pages", "Items.tsx"), "utf8") + readFileSync(join(ROOT, "pages", "ItemDetail.tsx"), "utf8");
 const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
 
 function count(haystack, needle) {

@@ -24,7 +24,7 @@ from ..config import get_settings
 from ..models import Alert, Area, Asset, Device, Log, Reading, Threshold, User
 from . import alarms, sensors, settings_store, texts
 
-BOARD_SCREENS = ("farm", "power", "animals", "cameras")
+BOARD_SCREENS = ("farm", "power", "animals", "cameras", "map", "work", "crops")
 POWER_POINTS = ("solar_battery_pct", "solar_watts", "pump_on", "flow_lpm", "tank_level_pct")
 MAX_CARDS = 24
 MAX_JOBS = 40
@@ -66,6 +66,40 @@ def _details(a: Asset) -> dict:
             merged.update(block)
             return merged
     return raw
+
+
+_AREA_SQM_PER_UNIT = {
+    "rai": 1600.0, "ไร่": 1600.0,
+    "ngan": 400.0, "งาน": 400.0,
+    "sqwa": 4.0, "tarang wa": 4.0, "sq wah": 4.0, "ตร.ว.": 4.0,
+    "ha": 10000.0, "hectare": 10000.0, "เฮกเตอร์": 10000.0,
+}
+
+
+def _field_block(a: Asset) -> dict:
+    """The field block of an item's details, or {} when it is missing or malformed."""
+    details = a.details if isinstance(a.details, dict) else {}
+    block = details.get("field")
+    return block if isinstance(block, dict) else {}
+
+
+def _field_polygon(a: Asset) -> dict | None:
+    polygon = _field_block(a).get("polygon")
+    return polygon if isinstance(polygon, dict) else None
+
+
+def _field_area_sqm(a: Asset) -> float | None:
+    """Field area in square metres from the stored value and unit; None when unknown."""
+    block = _field_block(a)
+    value = block.get("area_value")
+    unit = block.get("area_unit")
+    if value is None or unit is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number * _AREA_SQM_PER_UNIT.get(str(unit).strip().lower(), 1.0)
 
 
 def _parse_day(value: Any) -> date | None:
@@ -209,9 +243,13 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
     for a in open_alerts:
         device = devices.get(a.device_serial)
         waiting = alarms.is_waiting(a)
+        if a.point == "low_stock" and a.device_serial.startswith("stock:"):
+            # A low-stock alert is shown below as the item itself (same as Overview);
+            # do not put the same item on the wall twice.
+            continue
         device_name = device.name if device and device.name else a.device_serial
         place = _area(areas.get(device.area_id), lang) if device and device.area_id else ""
-        if a.point == "low_stock" and a.device_serial.startswith("stock:"):
+        if a.point in ("low_stock", "stock_expiry") and a.device_serial.startswith("stock:"):
             try:
                 item = asset_by.get(uuid.UUID(a.device_serial.split(":", 1)[1]))
             except (ValueError, IndexError):
@@ -265,7 +303,10 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
     last_backup = cfg.get("_last_good_backup") or {}
     if last_backup.get("at"):
         try:
-            age_h = (datetime.now(UTC) - datetime.fromisoformat(last_backup["at"])).total_seconds() / 3600
+            age_h = max(
+                0.0,
+                (datetime.now(UTC) - datetime.fromisoformat(last_backup["at"])).total_seconds() / 3600,
+            )
         except (TypeError, ValueError):
             age_h = None
         if age_h is not None and age_h > 48:
@@ -310,6 +351,7 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
         safe_keys = (
             "species", "species_en", "speciesEn", "variety", "breed", "kind", "category", "subtype",
             "equipment_type", "equipmentType", "weight_kg", "group_count", "health",
+            "yield_total", "yield_unit",
         )
         safe_details = {
             k: d[k] for k in safe_keys
@@ -358,6 +400,20 @@ async def build_board(session: AsyncSession, lang: str = "en") -> dict:
         "cards": cards,
         "counts": counts,
         "cameras": [],  # cameras arrive with W2c; the screen is skipped until then
+        # The TV token is shared-room read-only: no farm or asset GPS here. The
+        # console map page reads those from /api/settings and /api/assets.
+        "map": {
+            "fields": [
+                {
+                    "id": str(a.id),
+                    "name": _asset_name(a, lang),
+                    "polygon": _field_polygon(a),
+                    "area_sqm": _field_area_sqm(a),
+                }
+                for a in assets
+                if a.type == "land" and _field_block(a)
+            ],
+        },
         "board": {
             "screens": [x for x in screens_cfg if x in BOARD_SCREENS] or list(BOARD_SCREENS),
             "seconds": int(cfg.get("board_seconds") or 20),

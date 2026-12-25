@@ -31,7 +31,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,7 +68,7 @@ fun HubPairingScreen(
             Image(
                 painter = painterResource(R.drawable.farmeez_wordmark),
                 contentDescription = stringResource(R.string.hub_pairing_title),
-                modifier = Modifier.height(28.dp)
+                modifier = Modifier.height(28.dp)  // R5 fixed presentational size
             )
         }
         when (val s = state) {
@@ -96,6 +97,11 @@ fun HubPairingScreen(
                 onSubmit = viewModel::submitSignIn
             )
             is HubPairingUiState.Success -> SuccessStep(state = s, onDone = onDone)
+            is HubPairingUiState.ConfirmHubSwitch -> HubSwitchStep(
+                state = s,
+                onBack = viewModel::goBackFromSwitch,
+                onSwitch = viewModel::confirmHubSwitch
+            )
         }
     }
 }
@@ -239,7 +245,16 @@ private fun SignInStep(
     onPassword: (String) -> Unit,
     onSubmit: (Map<String, String>) -> Unit
 ) {
-    var extra by remember(state.hubUrl) { mutableStateOf(mapOf<String, String>()) }
+    // SRP A3.3: contributed sign-in fields survive turning the device.
+    var extra by rememberSaveable(
+        state.hubUrl,
+        stateSaver = listSaver<Map<String, String>, String>(
+            save = { map -> map.entries.flatMap { listOf(it.key, it.value) } },
+            restore = { flat ->
+                flat.chunked(2).filter { it.size == 2 }.associate { it[0] to it[1] }
+            }
+        )
+    ) { mutableStateOf(mapOf<String, String>()) }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -347,10 +362,44 @@ private fun ErrorText(error: PairingError) {
                 PairingError.UNAUTHORIZED -> R.string.hub_pair_signin_failed
                 PairingError.FORBIDDEN -> R.string.hub_pair_forbidden
                 PairingError.RATE_LIMITED -> R.string.hub_pair_rate_limited
+                PairingError.DEMO_ACTIVE -> R.string.hub_pair_demo_active
                 PairingError.GENERIC -> R.string.hub_pair_failed
             }
         ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.error
     )
+}
+
+/** Pairing to another Hub would drop unsent records: say how many and ask. */
+@Composable
+private fun HubSwitchStep(
+    state: HubPairingUiState.ConfirmHubSwitch,
+    onBack: () -> Unit,
+    onSwitch: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.hub_pair_switch_title),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            text = stringResource(R.string.hub_pair_switch_unsent, state.count),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        if (state.loading) {
+            CircularProgressIndicator(Modifier.size(24.dp))
+        }
+        state.error?.let { ErrorText(it) }
+        // Go back is the default: it comes first and is the filled button.
+        Button(onClick = onBack, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.hub_pair_switch_back))
+        }
+        OutlinedButton(onClick = onSwitch, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.hub_pair_switch_anyway, state.hubName))
+        }
+    }
 }

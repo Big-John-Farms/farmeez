@@ -22,8 +22,26 @@ http:// {
 	}
 }
 
+# Security headers (H47b). Inline styles are allowed because the app sets
+# element styles. Scripts are same-origin only; the recovery sheet Print
+# button handler is allowed by its exact hash. HSTS is left out on purpose:
+# the Hub uses a local CA, and HSTS could block the http://host/ca.crt
+# bootstrap after a CA reinstall. Camera is for QR scanning only.
+(security_headers) {
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
 {$FARMEEZ_HOSTS:localhost} {
 	tls internal
+
+	import security_headers
 
 	request_body {
 		max_size 25MB
@@ -52,4 +70,9 @@ http:// {
 	}
 
 	encode zstd gzip
+
+	handle_errors {
+		import security_headers
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
 }

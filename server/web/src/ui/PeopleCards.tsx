@@ -35,6 +35,10 @@ export function PeopleCards({ people, facts, actions }: {
     return { p, mine, phones, finished, seen, late: mine.filter((t) => t.due_date! < now).length, todays: mine.filter((t) => t.due_date === now).length };
   }).sort((a, b) => Number(b.p.active) - Number(a.p.active)), [people, open.data, done.data, devices.data, now]);
   const loading = !open.data || !done.data;
+  // "not loaded" and "could not load" are not "none": the phone button and the
+  // empty job line wait for a real answer.
+  const tasksReady = !loading && !open.error && !done.error;
+  const devicesReady = devices.data !== null && !devices.error;
   return (
     <>
       <ul className="people-grid">
@@ -53,7 +57,7 @@ export function PeopleCards({ people, facts, actions }: {
                   <b>{personName(p.display_name, lang, p.nickname)}</b>
                   <small>{[s[p.role], p.nickname && p.nickname !== p.display_name ? personName(p.display_name, lang, p.nickname) : "", p.active ? "" : s.inactive].filter(Boolean).join(" · ")}</small>
                 </span>
-                {p.active && (
+                {p.active && devicesReady && (
                   <button type="button" className={`btn small${phones.length ? " secondary" : ""}`} onClick={() => setPhoneOf(p)}>
                     {phones.length ? `✓ ${s.phone}${phones.length > 1 ? ` × ${phones.length}` : ""}` : `+ ${s.phone}`}
                   </button>
@@ -72,7 +76,7 @@ export function PeopleCards({ people, facts, actions }: {
                     </button>
                   ))}
                 </div>
-              ) : !loading && <p className="muted small">{s.nothingNext}</p>}
+              ) : tasksReady && <p className="muted small">{s.nothingNext}</p>}
               <div className="person-foot">
                 <small className="muted">{seen ? `${s.lastSeen}: ${fmtDateTime(seen, lang)}` : ""}{p.id === user?.id ? (seen ? ` · ${s.pairMe}` : s.pairMe) : ""}</small>
                 {actions?.(p)}
@@ -81,7 +85,7 @@ export function PeopleCards({ people, facts, actions }: {
           );
         })}
       </ul>
-      {phoneOf && <PhonePanel person={phoneOf} devices={devices.data ?? []} onClose={() => setPhoneOf(null)} onChanged={devices.reload} />}
+      {phoneOf && <PhonePanel person={phoneOf} devices={devices.data ?? []} devicesLoaded={devicesReady} onClose={() => setPhoneOf(null)} onChanged={devices.reload} />}
       {task.panel}
     </>
   );

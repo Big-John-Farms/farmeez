@@ -1,6 +1,8 @@
 package com.farmos.mobile.feature.activities
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.SharedPreferences
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -20,7 +22,14 @@ import com.farmos.mobile.data.media.CapturedPhotoRef
 import com.farmos.mobile.data.media.PhotoStorageManager
 import com.farmos.mobile.data.repository.ActivityRepository
 import com.farmos.mobile.data.repository.AssetRepository
+import com.farmos.mobile.data.repository.InventoryRepository
+import com.farmos.mobile.data.repository.TaskRepository
+import com.farmos.mobile.data.sync.CashRowStore
+import com.farmos.mobile.data.sync.CashSyncRowHandler
 import com.farmos.mobile.data.sync.NoopSyncRecorder
+import com.farmos.mobile.data.sync.PayloadBuilders
+import com.farmos.mobile.data.sync.SyncEnqueuer
+import com.farmos.mobile.feature.money.MoneyEnricher
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -30,6 +39,12 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,7 +106,10 @@ class QuickLogRecordFlowTest {
         Dispatchers.resetMain()
     }
 
-    private fun newViewModel(): QuickLogViewModel {
+    private fun newViewModel(
+        prefsOverride: ActivityPickerPreferences = pickerPrefs,
+        undoOverride: RecordUndoManager = undoManager
+    ): QuickLogViewModel {
         val assetRepo = AssetRepository(db.assetDao(), db, NoopSyncRecorder)
         val activityRepo = ActivityRepository(db.activityDao(), db, NoopSyncRecorder)
         val invDao = db.inventoryDetailsDao()
@@ -111,9 +129,13 @@ class QuickLogRecordFlowTest {
             photoStorage = photoStorage,
             activityDao = db.activityDao(),
             inventoryDetailsDao = invDao,
-            pickerPrefs = pickerPrefs,
-            undoManager = undoManager,
+            animalDetailsDao = db.animalDetailsDao(),
+            pickerPrefs = prefsOverride,
+            undoManager = undoOverride,
+            treatmentHoldRepository = com.farmos.mobile.data.holds.TreatmentHoldRepository(db, NoopSyncRecorder),
+            weighSampleRepository = com.farmos.mobile.data.weigh.WeighSampleRepository(db, NoopSyncRecorder),
             assetRepository = assetRepo,
+            taskRepository = TaskRepository(db.taskDao(), db, NoopSyncRecorder),
             savedStateHandle = SavedStateHandle()
         )
     }
@@ -306,6 +328,86 @@ class QuickLogRecordFlowTest {
     }
 
     @Test
+    fun g25_moneyUnitOnlyForPurchase_andResetWhenTypeChanges() {
+        vm.setType(ActivityType.PURCHASE)
+        assertEquals("THB", vm.amountUnit.value)
+        // A sale amount is a head count, not money: it keeps its own units.
+        vm.setType(ActivityType.SALE)
+        assertEquals("", vm.amountUnit.value)
+        // THB does not leak into the next type.
+        vm.setType(ActivityType.SPOILAGE)
+        assertEquals("", vm.amountUnit.value)
+        vm.setType(ActivityType.PURCHASE)
+        vm.setType(ActivityType.FEED)
+        assertEquals("", vm.amountUnit.value)
+    }
+
+    @Test
+    fun g25_pricedPurchase_syncsExactlyOneMoneyEntryOnEachSide() = runBlocking {
+        // A feed item in stock: 10 kg, and a purchase adds 50 kg (the stock half).
+        db.inventoryDetailsDao().insert(
+            InventoryDetailsEntity(
+                assetId = inventory.id, category = "feed", quantity = 10.0, unit = "kg", unitCost = 18.0
+            )
+        )
+        InventoryRepository(db.assetDao(), db.inventoryDetailsDao(), db, NoopSyncRecorder)
+            .restock(inventory.id, 50.0)
+        assertEquals(60.0, db.inventoryDetailsDao().getById(inventory.id)!!.quantity, 0.0)
+
+        // One priced purchase: 900 baht paid, with the bill photo.
+        val full = File(context.filesDir, "g25-photo.jpg").apply { writeText("x") }
+        val thumb = File(context.filesDir, "g25-photo-thumb.jpg").apply { writeText("y") }
+        vm.addPhotos(listOf(CapturedPhotoRef("g25-photo", full.absolutePath, thumb.absolutePath)))
+        vm.setType(ActivityType.PURCHASE)
+        // G25: the purchase amount is money, so the unit is THB without the farmer choosing it.
+        assertEquals("THB", vm.amountUnit.value)
+        vm.setAssetId(inventory.id)
+        vm.setAmountText("900")
+        vm.save(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertFalse("save failed", vm.saveFailed.value)
+
+        // One purchase record on the phone: one amount, one photo, and no separate cash row.
+        val activity = savedActivity()
+        val amountRows = db.activityDao().getQuantitiesFor(activity.id).filter { it.measure == "AMOUNT" }
+        assertEquals(1, amountRows.size)
+        assertEquals(900.0, amountRows[0].value, 0.0)
+        assertEquals("g25-photo", db.photoDao().getById("g25-photo")?.id)
+        val cashStore = CashRowStore(db, SyncEnqueuer {}, context)
+        assertTrue(cashStore.listJson(CashRowStore.ENTITY_CASH).isEmpty())
+
+        // The sync payload carries exactly one money line for the Hub.
+        val payload = PayloadBuilders.activity(
+            activity,
+            db.activityDao().getQuantitiesFor(activity.id),
+            emptyList(),
+            emptyList()
+        )
+        val enriched = MoneyEnricher.enrich("log", payload)
+        val details = enriched["details"]!!.jsonObject
+        assertEquals("900.00", details["amount_thb"]!!.jsonPrimitive.content)
+        assertEquals("out", details["cash_direction"]!!.jsonPrimitive.content)
+        // The Hub's apply_log_stock reads quantities, so the money must not be there
+        // (it would become a -900 THB stock move and be refused for a kg item).
+        assertTrue((enriched["quantities"] as kotlinx.serialization.json.JsonArray).isEmpty())
+
+        // The Hub's one money entry comes back: pulling it twice (a retry) still leaves one.
+        val handler = CashSyncRowHandler(db)
+        val entry = buildJsonObject {
+            put("id", JsonPrimitive("hub-purchase-1"))
+            put("day", JsonPrimitive("2026-12-23"))
+            put("direction", JsonPrimitive("out"))
+            put("amount", JsonPrimitive("900"))
+            put("category", JsonPrimitive("feed"))
+        }
+        handler.onPull("cash_entry", "hub-purchase-1", 5, false, entry, emptySet(), 100)
+        handler.onPull("cash_entry", "hub-purchase-1", 5, false, entry, emptySet(), 200)
+        val cash = cashStore.listJson(CashRowStore.ENTITY_CASH)
+        assertEquals(1, cash.size)
+        assertEquals("900", cash[0]["amount"]?.jsonPrimitive?.content)
+    }
+
+    @Test
     fun a5_harvest_unit_mismatch_fails_before_writing_activity_or_stock() = runBlocking {
         // Target inventory item is in kg; a yield recorded in a different unit must fail
         // loudly instead of saving the activity and silently skipping the stock credit.
@@ -359,8 +461,10 @@ class QuickLogRecordFlowTest {
         assertEquals(5, db.animalDetailsDao().getById(animal.id)!!.groupCount)
 
         vm.setAmountText("2")
+        vm.setSaleMoneyText("500.00")
         vm.save(null)
-        waitFor { vm.saved.value }
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertFalse(vm.saveFailed.value)
         assertEquals(3, db.animalDetailsDao().getById(animal.id)!!.groupCount)
     }
 
@@ -391,5 +495,59 @@ class QuickLogRecordFlowTest {
         vm.save(null)
         waitFor { vm.saved.value }
         assertEquals(chosen, db.animalDetailsDao().getById(animal.id)!!.birthDate)
+    }
+
+    @Test
+    fun a2_bookkeepingFailureAfterCommitStillCountsAsSaved() {
+        // A SharedPreferences that reads fine but cannot write: saveLastAmount throws.
+        val brokenContext = object : ContextWrapper(context) {
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences {
+                val real = super.getSharedPreferences(name, mode)
+                return object : SharedPreferences by real {
+                    override fun edit(): SharedPreferences.Editor = throw IllegalStateException("disk full")
+                }
+            }
+        }
+        val vm2 = newViewModel(prefsOverride = ActivityPickerPreferences(brokenContext))
+        waitFor { vm2.assets.value.size >= 6 }
+        vm2.setType(ActivityType.FEED)
+        vm2.setAssetId(animal.id)
+        vm2.setYieldKg("5")
+        vm2.save(null)
+        waitFor { vm2.saved.value || vm2.saveFailed.value }
+        assertFalse("a committed record is never shown as failed", vm2.saveFailed.value)
+        assertTrue("the screen says saved", vm2.saved.value)
+        assertEquals(1, runBlocking { db.activityDao().getAllOnce().size })
+    }
+
+    @Test
+    fun a2_a_second_tap_while_saving_does_nothing() {
+        vm.setType(ActivityType.FEED)
+        vm.setAssetId(animal.id)
+        vm.setYieldKg("5")
+        vm.save(null)
+        vm.save(null) // ignored: one save at a time
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertEquals(1, runBlocking { db.activityDao().getAllOnce().size })
+    }
+
+    @Test
+    fun a2_a_failed_transaction_stores_nothing_and_the_retry_stores_one() = runBlocking {
+        db.inventoryDetailsDao().insert(
+            InventoryDetailsEntity(inventory.id, category = "Feed", quantity = 10.0, unit = "kg")
+        )
+        vm.setType(ActivityType.SPOILAGE)
+        vm.setAssetId(inventory.id)
+        vm.setAmountText("5")
+        vm.setAmountUnit("ton") // not the item unit: the transaction throws
+        vm.save(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertTrue(vm.saveFailed.value)
+        assertEquals(0, db.activityDao().getAllOnce().size)
+        vm.setAmountUnit("kg")
+        vm.save(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertTrue(vm.saved.value)
+        assertEquals(1, db.activityDao().getAllOnce().size)
     }
 }

@@ -11,6 +11,22 @@ import { useT } from "../lib/i18n";
 import { ItemPicture } from "../ui/ItemPicture";
 import { Icon } from "../ui";
 import { WorkSymbol, workKind } from "../ui/workSymbols";
+import { orderedBoardScreens, cropRows, pageCount, pageSlice, type BoardScreenId } from "../lib/board";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+// The marker pictures come from the leaflet package, bundled with the app:
+// the farm LAN may have no internet, so nothing is loaded from a CDN.
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
+
+// Leaflet default icon fix
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
 
 interface PersonRef { id: string; name: string; nickname?: string | null }
 interface JobRow {
@@ -47,6 +63,17 @@ interface CardRow {
   count: number | null; health: string | null; expected: string | null;
   days: number | null; progress: number | null;
 }
+
+interface MapField {
+  id: string;
+  name: string;
+  polygon: { type: "Polygon"; coordinates: number[][][] } | null;
+  area_sqm: number | null;
+}
+interface MapData {
+  fields: MapField[];
+}
+
 interface BoardData {
   farm_name: string; now: string; today: string; timezone: string; lang: string;
   needs: NeedRow[];
@@ -58,18 +85,20 @@ interface BoardData {
   counts: { animals: number; plants: number; places: number };
   cameras: { id?: string; name: string; place?: string; online?: boolean }[];
   board: { screens: string[]; seconds: number; hide_names: boolean; night_dim: boolean; sound: boolean };
-  farm_lat: number | null; farm_lng: number | null;
+  map: MapData | null;
 }
 
-type ScreenId = "farm" | "power" | "animals" | "cameras";
-
-const SCREEN_ORDER: ScreenId[] = ["farm", "power", "animals", "cameras"];
+type ScreenId = BoardScreenId;
+const CROPS_PER_PAGE = 6;
 
 function screenHasData(id: ScreenId, data: BoardData): boolean {
   if (id === "farm") return true;
   if (id === "power") return data.power.length > 0;
   if (id === "animals") return data.cards.length > 0;
-  return data.cameras.length > 0;
+  if (id === "cameras") return data.cameras.length > 0;
+  if (id === "map") return !!(data.map && data.map.fields.length > 0);
+  if (id === "work") return data.jobs.rows.length > 0;
+  return cropRows(data.harvest, data.cards).length > 0;
 }
 
 function pad2(n: number) {
@@ -114,6 +143,10 @@ export function Board() {
   const [now, setNow] = useState(() => new Date());
   const [tick, setTick] = useState(0);
   const reloadRef = useRef<() => void>(() => {});
+  const mapRef = useRef<L.Map | null>(null);
+  const mapLayerRef = useRef<L.LayerGroup | null>(null);
+  const mapFittedRef = useRef(false);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
   // A TV link carries its read-only code in the address: /board?t=...
   useEffect(() => {
@@ -171,8 +204,8 @@ export function Board() {
 
   const screens = useMemo(() => {
     if (!data) return [];
-    const wanted = SCREEN_ORDER.filter((id) => data.board.screens.includes(id) && screenHasData(id, data));
-    return wanted;
+    // Settings order wins; the fixed list only filters out unknown ids.
+    return orderedBoardScreens(data.board.screens, (id) => screenHasData(id, data));
   }, [data]);
 
   const seconds = Math.max(5, data?.board.seconds ?? 20);
@@ -230,6 +263,57 @@ export function Board() {
     return () => window.removeEventListener("keydown", onKey);
   }, [screens.length, alarm, answerAlarm]);
 
+  // Map screen: create the Leaflet map once while the screen is active.
+  useEffect(() => {
+    if (screen !== "map" || !mapContainerRef.current) {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        mapLayerRef.current = null;
+        mapFittedRef.current = false;
+      }
+      return;
+    }
+    if (mapRef.current) return;
+    const m = L.map(mapContainerRef.current, {
+      center: [13.7563, 100.5018], // plain default until a field gives bounds
+      zoom: 13,
+      zoomControl: true,
+      attributionControl: true,
+    });
+    // No external tile layer: the farm's own drawing on a plain background works offline.
+    // See docs/DATA_SOURCES.md before adding any provider here.
+    mapLayerRef.current = L.layerGroup().addTo(m);
+    mapRef.current = m;
+  }, [screen]);
+
+  // Map screen: redraw the farm's own drawing in place; the map itself is not rebuilt,
+  // so pan and zoom survive every poll and SSE update.
+  useEffect(() => {
+    const m = mapRef.current;
+    const group = mapLayerRef.current;
+    if (!m || !group || !data?.map) return;
+    group.clearLayers();
+    const bounds: [number, number][] = [];
+    for (const field of data.map.fields) {
+      try {
+        const ring = field.polygon?.coordinates?.[0];
+        if (!Array.isArray(ring) || ring.length < 3) continue;
+        const latLngs = ring.map(([lng, lat]) => [lat, lng] as [number, number]);
+        L.polygon(latLngs, { color: "#7cb342", weight: 3, fillOpacity: 0.2, fillColor: "#7cb342" })
+          .bindTooltip(`${field.name}${field.area_sqm !== null ? ` · ${(field.area_sqm / 1600).toFixed(2)} rai` : ""}`)
+          .addTo(group);
+        bounds.push(...latLngs);
+      } catch {
+        // Malformed polygon: skip it, never crash the board.
+      }
+    }
+    if (!mapFittedRef.current && bounds.length > 0) {
+      mapFittedRef.current = true;
+      m.fitBounds(L.latLngBounds(bounds).pad(0.1));
+    }
+  }, [data?.map, lang]);
+
   const disconnectedFor = lastOk === null ? null : (Date.now() - lastOk) / 1000;
   const disconnected = disconnectedFor !== null && disconnectedFor > 120;
   const disconnectedSince = lastOk !== null ? new Date(lastOk) : null;
@@ -260,6 +344,11 @@ export function Board() {
   const cardPages = Math.max(1, Math.ceil(data.cards.length / 6));
   const cardPage = Math.floor(tick / 10) % cardPages;
   const shownCards = data.cards.slice(cardPage * 6, cardPage * 6 + 6);
+  // Crops pages like animals: plants only, six rows, harvest row and plant card never doubled.
+  const crops = cropRows(data.harvest, data.cards);
+  const cropPages = pageCount(crops.length, CROPS_PER_PAGE);
+  const cropPage = Math.floor(tick / 10) % cropPages;
+  const shownCrops = pageSlice(crops, cropPage, CROPS_PER_PAGE);
   const jobsShown = data.jobs.rows.slice(0, 5); // F2: at 26 px+ text, five rows fit the card
 
   return (
@@ -444,6 +533,83 @@ export function Board() {
         </main>
       )}
 
+      {screen === "work" && (
+        <main className="btv-main btv-work">
+          <section className="btv-card btv-jobs">
+            <h2>
+              {s.boardScreenWork}
+              <span className="btv-count">{data.jobs.done} / {data.jobs.total} {s.boardDoneWord}</span>
+            </h2>
+            {data.jobs.rows.map((j) => (
+              <div key={j.id} className={`btv-job${j.done ? " done" : ""}`}>
+                <span className="btv-work"><WorkSymbol kind={workKind(j)} size={30} /></span>
+                <span className="btv-job-main">
+                  <span className="btv-job-title">{j.title}</span>
+                  <span className="btv-job-sub">
+                    {[(hideNames ? "" : who(j.person)), j.area].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className={`btv-job-time${j.late ? " late" : j.done ? " ok" : ""}`}>
+                  {j.done ? `✓ ${j.done_at ? clockText(new Date(j.done_at)) : ""}` : j.late ? s.boardLate : (j.due_time ?? "")}
+                </span>
+              </div>
+            ))}
+            {data.jobs.rows.length === 0 && <p className="btv-mid">{s.noTasks}</p>}
+          </section>
+        </main>
+      )}
+
+      {screen === "crops" && (
+        <main className="btv-main btv-crops">
+          <section className="btv-card btv-harvest-list">
+            <h2>{s.boardScreenCrops}</h2>
+            {crops.length === 0 ? (
+              <p className="btv-mid">{s.boardNoCrops}</p>
+            ) : (
+              <>
+                {shownCrops.map((row) => {
+                  if ("date" in row) {
+                    return (
+                      <div key={row.id} className="btv-harvest">
+                        <span className="btv-harvest-name">{row.name}</span>
+                        <span className="btv-harvest-when">
+                          {row.days <= 0 ? s.boardReadyNow : `${shortDate(row.date, lang)} · ${row.days} ${s.daysWord}`}
+                          {row.quantity ? ` · ${fmtQty(row.quantity, lang)} ${unitLabel(row.unit, lang)}` : ""}
+                        </span>
+                      </div>
+                    );
+                  }
+                  const d = row.details as Record<string, unknown>;
+                  const plant = (d.plant ?? d) as Record<string, unknown>;
+                  const qty = plant.yield_total ?? plant.quantity;
+                  const unit = plant.yield_unit ?? plant.unit;
+                  return (
+                    <div key={row.id} className="btv-harvest">
+                      <span className="btv-harvest-name">{row.name}</span>
+                      <span className="btv-harvest-when">
+                        {row.expected
+                          ? (row.days !== null && row.days <= 0
+                            ? s.boardReadyNow
+                            : `${shortDate(row.expected, lang)}${row.days !== null ? ` · ${row.days} ${s.daysWord}` : ""}`)
+                          : row.species}
+                        {qty !== undefined && unit ? ` · ${fmtQty(Number(qty), lang)} ${unitLabel(String(unit), lang)}` : ""}
+                      </span>
+                    </div>
+                  );
+                })}
+                {cropPages > 1 && <div className="btv-pages">{cropPage + 1} / {cropPages}</div>}
+              </>
+            )}
+          </section>
+        </main>
+      )}
+      {screen === "map" && data.map && (
+        <main className="btv-main btv-map">
+          <section className="btv-card btv-map-canvas" style={{ flex: 1, minHeight: 0, padding: 0, overflow: "hidden" }} ref={mapContainerRef}>
+          </section>
+        </main>
+      )}
+
       <footer className="btv-foot">
         <span className={disconnected ? "btv-off" : "btv-on"}>
           {disconnected && disconnectedSince
@@ -510,9 +676,14 @@ function NeedLine({ need, s, lang, who }: {
   who: (p: PersonRef | null | undefined) => string;
 }) {
   if (need.kind === "alert") {
-    const isStock = need.point === "low_stock";
-    const label = isStock ? s.stockLow : (s.points[need.point ?? ""] ?? need.point ?? "");
-    const value = !isStock && need.value !== null && need.value !== undefined
+    const isStock = need.point === "low_stock" || need.point === "stock_expiry";
+    const label = need.point === "low_stock" ? s.stockLow : need.point === "stock_expiry" ? s.stockExpiry : (s.points[need.point ?? ""] ?? need.point ?? "");
+    const expiryDays = need.point === "stock_expiry" && need.value !== null && need.value !== undefined
+      ? Math.round(Number(need.value))
+      : null;
+    const value = need.point === "stock_expiry" && expiryDays !== null
+      ? ` · ${expiryDays < 0 ? s.expiredDaysAgo.replace("{n}", String(-expiryDays)) : s.expiresInDays.replace("{n}", String(expiryDays))}`
+      : !isStock && need.value !== null && need.value !== undefined
       ? ` ${Number(need.value).toFixed(2).replace(/\.?0+$/, "")}${need.unit ? ` ${unitLabel(need.unit, lang)}` : ""}`
       : "";
     return (

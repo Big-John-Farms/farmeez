@@ -10,57 +10,6 @@ function Wordmark() {
   return <img className="wordmark" src="/brand/farmeez-wordmark.png" alt="Farmeez" />;
 }
 
-export function Setup({ onDone }: { onDone: Done }) {
-  const { s, lang } = useT();
-  const [f, setF] = useState({ farm_name: "", display_name: "", username: "", password: "" });
-  const [err, setErr] = useState<string>();
-  return (
-    <div className="auth">
-      <Wordmark />
-      <h1>{s.setupTitle}</h1>
-      <p>{s.setupIntro}</p>
-      <LangSwitch className="auth-lang" />
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          try {
-            const r = await api<{ token: string; user: User }>("/api/setup", { body: { ...f, lang } });
-            setToken(r.token);
-            onDone(r.user);
-          } catch (x) {
-            setErr((x as Error).message);
-          }
-        }}
-      >
-        <label>
-          {s.farmName}
-          <input required value={f.farm_name} onChange={(e) => setF({ ...f, farm_name: e.target.value })} />
-        </label>
-        <label>
-          {s.displayName}
-          <input required value={f.display_name} onChange={(e) => setF({ ...f, display_name: e.target.value })} />
-        </label>
-        <label>
-          {s.username}
-          <input
-            required
-            autoCapitalize="none"
-            pattern="[a-zA-Z0-9_.\-]+"
-            value={f.username}
-            onChange={(e) => setF({ ...f, username: e.target.value })}
-          />
-        </label>
-        <label>
-          {s.password}
-          <input required type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-        </label>
-        {err && <p className="error">{err}</p>}
-        <button className="btn">{s.create}</button>
-      </form>
-    </div>
-  );
-}
-
 export function Login({ onDone }: { onDone: Done }) {
   const { s, lang } = useT();
   const [people, setPeople] = useState<{ username: string; display_name: string; nickname?: string | null; login_flags?: Record<string, boolean> }[]>([]);

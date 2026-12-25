@@ -1,25 +1,22 @@
 # Smart Farm version catalog — single source of truth for dependency versions.
-# Set chosen 2026-08-04: known-good coherent set for JDK 17/21 + compileSdk 35.
-# Re-verify against current stable before any major upgrade (docs/04 §4 instruction).
+# Updated 2026-12-23 (G35): stable versions checked against the makers' pages;
+# coherent set for JDK 21 + Android SDK. Re-verify before any major upgrade.
 
 [versions]
-agp = "8.7.3"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.28"
+agp = "9.3.3"
+kotlin = "2.4.21"
+ksp = "2.3.16"
 coreKtx = "1.15.0"
 lifecycle = "2.8.7"
 activityCompose = "1.9.3"
-composeBom = "2024.12.01"
+composeBom = "2026.06.01"
 navigationCompose = "2.8.5"
-room = "2.6.1"
+room = "2.8.5"
 camerax = "1.4.1"
-mlkitBarcode = "17.3.0"
-playServicesLocation = "21.3.0"
 kotlinxSerialization = "1.7.3"
 coroutines = "1.9.0"
-coroutinesPlayServices = "1.9.0"
 datastore = "1.1.1"
-hilt = "2.52"
+hilt = "2.61"
 hiltNavigationCompose = "1.2.0"
 hiltWork = "1.2.0"
 # androidx.hilt:hilt-compiler — processes @HiltWorker (hilt-work) so workers are
@@ -33,7 +30,7 @@ androidxTestRunner = "1.6.2"
 turbine = "1.1.0"
 zxing = "3.5.3"
 workManager = "2.9.1"
-# Ktor 3.0.3 requires kotlin-stdlib 2.0.21 — matches the Kotlin version above (WP-G1, no Kotlin upgrade).
+# Ktor 3.0.3 declares kotlin-stdlib 2.0.21; Gradle aligns it to the Kotlin version above.
 ktor = "3.0.3"
 robolectric = "4.14.1"
 androidxTestCore = "1.6.1"
@@ -60,8 +57,6 @@ androidx-camera-core = { group = "androidx.camera", name = "camera-core", versio
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
-mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcode" }
-play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
@@ -74,7 +69,6 @@ okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhtt
 okhttp-tls = { group = "com.squareup.okhttp3", name = "okhttp-tls", version.ref = "okhttp" }
 mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
-kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
@@ -96,7 +90,6 @@ androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", vers
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

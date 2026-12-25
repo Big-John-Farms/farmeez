@@ -26,6 +26,17 @@ export function alertView(s: Strings, lang: "en" | "th", a: Alert, assets: Asset
       stockId: id,
     };
   }
+  if (a.point === "stock_expiry" && a.device_serial.startsWith("stock:")) {
+    const id = a.device_serial.slice(6);
+    const item = assets.find((x) => x.id === id);
+    const days = Math.round(a.value ?? 0);
+    return {
+      title: `${item ? itemName(item, lang) : s.stockExpiry}: ${days < 0 ? s.expiredDaysAgo.replace("{n}", String(-days)) : s.expiresInDays.replace("{n}", String(days))}`,
+      sub: s.useItFirst,
+      icon: "stock",
+      stockId: id,
+    };
+  }
   const dev = devices.find((d) => d.serial === a.device_serial);
   const place = dev?.name ?? "";
   if (a.point === "offline") return { title: `${place || s.sensors} · ${s.alertNoSignal}`, sub: s.alarmNobodyWatching, icon: "sensor" };

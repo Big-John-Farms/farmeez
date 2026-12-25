@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(process.cwd(), "src");
-const items = readFileSync(join(ROOT, "pages", "Items.tsx"), "utf8");
+const items = readFileSync(join(ROOT, "pages", "Items.tsx"), "utf8") + readFileSync(join(ROOT, "pages", "ItemDetail.tsx"), "utf8");
 const i18n = readFileSync(join(ROOT, "lib", "i18n.tsx"), "utf8");
 
 function sliceBetween(src, startMarker, endMarker) {

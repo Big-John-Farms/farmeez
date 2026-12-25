@@ -95,6 +95,8 @@ class Hooks:
         self.asset_changed: list[Any] = []
         # Photo visibility guards: hook(session, photo_id, user) -> True to deny (404).
         self.photo_denied: list[Any] = []
+        # How many crop plans may run at once (None means no limit).
+        self.crop_plan_limit: int | None = 1
         # Sales: units used by a sale, extra fields on a sale, and who books its money.
         # hook(session, sale, units) -> units
         self.sale_units: list[Any] = []
@@ -102,6 +104,12 @@ class Hooks:
         self.sale_fields: list[Any] = []
         # hook(session, sale, user) -> True when the hook takes care of the money entry
         self.sale_money: list[Any] = []
+        # Extra (label, value) rows printed on the sale receipt PDF:
+        # hook(session, sale, sale_fields, lang) -> list[tuple[str, str]]
+        self.sale_receipt_rows: list[Any] = []
+        # Called after a new sale is saved and before the commit:
+        # hook(session, sale, user) -> None
+        self.sale_created: list[Any] = []
 
     def allowed_roles(self) -> set[str]:
         return {"owner"} | {role.name for role in self.user_roles}

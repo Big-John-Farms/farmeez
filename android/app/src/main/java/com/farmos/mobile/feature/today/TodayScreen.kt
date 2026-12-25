@@ -131,68 +131,6 @@ fun TodayScreen(
                     }
                 }
             }
-            // Farm overview on Today: counts, then upcoming jobs, then recent work.
-            D5SectionHeader(stringResource(R.string.d5_farm_today))
-            D5Group {
-                D5Row(
-                    title = stringResource(R.string.asset_type_animal),
-                    value = extra.animals.toString(),
-                    icon = assetTypeIcon(com.farmos.mobile.data.local.entity.AssetType.ANIMAL),
-                    iconColor = D5WorkAnimals,
-                    divider = true,
-                    onClick = { onAllTasks() }
-                )
-                D5Row(
-                    title = stringResource(R.string.asset_type_plant),
-                    value = extra.plants.toString(),
-                    icon = assetTypeIcon(com.farmos.mobile.data.local.entity.AssetType.PLANT),
-                    iconColor = D5WorkPlants,
-                    divider = true,
-                    onClick = { onAllTasks() }
-                )
-                D5Row(
-                    title = stringResource(R.string.asset_type_field),
-                    value = extra.fields.toString(),
-                    icon = assetTypeIcon(com.farmos.mobile.data.local.entity.AssetType.FIELD),
-                    iconColor = D5WorkFields,
-                    divider = false,
-                    onClick = { onAllTasks() }
-                )
-            }
-            if (extra.upcoming.isNotEmpty()) {
-                D5SectionHeader(stringResource(R.string.calendar_upcoming))
-                D5Group {
-                    extra.upcoming.forEachIndexed { index, task ->
-                        val day = task.dueDate?.let {
-                            java.time.Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
-                                .toLocalDate().format(dateFormatter)
-                        } ?: ""
-                        D5Row(
-                            title = task.title,
-                            subtitle = day,
-                            chevron = true,
-                            divider = index != extra.upcoming.lastIndex,
-                            onClick = { onOpenTask(task.id) }
-                        )
-                    }
-                }
-            }
-            if (extra.recent.isNotEmpty()) {
-                D5SectionHeader(stringResource(R.string.d5_recent))
-                D5Group {
-                    extra.recent.forEachIndexed { index, activity ->
-                        D5Row(
-                            title = activity.activity.activityType.name.lowercase()
-                                .replaceFirstChar { it.uppercase() },
-                            subtitle = java.time.Instant.ofEpochMilli(activity.activity.startedAt)
-                                .atZone(ZoneId.systemDefault()).toLocalDate().format(dateFormatter),
-                            icon = activityWorkIcon(activity.activity.activityType),
-                            iconColor = activityWorkColor(activity.activity.activityType),
-                            divider = index != extra.recent.lastIndex
-                        )
-                    }
-                }
-            }
             if (state.late.isNotEmpty()) {
                 D5SectionHeader(stringResource(R.string.d5_late), red = true, icon = D5IconLate)
                 D5Group {
@@ -231,6 +169,69 @@ fun TodayScreen(
                     }
                 }
             }
+            // G21: work first (late, to do, done); Upcoming and Recent sit below the work.
+            if (extra.upcoming.isNotEmpty()) {
+                D5SectionHeader(stringResource(R.string.calendar_upcoming))
+                D5Group {
+                    extra.upcoming.forEachIndexed { index, task ->
+                        val day = task.dueDate?.let {
+                            java.time.Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
+                                .toLocalDate().format(dateFormatter)
+                        } ?: ""
+                        D5Row(
+                            title = task.title,
+                            subtitle = day,
+                            chevron = true,
+                            divider = index != extra.upcoming.lastIndex,
+                            onClick = { onOpenTask(task.id) }
+                        )
+                    }
+                }
+            }
+            if (extra.recent.isNotEmpty()) {
+                D5SectionHeader(stringResource(R.string.d5_recent))
+                D5Group {
+                    extra.recent.forEachIndexed { index, activity ->
+                        D5Row(
+                            title = activity.activity.activityType.name.lowercase()
+                                .replaceFirstChar { it.uppercase() },
+                            subtitle = java.time.Instant.ofEpochMilli(activity.activity.startedAt)
+                                .atZone(ZoneId.systemDefault()).toLocalDate().format(dateFormatter),
+                            icon = activityWorkIcon(activity.activity.activityType),
+                            iconColor = activityWorkColor(activity.activity.activityType),
+                            divider = index != extra.recent.lastIndex
+                        )
+                    }
+                }
+            }
+            // G21 (SRP A2.1): counts last, after the work and the below-the-fold lists.
+            D5SectionHeader(stringResource(R.string.d5_farm_today))
+            D5Group {
+                D5Row(
+                    title = stringResource(R.string.asset_type_animal),
+                    value = extra.animals.toString(),
+                    icon = assetTypeIcon(com.farmos.mobile.data.local.entity.AssetType.ANIMAL),
+                    iconColor = D5WorkAnimals,
+                    divider = true,
+                    onClick = { onAllTasks() }
+                )
+                D5Row(
+                    title = stringResource(R.string.asset_type_plant),
+                    value = extra.plants.toString(),
+                    icon = assetTypeIcon(com.farmos.mobile.data.local.entity.AssetType.PLANT),
+                    iconColor = D5WorkPlants,
+                    divider = true,
+                    onClick = { onAllTasks() }
+                )
+                D5Row(
+                    title = stringResource(R.string.asset_type_field),
+                    value = extra.fields.toString(),
+                    icon = assetTypeIcon(com.farmos.mobile.data.local.entity.AssetType.FIELD),
+                    iconColor = D5WorkFields,
+                    divider = false,
+                    onClick = { onAllTasks() }
+                )
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -261,7 +262,7 @@ private fun rememberFormatter(): DateTimeFormatter {
 }
 
 @Composable
-private fun JobRow(
+internal fun JobRow(
     task: TaskEntity,
     done: Boolean,
     last: Boolean,

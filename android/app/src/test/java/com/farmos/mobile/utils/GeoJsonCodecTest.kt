@@ -1,6 +1,8 @@
 package com.farmos.mobile.utils
 
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -77,5 +79,36 @@ class GeoJsonCodecTest {
         )
         val decoded = GeoJsonCodec.decodePolygonRing(GeoJsonCodec.encodePolygon(ring))
         assertEquals(ring, decoded)
+    }
+
+    private val square = listOf(
+        listOf(100.5, 15.0), listOf(100.501, 15.0), listOf(100.501, 15.001), listOf(100.5, 15.001)
+    )
+    private val triangle = listOf(listOf(100.5, 15.0), listOf(100.502, 15.0), listOf(100.5, 15.001))
+
+    private fun close(actual: Double?, expected: Double) {
+        assertTrue("expected a number, got $actual", actual != null)
+        assertTrue("$actual vs $expected", abs(actual!! - expected) <= expected * 0.001)
+    }
+
+    @Test
+    fun ringArea_matchesTheKnownVectors() {
+        close(ringAreaSquareMeters(square), 11943.0)
+        close(ringAreaSquareMeters(triangle), 11943.0)
+    }
+
+    @Test
+    fun ringArea_closesAnOpenRingAndIgnoresDirection() {
+        val open = square.take(3)
+        assertEquals(ringAreaSquareMeters(open), ringAreaSquareMeters(open + listOf(open.first())))
+        close(ringAreaSquareMeters(square.reversed()), ringAreaSquareMeters(square)!!)
+    }
+
+    @Test
+    fun ringArea_isNullWhenItCannotBeHonest() {
+        assertNull(ringAreaSquareMeters(listOf(listOf(100.5, 15.0), listOf(100.51, 15.0))))
+        assertNull(ringAreaSquareMeters(listOf(listOf(100.5, 15.0), listOf(100.51, 15.0), listOf(100.52, 15.0))))
+        assertNull(ringAreaSquareMeters(listOf(listOf(0.0, 0.0), listOf(1.0, 1.0), listOf(1.0, 0.0), listOf(0.0, 1.0))))
+        assertNull(ringAreaSquareMeters(emptyList()))
     }
 }

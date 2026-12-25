@@ -20,4 +20,6 @@ interface ExtRowDao {
     suspend fun byEntityState(entity: String, state: String): List<ExtRowEntity>
     @Query("DELETE FROM ext_rows WHERE entity = :entity AND id = :id")
     suspend fun delete(entity: String, id: String)
+    @Query("UPDATE ext_rows SET rev = NULL WHERE entity = :entity")
+    suspend fun clearRevs(entity: String)
 }

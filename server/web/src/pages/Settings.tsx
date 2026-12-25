@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { api, download, type Area } from "../lib/api";
+import { api, download, getToken, type Area } from "../lib/api";
 import { fmtDateTime, isManager, useLoad, useUser } from "../lib/app";
 import { asTheme, resolveMode, useT, type Lang, type ThemeName, type UiMode } from "../lib/i18n";
 import { Card, EmptyState, FormActions, Icon, PageHeader, SelectField, SidePanel, TextField } from "../ui";
 import { DeviceRow, type SyncDevice } from "../ui/PhonePanel";
+import { BOARD_SCREEN_IDS, DEFAULT_BOARD_SCREENS } from "../lib/board";
 import { PeopleAdmin } from "./People";
+import { HelpButton } from "../ui/HelpButton";
 
 type Settings = {
   farm_name: string;
+  species_kept?: string[];
   farm_lat: number | null;
   farm_lng: number | null;
   default_lang: Lang;
@@ -36,11 +39,13 @@ export function SettingsPage() {
   const owner = user?.role === "owner";
   return (
     <section>
-      <PageHeader title={s.settings} />
+      <PageHeader title={s.settings} actions={<HelpButton job="hub-died" />} />
       <OpenConflicts />
       {isManager(user) && <PeopleAdmin inSettings />}
       {isManager(user) && <Areas />}
       {owner ? <FarmAndBackups /> : isManager(user) && <Card title={s.data}><Downloads /></Card>}
+      {isManager(user) && <ExampleFarm />}
+      {isManager(user) && <SensorLoginsCard />}
       <Colors />
     </section>
   );
@@ -143,7 +148,7 @@ type RestoreJob = {
 type BackupStatus = {
   mount: string;
   folder: string;
-  files: { name: string; size: number }[];
+  files: { name: string; size: number; encrypted?: boolean }[];
   last?: { at: string; ok: boolean; file?: string; error?: string } | null;
   last_good?: { at: string; ok: boolean; file?: string; error?: string } | null;
   age_hours: number | null;
@@ -151,6 +156,7 @@ type BackupStatus = {
   free_bytes: number;
   free_gb: number;
   last_restore?: RestoreResult | null;
+  lock_warning?: { en: string; th: string };
 };
 
 function BoardLink() {
@@ -225,6 +231,50 @@ function Areas() {
   );
 }
 
+function ExampleFarm() {
+  const { s } = useT();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string>();
+  const [err, setErr] = useState<string>();
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    setBusy(true); setMsg(undefined); setErr(undefined);
+    try { await work(); setMsg(done); }
+    catch (x) { setErr((x as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <Card title={s.exampleFarm}>
+      <p className="muted">{s.exampleFarmNote}</p>
+      <div className="actions">
+        <button type="button" className="btn" disabled={busy} onClick={() => run(
+          () => api("/api/example-farm", { method: "POST", body: {} }),
+          s.exampleFarmAdded,
+        )}>{s.addExampleFarm}</button>
+        <button type="button" className="btn secondary" disabled={busy} onClick={() => run(
+          () => api("/api/example-farm", { method: "DELETE" }),
+          s.exampleFarmRemoved,
+        )}>{s.exampleFarmRemove}</button>
+      </div>
+      {msg && <p className="muted">{msg}</p>}
+      {err && <p className="error">{err}</p>}
+    </Card>
+  );
+}
+
+/** Manager and owner shortcut to the H41 per-sensor logins on the Sensors page. */
+function SensorLoginsCard() {
+  const { s } = useT();
+  return (
+    <Card title={s.sensorLogins}>
+      <p className="muted">{s.sensorLoginsHint}</p>
+      <p className="error" role="alert">{s.sensorLoginsWarning}</p>
+      <div className="actions">
+        <Link className="btn secondary" to="/sensors">{s.sensorLoginsOpen}</Link>
+      </div>
+    </Card>
+  );
+}
+
 function Downloads() {
   const { s } = useT();
   const rows: [string, string][] = [["assets", s.items], ["logs", s.logs], ["tasks", s.tasks], ["areas", s.areas], ["users", s.users]];
@@ -240,24 +290,46 @@ function Downloads() {
 function FarmAndBackups() {
   const { s, lang } = useT();
   const { data, reload } = useLoad(() => api<Settings>("/api/settings"), [], []);
+  const care = useLoad(() => api<{ key: string; species_en: string; species_th: string }[]>("/api/care/species"), [], []);
   const status = useLoad(() => api<BackupStatus>("/api/backups"), [], []);
   const [f, setF] = useState<Settings | null>(null);
   const [msg, setMsg] = useState<string>();
+  const [backupErr, setBackupErr] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [editing, setEditing] = useState<"" | "farm" | "backup">("");
+  const [backupPassword, setBackupPassword] = useState("");
+  const [sheetBusy, setSheetBusy] = useState(false);
+  const [sheetErr, setSheetErr] = useState<string>();
+  const [sheetLink, setSheetLink] = useState<string>();
+  useEffect(() => () => { if (sheetLink) URL.revokeObjectURL(sheetLink); }, [sheetLink]);
   useEffect(() => {
     if (data)
       setF({
         ...data,
+        species_kept: data.species_kept ?? [],
         default_theme: asTheme(data.default_theme) ?? "farmeez",
         care_card_enabled: data.care_card_enabled !== false,
         tree_finder_enabled: data.tree_finder_enabled !== false,
       });
   }, [data]);
   if (!f) return null;
+  const species = care.data ?? [];
+  const kept = f.species_kept ?? [];
+  const keptNames = species
+    .filter((opt) => kept.includes(opt.key))
+    .map((opt) => (lang === "th" ? opt.species_th : opt.species_en))
+    .join(", ");
+  const pickedScreens = f.board_screens ?? DEFAULT_BOARD_SCREENS;
   const last = data?.last_backup;
   const st = status.data;
+  // The backup card may not say "safe" before /api/backups has answered.
+  const backupState: "checking" | "unknown" | "none" | "failed" | "stale" | "good" =
+    status.error ? "unknown" : !status.data ? "checking" : !last ? "none" : !last.ok ? "failed" : st?.stale_after_48h ? "stale" : "good";
+  const backupWord = {
+    checking: s.backupChecking, unknown: s.backupUnknown, none: s.noBackupYet,
+    failed: s.backupFailed, stale: s.backupStale, good: s.backupGood,
+  }[backupState];
 
   return (
     <>
@@ -267,6 +339,7 @@ function FarmAndBackups() {
       >
         <div className="ui-summary-grid">
           <div className="ui-summary-item"><span>{s.farmName}</span><b>{f.farm_name}</b></div>
+          <div className="ui-summary-item"><span>{s.firstRunWhat}</span><b>{keptNames || "–"}</b></div>
           <div className="ui-summary-item"><span>{s.farmLocation}</span><b>{f.farm_lat != null && f.farm_lng != null ? `${f.farm_lat.toFixed(5)}, ${f.farm_lng.toFixed(5)}` : "–"}</b></div>
           <div className="ui-summary-item"><span>{s.defaultTheme}</span><b>{s[("theme" + f.default_theme.charAt(0).toUpperCase() + f.default_theme.slice(1)) as keyof typeof s] as string}</b></div>
           <div className="ui-summary-item"><span>{s.defaultUiMode}</span><b>{f.default_ui_mode === "dark" ? s.modeDark : f.default_ui_mode === "light" ? s.modeLight : s.modeSystem}</b></div>
@@ -274,22 +347,66 @@ function FarmAndBackups() {
         <BoardLink />
       </Card>
       <Card title={s.dataBackup} action={<button type="button" className="btn secondary" onClick={() => { setEditing("backup"); setMsg(undefined); }}>{s.edit}</button>}>
-        <p className={`backup-state${!last || !last.ok || st?.stale_after_48h ? " bad" : ""}`}>
-          <b>{!last ? s.noBackupYet : last.ok && !st?.stale_after_48h ? s.backupGood : last.ok ? s.backupStale : s.backupFailed}</b>
+        <p className={`backup-state${backupState === "failed" || backupState === "stale" || backupState === "unknown" ? " bad" : ""}`}>
+          <b>{backupWord}</b>
           {last && <span>{s.lastBackup}: {fmtDateTime(last.at, lang)}{last.ok ? "" : ` · ${last.error ?? ""}`}</span>}
           <span>{f.backup_enabled ? s.backupEvery.replace("{h}", `${String(f.backup_hour).padStart(2, "0")}:00`) : `${s.backups}: ${s.off}`}</span>
         </p>
         {msg && !editing && <p className="muted">{msg}</p>}
+        {backupErr && <p className="error" role="alert">{backupErr}</p>}
+        <div className="ui-form">
+          <TextField label={s.backupLockPassword} value={backupPassword} onChange={setBackupPassword} type="password" autoComplete="new-password" />
+          {backupPassword && <p className="error" role="alert">{st?.lock_warning?.[lang] ?? s.backupLockWarning}</p>}
+        </div>
         <div className="actions">
           <button type="button" className="btn" disabled={busy} onClick={async () => {
-            setBusy(true); setMsg(undefined);
-            try { await api("/api/backups/run", { body: {} }); setMsg(s.saved); }
-            catch (x) { setMsg((x as Error).message); }
+            setBusy(true); setMsg(undefined); setBackupErr(undefined);
+            try {
+              const r = await api<{ ok: boolean; error?: string }>("/api/backups/run", { body: backupPassword ? { password: backupPassword } : {} });
+              if (r.ok) { setMsg(s.saved); setBackupPassword(""); }
+              else setBackupErr(r.error || s.backupFailed);
+            } catch (x) { setBackupErr((x as Error).message); }
             reload(); status.reload();
             setBusy(false);
           }}>{busy ? "…" : s.backupNow}</button>
           <button type="button" className="btn secondary" onClick={() => setRestoring(true)}>{s.restore}</button>
         </div>
+        <details className="more">
+          <summary>{s.recoverySheet}</summary>
+          <div className="restore-open">
+            <p>{s.recoverySheetWhat}</p>
+            <div className="actions">
+              <button type="button" className="btn secondary" disabled={sheetBusy} onClick={async () => {
+                setSheetErr(undefined); setSheetLink(undefined);
+                const win = window.open("", "_blank");
+                setSheetBusy(true);
+                try {
+                  const res = await fetch(`/api/backups/recovery-sheet?lang=${encodeURIComponent(lang)}`, {
+                    headers: { Authorization: `Bearer ${getToken() ?? ""}` },
+                  });
+                  if (!res.ok) {
+                    let detail = res.statusText;
+                    try { const j = await res.json(); if (typeof j.detail === "string") detail = j.detail; } catch { /* not JSON */ }
+                    throw new Error(detail);
+                  }
+                  const url = URL.createObjectURL(await res.blob());
+                  if (win) {
+                    win.location.href = url;
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                  } else {
+                    setSheetLink(url);
+                  }
+                } catch (x) {
+                  win?.close();
+                  setSheetErr((x as Error).message);
+                }
+                setSheetBusy(false);
+              }}>{sheetBusy ? "…" : s.recoverySheetPrint}</button>
+              {sheetLink && <a className="btn" href={sheetLink} target="_blank" rel="noopener">{s.recoverySheetPrint}</a>}
+            </div>
+            {sheetErr && <p className="error">{sheetErr}</p>}
+          </div>
+        </details>
         <Downloads />
       </Card>
       {restoring && <RestorePanel files={st?.files ?? []} onClose={() => setRestoring(false)} onChanged={() => { status.reload(); reload(); }} />}
@@ -302,25 +419,28 @@ function FarmAndBackups() {
           try {
             await api("/api/settings", {
               method: "PUT",
-              body: {
+              // Only the section being edited: the server takes a partial body, and sending
+              // the other section's loaded fields would overwrite a change made meanwhile.
+              body: editing === "farm" ? {
                 farm_name: f.farm_name,
+                species_kept: f.species_kept ?? [],
                 farm_lat: f.farm_lat,
                 farm_lng: f.farm_lng,
-                default_lang: f.default_lang,
                 default_theme: f.default_theme,
                 default_ui_mode: f.default_ui_mode,
-                backup_enabled: f.backup_enabled,
                 work_by_person: f.work_by_person ?? true,
-                board_screens: f.board_screens ?? ["farm", "power", "animals", "cameras"],
+                board_screens: f.board_screens ?? DEFAULT_BOARD_SCREENS,
                 board_seconds: Number(f.board_seconds ?? 20),
                 board_hide_names: f.board_hide_names ?? false,
                 board_night_dim: f.board_night_dim ?? true,
                 board_sound: f.board_sound ?? false,
+                care_card_enabled: f.care_card_enabled,
+                tree_finder_enabled: f.tree_finder_enabled,
+              } : {
+                backup_enabled: f.backup_enabled,
                 backup_subdir: f.backup_subdir,
                 backup_hour: Number(f.backup_hour),
                 backup_keep: Number(f.backup_keep),
-                care_card_enabled: f.care_card_enabled,
-                tree_finder_enabled: f.tree_finder_enabled,
               },
             });
             setMsg(s.saved);
@@ -372,6 +492,33 @@ function FarmAndBackups() {
             </select>
           </label>
         </div>
+        <h2>{s.firstRunWhat}</h2>
+        {care.error ? (
+          <p className="error">
+            {s.firstRunWhatError}{" "}
+            <button type="button" className="btn small" onClick={care.reload}>{s.retry}</button>
+          </p>
+        ) : (
+          <div className="species-pick">
+            {species.map((opt) => (
+              <label key={opt.key} className="inline">
+                <input
+                  type="checkbox"
+                  checked={kept.includes(opt.key)}
+                  onChange={(e) =>
+                    setF({
+                      ...f,
+                      species_kept: e.target.checked
+                        ? [...kept, opt.key]
+                        : kept.filter((key) => key !== opt.key),
+                    })
+                  }
+                />{" "}
+                {lang === "th" ? opt.species_th : opt.species_en}
+              </label>
+            ))}
+          </div>
+        )}
         <h2>{s.featureSwitches}</h2>
         <label className="inline">
           <input
@@ -397,20 +544,36 @@ function FarmAndBackups() {
         <h2>{s.boardTv}</h2>
         <fieldset className="board-screen-pick">
           <legend>{s.boardScreens}</legend>
-          {([
-            ["farm", s.boardScreenFarm],
-            ["power", s.boardScreenPower],
-            ["animals", s.boardScreenAnimals],
-            ["cameras", s.boardScreenCameras],
-          ] as [string, string][]).map(([id, label]) => {
-            const on = (f.board_screens ?? ["farm", "power", "animals", "cameras"]).includes(id);
+          {[...pickedScreens, ...BOARD_SCREEN_IDS.filter((id) => !pickedScreens.includes(id))].map((id) => {
+            const at = pickedScreens.indexOf(id);
+            const on = at >= 0;
+            const label = {
+              farm: s.boardScreenFarm, power: s.boardScreenPower, animals: s.boardScreenAnimals,
+              cameras: s.boardScreenCameras, map: s.boardScreenMap, work: s.boardScreenWork, crops: s.boardScreenCrops,
+            }[id];
+            const move = (delta: number) => {
+              const next = [...pickedScreens];
+              const to = at + delta;
+              if (at < 0 || to < 0 || to >= next.length) return;
+              [next[at], next[to]] = [next[to], next[at]];
+              setF({ ...f, board_screens: next });
+            };
             return (
               <label key={id} className="inline">
                 <input type="checkbox" checked={on} onChange={(e) => {
-                  const current = f.board_screens ?? ["farm", "power", "animals", "cameras"];
-                  const next = e.target.checked ? [...current.filter((x) => x !== id), id] : current.filter((x) => x !== id);
+                  const next = e.target.checked
+                    ? [...pickedScreens.filter((x) => x !== id), id]
+                    : pickedScreens.filter((x) => x !== id);
                   setF({ ...f, board_screens: next.length ? next : ["farm"] });
                 }} /> {label}
+                {on && (
+                  <span className="board-screen-move">
+                    <button type="button" className="linklike" disabled={at === 0} aria-label={s.boardMoveUp}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); move(-1); }}>↑</button>
+                    <button type="button" className="linklike" disabled={at === pickedScreens.length - 1} aria-label={s.boardMoveDown}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); move(1); }}>↓</button>
+                  </span>
+                )}
               </label>
             );
           })}
@@ -506,13 +669,14 @@ function backupTime(name: string): string | null {
 }
 
 /** Restore in one go: pick a day, prove you are the owner, confirm. The Hub checks the copy first and keeps today's data. */
-function RestorePanel({ files, onClose, onChanged }: { files: { name: string; size: number }[]; onClose: () => void; onChanged: () => void }) {
+function RestorePanel({ files, onClose, onChanged }: { files: { name: string; size: number; encrypted?: boolean }[]; onClose: () => void; onChanged: () => void }) {
   const { s, lang } = useT();
   const { user } = useUser();
   const jobs = useLoad(() => api<RestoreJob[]>("/api/backups/restore-jobs"), [], []);
   const [file, setFile] = useState("");
   const [username, setUsername] = useState(user?.username ?? "");
   const [secret, setSecret] = useState("");
+  const [backupPassword, setBackupPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<RestoreResult | null>(null);
   const [err, setErr] = useState<string>();
@@ -551,12 +715,14 @@ function RestorePanel({ files, onClose, onChanged }: { files: { name: string; si
               <>
                 <p>{s.restoreHint}</p>
                 <SelectField label={s.restoreFrom} value={chosen} onChange={(v) => { setFile(v); setReport(null); }}
-                  options={files.map((x) => ({ value: x.name, label: `${when(x.name)} · ${Math.max(1, Math.round(x.size / 1e6))} MB` }))} />
+                  options={files.map((x) => ({ value: x.name, label: `${when(x.name)} · ${Math.max(1, Math.round(x.size / 1e6))} MB${x.encrypted ? ` · ${s.backupLocked}` : ""}` }))} />
                 <TextField label={s.ownerUsername} value={username} onChange={setUsername} autoComplete="username" />
                 <TextField label={s.ownerPassword} value={secret} onChange={setSecret} type="password" autoComplete="current-password" />
+                <TextField label={s.backupLockPassword} value={backupPassword} onChange={setBackupPassword} type="password" autoComplete="off" />
+                <p className="muted small">{s.backupLockedHint}</p>
                 <button type="button" className="btn" disabled={busy || !chosen || !username || !secret} onClick={() => run(async () => {
                   setReport(null);
-                  const r = await api<RestoreResult>("/api/backups/restore-prepare", { body: { file: chosen, username, secret } });
+                  const r = await api<RestoreResult>("/api/backups/restore-prepare", { body: { file: chosen, username, secret, ...(backupPassword ? { backup_password: backupPassword } : {}) } });
                   setReport(r);
                   if (r.ok && r.job_id) ask("activate", r.job_id);
                 })}>{busy ? s.checkingRestore : s.restoreNext}</button>

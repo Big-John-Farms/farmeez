@@ -26,3 +26,23 @@ fun formatMoney(value: Double): String {
     val sign = if (rounded.signum() < 0) "-" else ""
     return sign + CURRENCY_SYMBOL + number.format(rounded.abs())
 }
+
+/**
+ * G24: rounds a THB amount to satang with the same HALF_UP rule as the Hub
+ * (services/money.py `money()`) and returns plain digits ("12.34") for the
+ * log payload, so both sides store and show the same satang.
+ */
+fun formatSatang(value: Double): String {
+    if (!value.isFinite()) return "0.00"
+    return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).toPlainString()
+}
+
+/** G24: parses typed THB into satang-rounded baht; null when blank, invalid, or not positive. */
+fun parseMoneyToSatang(text: String): Double? {
+    val trimmed = text.trim()
+    if (trimmed.isEmpty()) return null
+    val parsed = trimmed.toBigDecimalOrNull() ?: return null
+    val rounded = parsed.setScale(2, RoundingMode.HALF_UP)
+    if (rounded.signum() <= 0) return null
+    return rounded.toDouble()
+}

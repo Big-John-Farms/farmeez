@@ -1,7 +1,7 @@
 import { Chart, type ChartConfiguration, registerables } from "chart.js";
 import { Activity, BatteryCharging, Droplets, FlaskConical, Gauge, Power, Sprout, Sun, Thermometer, Waves, Wind, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { api, type Alert, type Asset, type Device, type Latest, type Threshold } from "../lib/api";
+import { api, type Alert, type Asset, type Device, type Latest, type SensorLogin, type Threshold } from "../lib/api";
 import { SAFE_MIN, alertView } from "../lib/alerts";
 import { areaName, fmtDateTime, isManager, personName, useAreas, useLoad, useUser, useUsers } from "../lib/app";
 import { useT, type Strings } from "../lib/i18n";
@@ -317,8 +317,68 @@ function SensorPanel({ row, device, threshold, areas, manager, onClose, onChange
             </div>
           </form>
         )}
+        {manager && <SensorLoginForm serial={row.serial} device={device} onChanged={onChanged} />}
       </div>
     </SidePanel>
+  );
+}
+
+/** Manager action: make one MQTT login for this sensor. The password comes back once. */
+function SensorLoginForm({ serial, device, onChanged }: {
+  serial: string; device: Device | undefined; onChanged: () => void;
+}) {
+  const { s } = useT();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<SensorLogin | null>(null);
+  const [err, setErr] = useState<string>();
+
+  async function makeLogin() {
+    setErr(undefined);
+    setResult(null);
+    setBusy(true);
+    try {
+      const r = await api<SensorLogin>(`/api/devices/${encodeURIComponent(serial)}/login`, {
+        method: "POST",
+        body: {},
+      });
+      setResult(r);
+      onChanged();
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const existing = device?.login_username;
+  return (
+    <form className="card sensor-form" onSubmit={(e) => { e.preventDefault(); void makeLogin(); }}>
+      <h3>{s.sensorLogin}</h3>
+      <p className="muted small">{s.sensorLoginHint}</p>
+      {existing && !result && (
+        <>
+          <p className="muted small">{s.sensorLoginExisting.replace("{username}", existing)}</p>
+          <p className="muted small">{s.sensorLoginReplaceNote}</p>
+        </>
+      )}
+      <div className="actions">
+        <button className="btn" type="submit" disabled={busy}>{s.sensorLoginMake}</button>
+      </div>
+      {err && <p className="error" role="alert">{err}</p>}
+      {result && (
+        <div className="sensor-login-result" role="status">
+          <p>{s.sensorLoginDone}</p>
+          <dl>
+            <dt>{s.sensorLoginUsername}</dt>
+            <dd><code>{result.username}</code></dd>
+            <dt>{s.sensorLoginPassword}</dt>
+            <dd><code>{result.password}</code></dd>
+            <dt>{s.sensorLoginTopic}</dt>
+            <dd><code>{result.topic}</code></dd>
+          </dl>
+        </div>
+      )}
+    </form>
   );
 }
 

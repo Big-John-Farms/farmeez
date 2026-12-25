@@ -1,4 +1,5 @@
 // Thin API client. The token lives in localStorage so a trusted phone stays signed in.
+import { dictionaries } from "./i18n";
 
 export type Role = "owner" | "manager" | "worker";
 export interface User {
@@ -103,6 +104,15 @@ export interface Device {
   points: string[];
   last_seen: string | null;
   online: boolean;
+  login_username?: string | null;
+  login_created_at?: string | null;
+}
+/** One-time response when a manager makes a per-sensor MQTT login. */
+export interface SensorLogin {
+  serial: string;
+  username: string;
+  password: string;
+  topic: string;
 }
 export interface Alert {
   id: number;
@@ -159,9 +169,48 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** True when no Hub answered at all (power cut, Wi-Fi down). */
+    public network = false,
   ) {
     super(message);
   }
+}
+
+function uiLang(): "en" | "th" {
+  try {
+    const value = localStorage.getItem("farmeez.lang") ?? document.documentElement.lang;
+    return value === "en" ? "en" : "th";
+  } catch {
+    return "th";
+  }
+}
+
+function hubMessage(key: "noContactHub" | "hubProblem"): string {
+  return dictionaries[uiLang()][key];
+}
+
+/** Turn a Hub 422 detail (string or validation list) into plain sentences. */
+function detailText(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object") {
+          const row = item as { loc?: unknown[]; msg?: string };
+          const loc = Array.isArray(row.loc)
+            ? row.loc.filter((part) => part !== "body" && part !== "query" && part !== "path").join(" ")
+            : "";
+          const msg = row.msg ?? JSON.stringify(item);
+          return loc ? `${loc}: ${msg}` : msg;
+        }
+        return String(item);
+      })
+      .filter(Boolean)
+      .join(" · ");
+  }
+  if (detail && typeof detail === "object") return JSON.stringify(detail);
+  return detail == null ? "" : String(detail);
 }
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
@@ -175,18 +224,31 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
     body = JSON.stringify(opts.body);
   }
   const method = opts.method ?? (body ? "POST" : "GET");
-  const res = await fetch(path, { method, headers, body });
+  let res: Response;
+  try {
+    res = await fetch(path, { method, headers, body });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ApiError(0, hubMessage("noContactHub"), true);
+  }
   if (res.status === 401 && token) {
     setToken(null);
     window.location.assign("/login");
   }
   if (!res.ok) {
-    let msg = res.statusText;
+    let msg = "";
     try {
       const j = await res.json();
-      msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
+      msg = detailText(j.detail ?? j);
     } catch {
-      /* not JSON */
+      /* not JSON: a proxy or crash page */
+    }
+    if (!msg) {
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        throw new ApiError(res.status, hubMessage("noContactHub"), true);
+      }
+      if (res.status >= 500) msg = hubMessage("hubProblem");
+      else msg = res.statusText;
     }
     throw new ApiError(res.status, msg);
   }

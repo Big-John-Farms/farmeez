@@ -5,6 +5,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.farmos.mobile.R
+import com.farmos.mobile.data.backup.PhoneBackup
 import com.farmos.mobile.data.local.dao.AssetDao
 import com.farmos.mobile.data.local.dao.EquipmentDetailsDao
 import com.farmos.mobile.data.local.dao.InventoryDetailsDao
@@ -64,6 +65,7 @@ class NotificationCheckWorker @AssistedInject constructor(
         runCatching { checkLowStock() }.onFailure { Timber.e(it, "low-stock check failed") }
         runCatching { checkWeather() }.onFailure { Timber.e(it, "weather check failed") }
         runCatching { checkBackupReminder(now) }.onFailure { Timber.e(it, "backup-reminder check failed") }
+        runCatching { checkPhoneBackupReminder(now) }.onFailure { Timber.e(it, "phone-backup check failed") }
         return Result.success()
     }
 
@@ -187,7 +189,8 @@ class NotificationCheckWorker @AssistedInject constructor(
     }
 
     // docs/02 §12 — Weather Alert: threshold-shaped payloads written by WeatherRepository
-// (build56 — real Open-Meteo values; keynames precipitation_mm / temp_c / wind_kph).
+    // from the farm's own sensors through the Hub (DATA_SOURCES.md: no external weather
+    // service). No Hub and no readings means no cache row, so nothing is posted.
     private suspend fun checkWeather() {
         val cached = weatherCacheDao.getLatest() ?: return
         if (cached.payloadJson.isBlank()) return
@@ -218,6 +221,19 @@ class NotificationCheckWorker @AssistedInject constructor(
             type = NotificationType.BACKUP_REMINDER,
             title = applicationContext.getString(R.string.notif_backup_reminder),
             body = applicationContext.getString(R.string.notif_backup_reminder_body)
+        )
+    }
+
+    // A2.7 (G31) — 7-day reminder for the folder backup the farmer set up. Silent when no
+    // folder was chosen (nothing was promised) and whenever a file is younger than a week.
+    private suspend fun checkPhoneBackupReminder(now: Long) {
+        val prefs = prefsRepository.prefs.first()
+        if (prefs.backupFolderUri.isNullOrBlank()) return
+        if (!PhoneBackup.isReminderDue(prefs.phoneBackupAt, now)) return
+        poster.post(
+            type = NotificationType.PHONE_BACKUP_REMINDER,
+            title = applicationContext.getString(R.string.notif_phone_backup_reminder),
+            body = applicationContext.getString(R.string.notif_phone_backup_reminder_body)
         )
     }
 

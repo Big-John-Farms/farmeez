@@ -154,3 +154,23 @@ test("what extensions add to the page is drawn", () => {
     assert.ok(sales.includes(part), `the page draws ${part}`);
   }
 });
+
+test("the sales table keeps numbers whole and the long lists are paged", () => {
+  const css = readFileSync(join(ROOT, "style.css"), "utf8");
+  assert.match(css, /\.sales-page \.ui-dt-table td[^}]*white-space:\s*nowrap/, "sales cells never split a number");
+  assert.ok(sales.includes('className="sales-page"'), "Sales uses the scoped table styles");
+  assert.equal((sales.match(/pageSize=\{10\}/g) || []).length, 2, "harvests and sales show ten rows per page");
+  assert.match(css, /html\.large-font \.sales-page \.ui-dt-card\s*\{[^}]*display:\s*flex/, "large text uses cards, not a clipped table");
+});
+
+test("a simple sale offers its receipt PDF in the current language", () => {
+  assert.ok(sales.includes('openPdf'), "sales.tsx uses the shared PDF opener");
+  assert.ok(sales.includes("/api/sales/${s.id}/receipt.pdf?lang=${lang}"), "the receipt endpoint carries the language");
+  for (const key of ["receiptPdf"]) {
+    const lines = sales.split("\n").filter((line) => new RegExp(`^\\s*${key}:`).test(line));
+    assert.ok(lines.length >= 2, `${key} is defined in EN and TH`);
+  }
+  assert.ok(sales.includes('import { api, openPdf, today } from "../lib/api";'), "the PDF opener is imported from lib/api");
+  assert.ok(sales.includes("// TH-REVIEW"), "new Thai is marked TH-REVIEW");
+  assert.ok(!sales.includes("/api/customers"), "the free sales page has no customer list");
+});

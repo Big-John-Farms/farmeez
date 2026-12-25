@@ -3,6 +3,7 @@
 The core suite runs with no extension installed.
 """
 
+import shutil
 import io
 import os
 import subprocess
@@ -24,6 +25,8 @@ os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-123"
 os.environ["INGEST_KEY"] = "test-ingest"
 os.environ["DATA_DIR"] = os.path.join(_tmp, "data")
 os.environ["BACKUP_DIR"] = os.path.join(_tmp, "backups")
+os.makedirs(os.environ["BACKUP_DIR"], exist_ok=True)
+os.environ["MQTT_AUTH_DIR"] = os.path.join(_tmp, "mqtt-auth")
 
 
 import httpx  # noqa: E402
@@ -34,7 +37,7 @@ from app.db import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
 
 API_DIR = Path(__file__).resolve().parents[1]
-ALEMBIC = str(Path(sys.executable).with_name("alembic"))
+ALEMBIC = os.environ.get("ALEMBIC_BIN") or shutil.which("alembic") or str(Path(sys.executable).with_name("alembic"))
 
 
 def run_alembic(*args: str) -> None:

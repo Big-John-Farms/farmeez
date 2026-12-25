@@ -583,7 +583,7 @@ a.cal-title:hover { text-decoration: underline; }
 .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
 .cal-week-col { min-width: 0; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
 .cal-week-col.today { border-color: var(--primary); }
-.cal-week-head { display: flex; align-items: center; justify-content: flex-start; gap: 5px; flex-wrap: wrap; min-height: 40px; padding: 4px 7px; border: 0; border-radius: 8px; background: var(--raised); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+.cal-week-head { display: flex; align-items: center; justify-content: flex-start; gap: 5px; flex-wrap: wrap; min-height: 44px; padding: 4px 7px; border: 0; border-radius: 8px; background: var(--raised); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
 .cal-week-head b { font-size: 17px; }
 .cal-week-head em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--primary); }
 .cal-week .cal-row { flex-wrap: wrap; padding: 6px 7px; gap: 4px 6px; border-radius: 10px; }
@@ -903,7 +903,7 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
 /* ===== Helper B (feedback round 1): TV board (plan M3.3 / W2b) ===== */
 .board-tv { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.7em;
   padding: 1.1em 1.3em 0.6em; background: var(--bg); color: var(--ink);
-  font-size: clamp(18px, 1.5vw, 64px); line-height: 1.22; overflow: hidden; }
+  font-size: clamp(28px, 1.5vw, 64px); line-height: 1.22; overflow: hidden; }
 .board-tv * { box-sizing: border-box; }
 .board-tv.night { filter: brightness(0.62); }
 .board-tv.night .btv-alarm { filter: brightness(1.55); }
@@ -927,7 +927,7 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
 .btv-need { display: flex; align-items: flex-start; gap: 0.55em; padding: 0.22em 0; border-top: 1px solid var(--line); font-size: 1.02em; }
 .btv-need:first-of-type { border-top: 0; }
 .btv-need-mark { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  border: 0.12em solid currentColor; font-weight: 900; font-size: 0.9em; color: var(--status-warn); margin-top: 0.1em; }
+  border: 0.12em solid currentColor; font-weight: 900; font-size: 0.95em; color: var(--status-warn); margin-top: 0.1em; }
 .btv-need.critical .btv-need-mark { color: var(--status-overdue); }
 .btv-need-main { display: flex; flex-direction: column; min-width: 0; gap: 0.1em; }
 .btv-need-main b { font-size: 1.02em; overflow-wrap: anywhere; }
@@ -952,8 +952,8 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
 .btv-mini { background: var(--raised); border-radius: 0.5em; padding: 0.3em 0.5em; display: flex; flex-direction: column; min-width: 0; }
 .btv-mini span { font-size: 0.95em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btv-mini b { font-size: 1.35em; font-variant-numeric: tabular-nums; }
-.btv-value small { font-size: 0.55em; font-weight: 600; color: var(--muted); margin-left: 0.15em; }
-.btv-mini small { font-size: 0.7em; font-weight: 600; color: var(--muted); margin-left: 0.15em; }
+.btv-value small { font-size: 0.95em; font-weight: 600; color: var(--muted); margin-left: 0.15em; }
+.btv-mini small { font-size: 0.95em; font-weight: 600; color: var(--muted); margin-left: 0.15em; }
 .btv-mini.st-nosignal b { color: var(--muted); }
 .btv-mini.st-bad b { color: var(--status-overdue); }
 .btv-mini.st-watch b { color: var(--status-warn); }
@@ -961,6 +961,28 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
 .btv-harvest:first-of-type { border-top: 0; }
 .btv-harvest-name { font-size: 1em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btv-harvest-when { font-size: 0.95em; color: var(--muted); }
+
+/* Weather on TV board */
+.btv-weather { display: flex; flex-direction: column; gap: 0.4em; }
+.btv-weather-now { display: flex; align-items: center; gap: 0.6em; padding: 0.2em 0; }
+.btv-weather-icon { font-size: 2.2em; line-height: 1; }
+.btv-weather-temp { font-size: 1.8em; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.btv-weather-label { font-size: 1em; color: var(--muted); text-transform: capitalize; }
+.btv-weather-details { display: flex; gap: 1em; font-size: 0.95em; color: var(--muted); }
+.btv-weather-forecast { display: flex; gap: 0.5em; overflow-x: auto; padding-bottom: 0.2em; }
+.btv-weather-day { flex: 0 0 auto; min-width: 70px; display: flex; flex-direction: column; align-items: center; gap: 0.15em; padding: 0.3em 0.4em; background: var(--raised); border-radius: 0.5em; }
+.btv-weather-day-icon { font-size: 1.4em; line-height: 1; }
+.btv-weather-day-temps { font-size: 0.95em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.btv-weather-day-precip { font-size: 0.95em; color: var(--status-water); font-weight: 600; }
+
+/* Map screen on TV board */
+.btv-map { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.btv-map-canvas { flex: 1; min-height: 0; background: var(--raised); }
+.btv-map-canvas .leaflet-container { width: 100%; height: 100%; font-family: inherit; }
+.btv-map-canvas .leaflet-tooltip { font-size: 0.95em; font-weight: 600; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 0.4em; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); padding: 0.3em 0.6em; }
+.btv-map-canvas .leaflet-popup-content-wrapper { background: var(--surface); color: var(--ink); border-radius: 0.6em; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+.btv-map-canvas .leaflet-popup-tip { background: var(--surface); }
+
 .btv-counts { margin-top: auto; display: flex; gap: 1em; padding-top: 0.4em; font-size: 0.95em; color: var(--muted); }
 .btv-counts b { color: var(--ink); font-size: 1.2em; }
 .btv-power { justify-content: flex-start; }
@@ -1003,7 +1025,7 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
 .btv-dots i { width: 1.4em; height: 0.26em; border-radius: 1em; background: var(--line); display: block; }
 .btv-dots i.on { background: var(--primary); }
 .btv-alarm { position: fixed; inset: 0; z-index: 80; background: #5A120C; color: #FFF4E6; display: flex; flex-direction: column; gap: 0.8em;
-  padding: 1.4em 1.8em; font-size: clamp(18px, 1.5vw, 64px); }
+  padding: 1.4em 1.8em; font-size: clamp(28px, 1.5vw, 64px); }
 .btv-alarm-head { display: flex; justify-content: space-between; font-size: 1.1em; }
 .btv-alarm-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.7em; min-height: 0; }
 .btv-alarm-title { display: flex; align-items: center; gap: 0.4em; font-size: 2.7em; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
@@ -1039,7 +1061,7 @@ input[type="file"]::file-selector-button { min-height: 44px; padding: 0 16px; ma
 .ui-input { width: 100%; min-height: 46px; padding: 9px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 textarea.ui-input { min-height: 86px; resize: vertical; }
 .ui-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
-.ui-checkfield { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; color: var(--ink); }
+.ui-checkfield { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 16px; color: var(--ink); }
 .ui-checkfield input { width: 22px; height: 22px; flex: none; }
 .ui-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .ui-form-actions .btn { flex: 1 1 130px; justify-content: center; }
@@ -1050,6 +1072,20 @@ textarea.ui-input { min-height: 86px; resize: vertical; }
 .ui-dt-table th { color: var(--muted); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .ui-dt-sort { background: none; border: 0; color: inherit; font: inherit; padding: 4px 0; min-height: 32px; cursor: pointer; }
 .ui-dt-card { display: none; }
+/* R3: the sales table carries many columns; keep numbers and names whole on desk screens. */
+.sales-page .ui-dt-table th, .sales-page .ui-dt-table td { white-space: nowrap; overflow-wrap: normal; padding: 6px 4px; }
+.sales-page .ui-dt-table th { font-size: 0.72rem; }
+.sales-page .ui-dt-table td { font-size: 0.8rem; }
+.sales-page .ui-dt-table td .btn { white-space: nowrap; padding: 0 6px; font-size: 0.7rem; }
+.sales-page .ui-dt-table td .row { gap: 2px !important; }
+@media (min-width: 801px) {
+  /* Large text at desk width: cards keep every action reachable without sideways scroll. */
+  html.large-font .sales-page .ui-dt-table-wrap { display: none; }
+  html.large-font .sales-page .ui-dt-card { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+  html.large-font .sales-page .ui-dt-cardrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+  html.large-font .sales-page .ui-dt-cardrow span { color: var(--muted); font-size: 13px; flex: none; }
+  html.large-font .sales-page .ui-dt-cardrow strong { font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+}
 .ui-dt-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .ui-dt-empty { padding: 12px 0; }
 .ui-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; }
@@ -1411,9 +1447,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none 
 .restore-open { padding: 12px; border: 2px solid var(--primary); border-radius: 12px; }
 
 /* ---- Top right switches ---- */
-.topbar .lang-switch { padding: 2px; margin: 0; } .topbar .lang-switch button { min-height: 38px; padding: 0 10px; font-size: 14px; }
+.topbar .lang-switch { padding: 2px; margin: 0; } .topbar .lang-switch button { min-height: 44px; padding: 0 10px; font-size: 14px; }
 @media (max-width: 800px) {
-  .topbar .lang-switch button { min-height: 38px; padding: 0 5px; } .topbar .lang-switch button.on span { display: none; }
+  .topbar .lang-switch button { min-height: 44px; padding: 0 5px; } .topbar .lang-switch button.on span { display: none; }
   .person-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .cal-pair .cal-title { white-space: normal; overflow-wrap: anywhere; }
@@ -1435,3 +1471,19 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none 
 button.avatar { min-width: 44px; min-height: 44px; }
 button.cal-num4 { min-height: 44px; }
 button.cal-quad { min-height: 44px; }
+
+/* W43: offline help pages, one for each farm job. */
+.help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.help-card { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-height: 44px; color: var(--ink); text-decoration: none; }
+.help-card:hover { border-color: var(--primary); }
+.help-card-num { color: var(--muted); font-size: 14px; font-weight: 700; }
+.help-card-title { font-weight: 700; font-size: 18px; }
+.help-card-goal { color: var(--muted); font-size: 15px; }
+.help-figure { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--raised); }
+.help-figure img { width: 100%; height: auto; }
+.help-figure figcaption { padding: 8px 12px; color: var(--muted); font-size: 14px; }
+.help-steps { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; }
+.help-steps li { line-height: 1.45; }
+.help-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); color: var(--ink); }
+.help-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 14px; }
+.help-btn { min-width: 44px; padding: 0 14px; font-size: 18px; }

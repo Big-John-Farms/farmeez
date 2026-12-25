@@ -48,6 +48,12 @@ class BackupV4RestoreTest {
             db.execSQL("INSERT INTO photos (id, assetId, localUri, thumbnailUri, takenAt) VALUES ('p1', 'a1', '$oldBase/Photos/old.jpg', '$oldBase/Photos/old_thumb.jpg', 1)")
             db.execSQL("INSERT INTO documents (id, assetId, filename, storedPath, docType, sizeBytes, addedAt) VALUES ('d1', 'a1', 'doc.pdf', '$oldBase/Documents/doc.pdf', 'MANUAL', 3, 1)")
         }
+        // The class-based MigrationTestHelper leaves a stray connection open on the
+        // default farm.db path. If it stays open it can leave a hot farm.db-journal
+        // behind; once restore swaps farm.db, that journal is replayed onto the
+        // swapped-in database and rolls it back to its pre-restore (empty) content,
+        // losing the restored schema/rows. Force-close the stray connection.
+        SQLiteDatabase.openDatabase(context.getDatabasePath("farm.db").absolutePath, null, SQLiteDatabase.OPEN_READWRITE).close()
         val sourceDb = context.getDatabasePath(oldDb)
         val zipFile = File(context.cacheDir, "smart-farm-v4.zip")
         ZipOutputStream(FileOutputStream(zipFile)).use { zip ->
@@ -163,6 +169,12 @@ class BackupV4RestoreTest {
             db.execSQL("INSERT INTO photos (id, assetId, localUri, thumbnailUri, takenAt) VALUES ('p1', 'a1', '/data/user/0/com.example.old/files/FarmData/Photos/v3.jpg', '/data/user/0/com.example.old/files/FarmData/Photos/v3_thumb.jpg', 1)")
             db.execSQL("INSERT INTO documents (id, assetId, filename, storedPath, docType, sizeBytes, addedAt) VALUES ('d1', 'a1', 'doc.pdf', '/data/user/0/com.example.old/files/FarmData/Documents/v3.pdf', 'MANUAL', 3, 1)")
         }
+        // The class-based MigrationTestHelper leaves a stray connection open on the
+        // default farm.db path. If it stays open it can leave a hot farm.db-journal
+        // behind; once restore swaps farm.db, that journal is replayed onto the
+        // swapped-in database and rolls it back to its pre-restore (empty) content,
+        // losing the restored schema/rows. Force-close the stray connection.
+        SQLiteDatabase.openDatabase(context.getDatabasePath("farm.db").absolutePath, null, SQLiteDatabase.OPEN_READWRITE).close()
         val liveWorkerPhoto = File(context.filesDir, "FarmData/WorkerPhotos/worker.jpg").apply {
             parentFile?.mkdirs()
             writeBytes("keep".toByteArray())
@@ -196,5 +208,143 @@ class BackupV4RestoreTest {
                 assertEquals(File(context.filesDir, "FarmData/Photos/v3.jpg").absolutePath, c.getString(0))
             }
         }
+    }
+
+    @Test
+    fun restoreRefusesAForeignDatabaseAndKeepsLiveData() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val room = Room.databaseBuilder(context, FarmDatabase::class.java, "farm.db")
+            .addMigrations(*FarmDatabase.ALL_MIGRATIONS)
+            .allowMainThreadQueries()
+            .build()
+        // Live data exists before the foreign restore is tried.
+        room.openHelper.writableDatabase.execSQL(
+            "INSERT INTO assets (id, type, name, status, isArchived, isSynced, createdAt, updatedAt) VALUES ('live1', 'PLANT', 'Live', 'HEALTHY', 0, 0, 1, 1)"
+        )
+        val repo = BackupRepository(context, room)
+
+        val foreign = File(context.cacheDir, "foreign-restore.db")
+        SQLiteDatabase.openOrCreateDatabase(foreign, null).use { db ->
+            db.execSQL("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)")
+        }
+        val zipFile = File(context.cacheDir, "foreign-restore.zip")
+        ZipOutputStream(FileOutputStream(zipFile)).use { zip ->
+            zip.putNextEntry(ZipEntry("database.db"))
+            foreign.inputStream().use { it.copyTo(zip) }
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("settings.json"))
+            zip.write("""{"schemaVersion":$FARM_DATABASE_VERSION}""".toByteArray())
+            zip.closeEntry()
+        }
+        val entry = BackupEntry(zipFile.name, zipFile.absolutePath, zipFile.length(), zipFile.lastModified())
+
+        // The check refuses it, and so does the restore: live data stays untouched.
+        assertTrue("foreign backup is refused by the check", runBlocking { repo.verifyBackup(entry) }.isFailure)
+        val result = runBlocking { repo.restore(File(entry.absolutePath)) }
+        assertTrue("foreign backup is refused by the restore", result.isFailure)
+        SQLiteDatabase.openDatabase(context.getDatabasePath("farm.db").absolutePath, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.rawQuery("SELECT count(*) FROM assets WHERE id='live1'", null).use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(1, c.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun inspectBackupShowsItemsRecordsAndDateWithoutMarkingVerified() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val room = Room.databaseBuilder(context, FarmDatabase::class.java, "farm.db")
+            .addMigrations(*FarmDatabase.ALL_MIGRATIONS)
+            .allowMainThreadQueries()
+            .build()
+        room.openHelper.writableDatabase.execSQL(
+            "INSERT INTO assets (id, type, name, status, isArchived, isSynced, createdAt, updatedAt) VALUES ('a1', 'PLANT', 'Mango', 'HEALTHY', 0, 0, 1, 1)"
+        )
+        room.openHelper.writableDatabase.execSQL(
+            "INSERT INTO activities (id, assetId, activityType, startedAt, isSuperseded, isSynced, createdAt) VALUES ('act1', 'a1', 'PLANT', 1, 0, 0, 1)"
+        )
+        val repo = BackupRepository(context, room)
+        val backup = runBlocking { repo.createBackup() }.getOrThrow()
+        val entry = repo.listBackups().first { it.fileName == backup.name }
+
+        val check = runBlocking { repo.inspectBackup(entry) }.getOrThrow()
+        assertEquals(entry.fileName, check.fileName)
+        assertEquals(1, check.items)
+        assertEquals(1, check.records)
+        assertTrue("the date made is carried", check.madeAt > 0)
+        // Inspecting does not record the verified copy; only the Check button does.
+        assertEquals(null, repo.lastVerifiedBackup())
+        assertEquals(null, repo.lastVerifiedTimestamp())
+    }
+
+    @Test
+    fun verifyBackupRefusesForeignAndNewerDatabasesAndForgetsAPrunedMark() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val room = Room.databaseBuilder(context, FarmDatabase::class.java, "farm.db")
+            .addMigrations(*FarmDatabase.ALL_MIGRATIONS)
+            .allowMainThreadQueries()
+            .build()
+        val repo = BackupRepository(context, room)
+
+        fun zip(name: String, dbFile: File, settings: String?): BackupEntry {
+            val zipFile = File(context.cacheDir, name)
+            ZipOutputStream(FileOutputStream(zipFile)).use { zip ->
+                zip.putNextEntry(ZipEntry("database.db"))
+                dbFile.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+                if (settings != null) {
+                    zip.putNextEntry(ZipEntry("settings.json"))
+                    zip.write(settings.toByteArray())
+                    zip.closeEntry()
+                }
+            }
+            return BackupEntry(zipFile.name, zipFile.absolutePath, zipFile.length(), zipFile.lastModified())
+        }
+
+        // A real but empty Farmeez database: accepted, and it honestly says 0.
+        val emptyName = "empty-farmeez"
+        Room.databaseBuilder(context, FarmDatabase::class.java, emptyName)
+            .addMigrations(*FarmDatabase.ALL_MIGRATIONS)
+            .allowMainThreadQueries()
+            .build()
+            .apply { openHelper.writableDatabase }
+            .close()
+        val emptyDb = context.getDatabasePath(emptyName)
+        val emptyCheck = runBlocking {
+            repo.verifyBackup(zip("empty-backup.zip", emptyDb, """{"schemaVersion":$FARM_DATABASE_VERSION}"""))
+        }.getOrThrow()
+        assertEquals(0, emptyCheck.items)
+        assertEquals(0, emptyCheck.records)
+        assertTrue("the schema tables are counted", emptyCheck.tables > 0)
+
+        // A foreign sqlite file is not a Farmeez backup, even with a current marker.
+        val foreign = File(context.cacheDir, "foreign.db")
+        SQLiteDatabase.openOrCreateDatabase(foreign, null).use { db ->
+            db.execSQL("CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT)")
+        }
+        val foreignEntry = zip("foreign-backup.zip", foreign, """{"schemaVersion":$FARM_DATABASE_VERSION}""")
+        assertTrue("foreign database is refused", runBlocking { repo.verifyBackup(foreignEntry) }.isFailure)
+
+        // The database's own schema version is checked, not only settings.json.
+        val newer = File(context.cacheDir, "newer.db")
+        emptyDb.copyTo(newer, overwrite = true)
+        SQLiteDatabase.openDatabase(newer.absolutePath, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.version = FARM_DATABASE_VERSION + 1
+        }
+        val newerEntry = zip("newer-db-backup.zip", newer, """{"schemaVersion":1}""")
+        assertTrue("newer database is refused", runBlocking { repo.verifyBackup(newerEntry) }.isFailure)
+
+        // The verified mark goes when that file is pruned.
+        val backupsDir = File(context.filesDir, "Backups").apply { mkdirs() }
+        repeat(5) { i ->
+            File(backupsDir, "backup-old-$i.zip").apply { writeText("x") }.setLastModified(1_000L + i)
+        }
+        val prefs = context.getSharedPreferences("farm_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putString("last_verified_backup", "backup-old-0.zip")
+            .putLong("last_verified_timestamp", 5L).apply()
+        runBlocking { repo.createBackup() }.getOrThrow()
+        assertEquals(null, repo.lastVerifiedBackup())
+        assertEquals(null, repo.lastVerifiedTimestamp())
+        assertEquals(null, prefs.getString("last_verified_backup", null))
     }
 }

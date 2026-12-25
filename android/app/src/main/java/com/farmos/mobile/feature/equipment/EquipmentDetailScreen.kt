@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,8 +74,8 @@ fun EquipmentDetailScreen(
     onEdit: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var showServiceDialog by remember { mutableStateOf(false) }
-    var hoursInput by remember { mutableStateOf("") }
+    var showServiceDialog by rememberSaveable { mutableStateOf(false) }
+    var hoursInput by rememberSaveable { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
         com.farmos.mobile.ui.design5.D5ScreenHeader(

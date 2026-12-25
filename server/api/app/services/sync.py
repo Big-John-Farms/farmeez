@@ -31,18 +31,23 @@ from ..models import (
     SyncDevice,
     SyncOp,
     SyncState,
+    TreatmentHold,
     User,
+    WeighSample,
     asset_photos,
     log_photos,
 )
-from . import labels, privacy, sync_core, sync_map
+from . import labels, privacy, sync_core, sync_holds_weigh, sync_map
 from .sync_epoch import get_sync_epoch
 from .task_actions import complete_task as complete_task_record
 from .task_actions import run_task_hook
 
 log = logging.getLogger("farmeez.sync")
 
-CORE_ENTITIES = {"asset", "log", "task", "log_supersede", "photo_link"}
+CORE_ENTITIES = {
+    "asset", "log", "task", "log_supersede", "photo_link",
+    "treatment_hold", "weigh_sample",
+}
 MAX_PUSH_OPS = 100
 
 
@@ -1475,6 +1480,8 @@ async def _apply_pull_filters(entity: str, stmt: Any, user: User) -> Any:
             stmt = stmt.where(Photo.id.notin_(select(CashEntry.photo_id).where(CashEntry.photo_id.is_not(None))))
         elif entity in ("task", "log"):
             stmt = stmt.where(or_(Log.assignee_id == user.id, Log.assignee_id.is_(None)))
+        # treatment_hold and weigh_sample are readable by every signed-in role
+        # on the Hub (both list routes are ANY_USER), so workers pull all rows.
     for filter_fn in hooks.pull_filter:
         result = filter_fn(entity, stmt, user)
         if inspect.isawaitable(result):
@@ -1503,6 +1510,8 @@ async def pull(session: AsyncSession, user: User, device: SyncDevice, since: int
         ("task", select(Log).where(Log.due_date.is_not(None)), Log),
         ("photo", select(Photo), Photo),
         ("cash_entry", select(CashEntry), CashEntry),
+        ("treatment_hold", select(TreatmentHold), TreatmentHold),
+        ("weigh_sample", select(WeighSample), WeighSample),
     ]
     for extra in hooks.pull_entities:
         sources.append((extra.entity, select(extra.model), extra.model))
@@ -1562,6 +1571,10 @@ async def pull(session: AsyncSession, user: User, device: SyncDevice, since: int
                 _extend_pull("log", row, data)
         elif isinstance(row, CashEntry):
             data = sync_core.cash_entry_to_go(row)
+        elif isinstance(row, TreatmentHold):
+            data = sync_holds_weigh.hold_to_go(row)
+        elif isinstance(row, WeighSample):
+            data = sync_holds_weigh.weigh_to_go(row)
         elif isinstance(row, Photo):
             data = sync_map.hub_photo_to_go(
                 {

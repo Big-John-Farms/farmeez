@@ -107,7 +107,10 @@ object CoreTaskFieldsEntry : TaskFieldsEntry {
                     label = { Text(stringResource(R.string.task_reminder_date)) },
                     trailingIcon = {
                         IconButton(onClick = { showPicker = true }) {
-                            Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+                            Icon(
+                                Icons.Rounded.CalendarMonth,
+                                contentDescription = stringResource(R.string.task_reminder_date)
+                            )
                         }
                     },
                     modifier = Modifier.weight(1f)

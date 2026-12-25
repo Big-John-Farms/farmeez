@@ -8,7 +8,7 @@ import { join } from "node:path";
 
 const ROOT = join(process.cwd(), "src");
 const holds = readFileSync(join(ROOT, "pages", "Holds.tsx"), "utf8");
-const index = readFileSync(join(ROOT, "pages", "Items.tsx"), "utf8");
+const index = readFileSync(join(ROOT, "pages", "Items.tsx"), "utf8") + readFileSync(join(ROOT, "pages", "ItemDetail.tsx"), "utf8");
 const consoleShell = readFileSync(join(ROOT, "Console.tsx"), "utf8");
 const nav = readFileSync(join(ROOT, "ui", "Shell.tsx"), "utf8");
 const extensions = readFileSync(join(ROOT, "lib", "extensions.ts"), "utf8");
@@ -56,14 +56,22 @@ test("status logic covers every hold state and review flags", () => {
   }
   assert.ok(holds.includes("statusLabel("), "statuses render a translated label");
   assert.ok(holds.includes("flagText("), "statuses render a translated flag");
+  assert.ok(holds.includes("days_over"), "the overdue count from the API is used");
+  assert.ok(holds.includes("daysPast.replace"), "an overdue hold says how many days past the date");
+  assert.ok(holds.includes("itemText("), "a removed item is shown in plain words");
 });
 
-test("release payload carries review_note and override_early", () => {
+test("release payload carries review_note, override_early, reason and said_by", () => {
   const release = sliceBetween(holds, "const submitRelease", "const saveEdit");
   assert.ok(release.includes("review_note: release.review_note"), "release sends the review note");
   assert.ok(release.includes("override_early: release.override_early"), "release sends the early override flag");
+  assert.ok(release.includes("reason: release.reason || null"), "release sends the chosen reason");
+  assert.ok(release.includes("said_by: release.said_by.trim() || null"), "release sends who said so");
   assert.ok(release.includes('method: "POST"'), "release POSTs");
   assert.match(holds, /method: "PATCH"/, "edits PATCH the hold");
+  assert.ok(holds.includes("releaseNeedsReason("), "early or undated releases are detected");
+  assert.ok(holds.includes("needsReason && ("), "the reason fields show only when needed");
+  assert.ok(holds.includes("early && ("), "the early override shows only for a future date");
 });
 
 test("core registers the holds page, nav item and item section", () => {
@@ -92,6 +100,7 @@ test("EN and TH dictionaries define every new label and Thai drafts are marked",
   for (const key of [
     "holdsTitle", "addHold", "release", "reviewNote", "overrideEarly", "blockedWarning", "unknownRelease",
     "overviewLabel", "overviewClear", "overviewBlocking", "overviewSomeBlocking",
+    "daysPast", "itemRemoved", "releaseReason", "reasonVet", "saidBy",
   ]) {
     assert.ok(count(holds, `${key}:`) >= 2, `${key} appears in EN and TH`);
   }

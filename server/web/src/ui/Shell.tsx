@@ -13,8 +13,9 @@ import { WorkSymbol, workKind } from "./workSymbols";
 type NavItem = { to: string; label: string; icon: string; group: NavGroup };
 
 /** Where a page belongs. Work and Settings show their pages as tabs, so the menu stays short. */
-function useNav(capabilities: string[]) {
+function useNav(capabilities: string[], owner = false) {
   const { s, lang } = useT();
+  const { user } = useUser();
   const items: NavItem[] = [
     { to: "/", label: s.overview, icon: "home", group: "top" },
     { to: "/tasks", label: s.work, icon: "work", group: "top" },
@@ -27,18 +28,22 @@ function useNav(capabilities: string[]) {
     { to: "/stock", label: lang === "th" ? "คลังวัสดุ" : "Stock", icon: "stock", group: "farm" },
     { to: "/sales", label: lang === "th" ? "ขายและเก็บเกี่ยว" : "Sales & harvest", icon: "money", group: "business" },
     { to: "/settings", label: s.settings, icon: "settings", group: "bottom" },
+    { to: "/settings", label: s.settings, icon: "settings", group: "settings" },
     { to: "/tasks", label: s.tasks, icon: "work", group: "work" },
     { to: "/logs", label: s.history, icon: "history", group: "work" },
+    ...(owner || user?.role === "manager"
+      ? [{ to: "/crop-plan", label: s.cropPlan, icon: "plant", group: "work" as const }]
+      : []),
     { to: "/map", label: s.map, icon: "map", group: "places" },
     { to: "/places", label: s.placesEquipment, icon: "land", group: "places" },
     { to: "/items", label: s.allItems, icon: "stock", group: "places" },
   ];
-  if (!extRoutes(capabilities).some((r) => r.path === "/people"))
+  if (!extRoutes(capabilities, owner).some((r) => r.path === "/people"))
     items.push({ to: "/people", label: s.people, icon: "people", group: "business" });
   items.push({ to: "/money", label: s.money, icon: "money", group: "business" });
   for (const m of Object.values(EXT_MODULES))
     for (const n of m.navItems ?? [])
-      if (!n.capability || capabilities.includes(n.capability))
+      if ((!n.capability || capabilities.includes(n.capability)) && (!n.ownerOnly || owner))
         items.push({ to: n.to, label: lang === "th" ? n.label.th : n.label.en, icon: n.icon ?? "land", group: n.group ?? "farm" });
   return items;
 }
@@ -46,6 +51,7 @@ function useNav(capabilities: string[]) {
 const TAB_GROUPS: { group: NavGroup; parent: string }[] = [
   { group: "work", parent: "/tasks" },
   { group: "places", parent: "/map" },
+  { group: "settings", parent: "/settings" },
 ];
 
 export function Shell({
@@ -62,6 +68,8 @@ export function Shell({
   onToggleLargeText: () => void;
 }) {
   const { s } = useT();
+  const { user } = useUser();
+  const owner = user?.role === "owner";
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
@@ -75,7 +83,7 @@ export function Shell({
       window.removeEventListener("offline", off);
     };
   }, []);
-  const nav = useNav(capabilities);
+  const nav = useNav(capabilities, owner);
   const tabSet = TAB_GROUPS.find((g) => nav.some((n) => n.group === g.group && n.to === pathname));
   const tabs = tabSet ? nav.filter((n) => n.group === tabSet.group) : [];
   const groups: { key: NavGroup; title?: string }[] = [

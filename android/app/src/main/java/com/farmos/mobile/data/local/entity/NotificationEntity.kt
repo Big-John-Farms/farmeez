@@ -6,7 +6,11 @@ import androidx.room.PrimaryKey
 import java.util.UUID
 
 // docs/01 §5 — locally generated notifications (in-app + status bar via WorkManager).
-@Entity(tableName = "notifications", indices = [Index("createdAt"), Index("isRead")])
+@Entity(
+    tableName = "notifications",
+    // G12b: the dedupe check filters type + relatedAssetId on every notification write.
+    indices = [Index("createdAt"), Index("isRead"), Index("type", "relatedAssetId")]
+)
 data class NotificationEntity(
     @PrimaryKey val id: String = UUID.randomUUID().toString(),
     val title: String,

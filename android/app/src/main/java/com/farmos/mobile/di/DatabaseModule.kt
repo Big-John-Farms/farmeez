@@ -23,6 +23,7 @@ import com.farmos.mobile.data.local.dao.HubAreaDao
 import com.farmos.mobile.data.local.dao.HubUserDao
 import com.farmos.mobile.data.local.dao.SyncKvDao
 import com.farmos.mobile.data.local.dao.SyncOutboxDao
+import com.farmos.mobile.data.local.dao.TreatmentHoldDao
 import com.farmos.mobile.data.local.dao.WorkerDao
 import com.farmos.mobile.data.sync.RoomSyncRecorder
 import com.farmos.mobile.data.sync.SyncEnqueuer
@@ -66,6 +67,7 @@ object DatabaseModule {
     @Provides fun provideHubAreaDao(db: FarmDatabase): HubAreaDao = db.hubAreaDao()
     @Provides fun provideHubUserDao(db: FarmDatabase): HubUserDao = db.hubUserDao()
     @Provides fun provideExtRowDao(db: FarmDatabase): ExtRowDao = db.extRowDao()
+    @Provides fun provideTreatmentHoldDao(db: FarmDatabase): TreatmentHoldDao = db.treatmentHoldDao()
     @Provides @Singleton fun provideSyncRecorder(impl: RoomSyncRecorder): SyncRecorder = impl
     @Provides @Singleton fun provideSyncEnqueuer(impl: WorkManagerSyncEnqueuer): SyncEnqueuer = impl
     @Provides fun provideRecordHarvestUseCase(

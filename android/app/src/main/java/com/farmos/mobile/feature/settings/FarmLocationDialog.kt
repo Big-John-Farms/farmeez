@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,12 +54,15 @@ internal fun FarmLocationDialog(
     val initialCenter = remember(savedLat, savedLng) {
         if (savedLat != null && savedLng != null) MapCenter(savedLat, savedLng) else DEFAULT_MAP_CENTER
     }
-    var previewCenter by remember { mutableStateOf(initialCenter) }
-    var text by remember {
+    // SRP A3.3: typed/pasted coordinates and the map center survive turning the device.
+    var previewLat by rememberSaveable { mutableStateOf(initialCenter.lat) }
+    var previewLng by rememberSaveable { mutableStateOf(initialCenter.lng) }
+    val previewCenter = MapCenter(previewLat, previewLng)
+    var text by rememberSaveable {
         mutableStateOf(if (savedLat != null && savedLng != null) formatLatLng(savedLat, savedLng) else "")
     }
-    var errorRes by remember { mutableStateOf<Int?>(null) }
-    var gpsBusy by remember { mutableStateOf(false) }
+    var errorRes by rememberSaveable { mutableStateOf<Int?>(null) }
+    var gpsBusy by rememberSaveable { mutableStateOf(false) }
 
     fun applyGpsResult(location: Pair<Double, Double>?) {
         gpsBusy = false
@@ -67,7 +71,8 @@ internal fun FarmLocationDialog(
                 location.first.coerceIn(-85.05112878, 85.05112878),
                 location.second.coerceIn(-180.0, 180.0)
             )
-            previewCenter = center
+            previewLat = center.lat
+            previewLng = center.lng
             text = formatLatLng(center.lat, center.lng)
             errorRes = null
         } else {
@@ -106,7 +111,7 @@ internal fun FarmLocationDialog(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(190.dp)
+                        .height(190.dp)  // R5 fixed presentational size
                         .clip(RoundedCornerShape(12.dp))
                 ) {
                     SatelliteMap(
@@ -114,7 +119,7 @@ internal fun FarmLocationDialog(
                         zoom = 16f,
                         showMarker = true,
                         placeMarker = false,
-                        onViewChanged = { previewCenter = it },
+                        onViewChanged = { previewLat = it.lat; previewLng = it.lng },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

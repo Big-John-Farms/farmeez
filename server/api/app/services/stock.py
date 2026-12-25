@@ -118,6 +118,30 @@ def _set_inventory(asset: Asset, updates: dict) -> None:
     asset.details = details
 
 
+def _unit_factor(asset: Asset, inc: str, base: str, bag_size=None) -> Decimal | None:
+    """How many ``base`` units one ``inc`` unit is, or None when they do not mix."""
+    if inc == base:
+        return Decimal("1")
+    if inc in _MASS and base in _MASS:
+        return _MASS[inc] / _MASS[base]
+    if inc in _VOLUME and base in _VOLUME:
+        return _VOLUME[inc] / _VOLUME[base]
+    if inc == "bag":
+        size = _dec(bag_size) if bag_size not in (None, "") else bag_size_of(asset)
+        if size is None or size <= 0:
+            raise StockError("A bag needs its size: set the bag size on the item (for example 25 kg) first")
+        return size
+    if base == "bag" and inc in _MASS:
+        # A bag-unit item bought by weight (H5b): the bag size is the weight of
+        # one bag (kg), so 50 kg of 25-kg bags is 2 bags. Without a bag weight
+        # there is no honest number, so it stays refused.
+        size = _dec(bag_size) if bag_size not in (None, "") else bag_size_of(asset)
+        if size is None or size <= 0:
+            raise StockError("A bag weight is needed to convert kg to bags: set the bag size on the item (for example 25 kg) first")
+        return _MASS[inc] / size
+    return None
+
+
 def convert_to_base(asset: Asset, delta: Decimal, unit, bag_size=None) -> Decimal:
     """Convert an amount in ``unit`` to the item's own stock unit."""
     base_raw = stock_unit(asset)
@@ -129,16 +153,7 @@ def convert_to_base(asset: Asset, delta: Decimal, unit, bag_size=None) -> Decima
         return delta
     if not inc or inc == base:
         return delta
-    factor: Decimal | None = None
-    if inc in _MASS and base in _MASS:
-        factor = _MASS[inc] / _MASS[base]
-    elif inc in _VOLUME and base in _VOLUME:
-        factor = _VOLUME[inc] / _VOLUME[base]
-    elif inc == "bag":
-        size = _dec(bag_size) if bag_size not in (None, "") else bag_size_of(asset)
-        if size is None or size <= 0:
-            raise StockError("A bag needs its size: set the bag size on the item (for example 25 kg) first")
-        factor = size
+    factor = _unit_factor(asset, inc, base, bag_size)
     if factor is None:
         raise StockError(f"Cannot convert {inc_raw or '?'} to {base_raw or '?'} for {asset.name}; set the item's unit or use a matching unit")
     return (delta * factor).quantize(THREE)
@@ -159,20 +174,40 @@ def counted_moves(asset: Asset, moves: list[StockMove]) -> tuple[list[tuple[Stoc
     for m in moves:
         if m.deleted_at is not None:
             continue
-        delta = _dec(m.delta) or ZERO
+        delta = _dec(m.delta)
+        if delta is None:
+            excluded += 1  # an unreadable amount is not a zero
+            continue
         move_unit = str(m.unit or "").strip()
+        move_norm = norm_unit(move_unit)
         if not base:
+            # No unit on the item: the first move that has one sets the base for
+            # the whole history, so 1000 g + 1 kg is 2000 g, never 1001.
+            if move_norm:
+                base = move_norm
+                unit_label = move_unit
             included.append((m, delta))
-            unit_label = unit_label or move_unit
-        elif not move_unit or norm_unit(move_unit) == base:
+        elif not move_norm or move_norm == base:
             included.append((m, delta))
         else:
             try:
-                included.append((m, convert_to_base(asset, delta, move_unit)))
+                factor = _unit_factor(asset, move_norm, base)
             except StockError:
+                # A legacy move whose unit cannot be sized (a bag with no bag size)
+                # stays on record but is not added into a total; one bad old row
+                # must never fail the whole stock list or the expiry job.
+                excluded += 1
+                continue
+            if factor is None:
                 # A legacy move that cannot be converted stays on record but is not
                 # added into a different unit's total (it would be a wrong number).
                 excluded += 1
+                continue
+            converted = (delta * factor).quantize(THREE)
+            if converted == 0 and delta != 0:
+                excluded += 1  # rounds away: counted as excluded, not as a zero
+                continue
+            included.append((m, converted))
     included.sort(key=lambda pair: _move_sort_key(pair[0]))
     return included, excluded, unit_label
 
@@ -232,7 +267,17 @@ def stock_levels(moves: list[StockMove], assets: dict[uuid.UUID, Asset]) -> list
                 if total_cost is not None:
                     cost = total_cost
                 elif unit_cost is not None:
-                    cost = unit_cost * delta
+                    # A legacy move keeps its price in the unit it was written in:
+                    # 1000 g at 0.01/g is 10 baht on a kg item, not 0.01.
+                    written = _dec(m.delta)
+                    raw_unit = norm_unit(m.unit)
+                    base_unit = norm_unit(unit_label)
+                    amount = (
+                        abs(written)
+                        if written is not None and raw_unit and base_unit and raw_unit != base_unit
+                        else delta
+                    )
+                    cost = unit_cost * amount
                 else:
                     if fallback_cost > 0:
                         cost = fallback_cost * delta
@@ -284,7 +329,13 @@ def stock_levels(moves: list[StockMove], assets: dict[uuid.UUID, Asset]) -> list
 
 async def _item_moves(session: AsyncSession, item_id: uuid.UUID) -> list[StockMove]:
     return list(
-        (await session.execute(select(StockMove).where(StockMove.item_asset_id == item_id))).scalars().all()
+        (
+            await session.execute(
+                select(StockMove)
+                .where(StockMove.item_asset_id == item_id)
+                .order_by(StockMove.day, StockMove.created_at, StockMove.id)
+            )
+        ).scalars().all()
     )
 
 
@@ -662,6 +713,17 @@ async def apply_log_stock(session: AsyncSession, log: Log, user=None):
             quantity = q
             break
     if quantity is None:
+        return None
+    # The check above ran before any lock: two concurrent completions of the same
+    # log both see no move, then serialize inside create_move and each take stock.
+    # Take the item's write lock first and check once more under it (Muse P0).
+    await session.execute(select(Asset.id).where(Asset.id == primary.id).with_for_update())
+    existing = (
+        await session.execute(
+            select(StockMove.id).where(StockMove.log_id == log.id, StockMove.reason == "log").limit(1)
+        )
+    ).first()
+    if existing is not None:
         return None
     value = _dec(quantity.get("value"))
     unit = str(quantity.get("unit") or "").strip() or stock_unit(primary)

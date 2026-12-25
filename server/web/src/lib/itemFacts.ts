@@ -70,3 +70,12 @@ export function nextUp<T extends { id: string; due_date: string | null; assets?:
   const dates = plannedDates([item]).filter((p) => p.day >= addDays(today, -14) && !jobs.some((j) => covers(j.task, p))).map((p) => ({ day: p.day, plan: p }));
   return [...jobs, ...dates].sort((a, b) => a.day.localeCompare(b.day)).slice(0, limit);
 }
+
+/** Planned dates that "next" hides because they passed more than 14 days ago, so the card can
+ *  say quietly that they were planned and never marked done. A job covering the date hides it. */
+export function latePlans<T extends { id: string; due_date: string | null; assets?: { id: string }[] }>(
+  item: CardItem, tasks: T[], today: string, covers: (task: T, plan: PlannedDate) => boolean = () => false,
+): PlannedDate[] {
+  const jobs = tasks.filter((t) => t.due_date && (t.assets ?? []).some((a) => a.id === item.id));
+  return plannedDates([item]).filter((p) => p.day < addDays(today, -14) && !jobs.some((j) => covers(j, p)));
+}

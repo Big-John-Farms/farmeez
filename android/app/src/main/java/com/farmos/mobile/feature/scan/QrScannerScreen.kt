@@ -54,9 +54,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.farmos.mobile.R
 import com.farmos.mobile.data.local.entity.AssetEntity
 
-// docs/03 §4 QrScanner — ML Kit live scan → auto-navigate on match (docs/02 §3).
+// docs/03 §4 QrScanner — ZXing live scan → auto-navigate on match (docs/02 §3).
 // A matched scan stops the camera: navigation pops this screen, whose onDispose unbinds
-// the use cases and closes the ML Kit client (docs/04 §5). NotFound re-arms the analyzer.
+// the use cases and shuts the analyzer's decode thread (docs/04 §5). NotFound re-arms it.
 @Composable
 fun QrScannerScreen(
     viewModel: QrScannerViewModel,

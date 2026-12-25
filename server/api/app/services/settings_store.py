@@ -10,6 +10,7 @@ from ..models import Setting
 
 DEFAULTS: dict[str, Any] = {
     "farm_name": "My Farm",
+    "species_kept": [],  # species keys chosen in the first-run wizard, editable in Settings
     "farm_lat": None,  # farm house/entrance pin; the map and Go share this location
     "farm_lng": None,
     "default_lang": "th",
@@ -28,7 +29,7 @@ DEFAULTS: dict[str, Any] = {
     "tree_finder_enabled": True,
     "work_by_person": True,  # the single switch for the By person work view
     # TV board (M3.3).
-    "board_screens": ["farm", "power", "animals", "cameras"],
+    "board_screens": ["farm", "power", "animals", "cameras", "work", "crops"],
     "board_seconds": 20,
     "board_hide_names": False,
     "board_night_dim": True,

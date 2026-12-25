@@ -2,7 +2,7 @@
 // A harvest credit is the produce a sale draws from. A sale is money received
 // and shows on the money page. An extension may add columns and cards.
 import { Fragment, useState } from "react";
-import { api, today } from "../lib/api";
+import { api, openPdf, today } from "../lib/api";
 import { fmtDate, isManager, itemName, newId, Photo, PhotoInput, useLoad, useUser } from "../lib/app";
 import { formatMoney } from "../lib/money";
 import { fmtQty, unitLabel } from "../lib/values";
@@ -12,6 +12,7 @@ import {
 } from "../ui";
 import EXT_MODULES, { type Sale, type SalesParts } from "../lib/extensions";
 import { useT } from "../lib/i18n";
+import { HelpButton } from "../ui/HelpButton";
 
 const SHARED: Record<"en" | "th", Record<string, string>> = {
   en: { receipt: "Receipt", receiptPhoto: "Receipt photo", addReceiptPhoto: "Add receipt photo", removeReceipt: "Remove receipt" },
@@ -53,6 +54,7 @@ const S: Record<"en" | "th", Record<string, string>> = {
     note: "Note",
     category: "Cash category",
     receipt: "Receipt no.",
+    receiptPdf: "Receipt PDF",
     harvestSource: "Harvest",
     held: "Treatment hold",
     notSellable: "not sellable",
@@ -90,6 +92,7 @@ const S: Record<"en" | "th", Record<string, string>> = {
     note: "หมายเหตุ", // TH-REVIEW
     category: "หมวดเงิน", // TH-REVIEW
     receipt: "เลขที่ใบเสร็จ", // TH-REVIEW
+    receiptPdf: "ใบเสร็จ PDF", // TH-REVIEW
     harvestSource: "ผลผลิตที่ขาย", // TH-REVIEW
     held: "เว้นระยะยา", // TH-REVIEW
     notSellable: "ขายไม่ได้", // TH-REVIEW
@@ -114,7 +117,7 @@ function NoSalesAccess() {
   const t = S[lang];
   return (
     <section>
-      <PageHeader title={t.salesTitle} />
+      <PageHeader title={t.salesTitle} actions={<HelpButton job="harvest-sell" />} />
       <p className="error">{t.noPermission}</p>
     </section>
   );
@@ -302,6 +305,9 @@ function SalesAdmin() {
       render: (s) => (
         <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
           {extra.map((x, i) => <Fragment key={i}>{x.actions?.(s)}</Fragment>)}
+          <button type="button" className="btn small secondary" onClick={() => openPdf(`/api/sales/${s.id}/receipt.pdf?lang=${lang}`)}>
+            {t.receiptPdf}
+          </button>
           <button type="button" className="btn small secondary" onClick={() => setDetail(detail === s.id ? null : s.id)}>
             {t.details}
           </button>
@@ -311,8 +317,8 @@ function SalesAdmin() {
   ];
 
   return (
-    <section>
-      <PageHeader title={t.salesTitle} />
+    <section className="sales-page">
+      <PageHeader title={t.salesTitle} actions={<HelpButton job="harvest-sell" />} />
       <div className="ui-kpis">
         <KpiTile label={t.salesTotal} value={formatMoney(salesTotal)} />
         {extra.map((x, i) => <Fragment key={i}>{x.tiles}</Fragment>)}
@@ -323,12 +329,12 @@ function SalesAdmin() {
         {harvests.error && <p className="error">{harvests.error}</p>}
         {harvests.data !== null && harvestRows.length === 0
           ? <EmptyState icon="plant" text={t.noData} />
-          : <DataTable columns={harvestCols} rows={harvestRows} rowKey={(h) => h.id} empty={t.noData} />}
+          : <DataTable columns={harvestCols} rows={harvestRows} rowKey={(h) => h.id} empty={t.noData} pageSize={10} />}
       </Card>
 
       <Card title={t.salesTitle} action={<button type="button" className="btn small" onClick={openSale}>+ {t.addSale}</button>}>
         {sales.error && <p className="error">{sales.error}</p>}
-        <DataTable columns={saleCols} rows={saleRows} rowKey={(s) => s.id} empty={t.noData}
+        <DataTable columns={saleCols} rows={saleRows} rowKey={(s) => s.id} empty={t.noData} pageSize={10}
           searchText={(s) => `${s.customer} ${s.product_name} ${s.receipt ?? ""}`} />
       </Card>
 
