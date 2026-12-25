@@ -1,5 +1,6 @@
 // Thin API client. The token lives in localStorage so a trusted phone stays signed in.
 import { dictionaries } from "./i18n";
+import { fetchAllPages } from "./paging";
 
 export type Role = "owner" | "manager" | "worker";
 export interface User {
@@ -254,6 +255,27 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
+}
+
+/** Read every page from a list endpoint so a big farm never stops at one page. */
+export function apiAll<T>(
+  path: string,
+  params: Record<string, string | number | boolean | undefined> = {},
+): Promise<T[]> {
+  return fetchAllPages(async (offset, limit) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v));
+    q.set("limit", String(limit));
+    q.set("offset", String(offset));
+    return api<T[]>(`${path}?${q.toString()}`);
+  });
+}
+
+/** All matching assets across pages; pickers and lookups stay complete above 1000 items. */
+export function fetchAllAssets(
+  params: Record<string, string | number | boolean | undefined> = {},
+): Promise<Asset[]> {
+  return apiAll<Asset>("/api/assets", params);
 }
 
 /** Shrink a camera photo on the phone before upload (max 2048 px, JPEG). */

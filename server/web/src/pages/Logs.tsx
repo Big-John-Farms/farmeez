@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { api, today, type Asset, type Log, type Quantity } from "../lib/api";
+import { api, fetchAllAssets, today, type Asset, type Log, type Quantity } from "../lib/api";
 import { fmtDate, fmtDateTime, itemName, personName, Photo, PhotoInput, useLoad, useUsers } from "../lib/app";
 import { useT } from "../lib/i18n";
 import { WorkSymbol, workKind, workWord } from "../ui/workSymbols";
@@ -53,7 +53,7 @@ export function Logs() {
     [type, itemId, who, from, to],
     ["log"],
   );
-  const { data: assets } = useLoad(() => api<Asset[]>("/api/assets"), [], ["asset"]);
+  const { data: assets } = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const users = useUsers();
   const userName = (id: string | null) => personName(users.find((u) => u.id === id)?.display_name ?? "", lang, users.find((u) => u.id === id)?.nickname);
   useEffect(() => { setVisible(50); }, [type, itemId, who, from, to]);

@@ -313,6 +313,29 @@ async def assert_no_holds(session: AsyncSession, asset_ids, context: str = "this
         raise HTTPException(status.HTTP_409_CONFLICT, _blocking_message(rows, context))
 
 
+async def assert_no_holds_for_day(
+    session: AsyncSession, asset_ids, day, context: str = "this record", moment=None
+) -> None:
+    """Refuse a record dated on a day covered by a treatment hold, even after release."""
+    ids = [aid for aid in asset_ids if aid is not None]
+    if not ids:
+        return
+    rows = (
+        await session.execute(
+            select(TreatmentHold, Asset)
+            .join(Asset, Asset.id == TreatmentHold.asset_id)
+            .where(
+                TreatmentHold.asset_id.in_(ids),
+                TreatmentHold.deleted_at.is_(None),
+            )
+            .order_by(TreatmentHold.treated_on.desc())
+        )
+    ).all()
+    blocking = [(hold, asset) for hold, asset in rows if hold_covers_day(hold, day, moment)]
+    if blocking:
+        raise HTTPException(status.HTTP_409_CONFLICT, _blocking_message(blocking, context))
+
+
 async def _log_asset_ids(session: AsyncSession, log) -> set:
     asset_ids: set = set()
     if getattr(log, "primary_asset_id", None) is not None:

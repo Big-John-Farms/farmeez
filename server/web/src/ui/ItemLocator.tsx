@@ -1,7 +1,7 @@
 // C4: offline farm sketch, selected pin, and the plant row/tree plot finder.
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { api, type Area, type Asset } from "../lib/api";
+import { fetchAllAssets, type Area, type Asset } from "../lib/api";
 import { areaName, itemName, useLoad } from "../lib/app";
 import { useT } from "../lib/i18n";
 import {
@@ -36,14 +36,12 @@ export function ItemLocator({
 }) {
   const { s, lang } = useT();
   const navigate = useNavigate();
-  const allLoad = useLoad(() => api<Asset[]>("/api/assets?limit=1000"), [], ["asset"]);
+  const allLoad = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const canPlot = asset.type === "plant" && treeFinderEnabled;
   const plantsLoad = useLoad(
     () =>
       canPlot
-        ? api<Asset[]>(
-            `/api/assets?type=plant&limit=1000${asset.area_id ? `&area_id=${encodeURIComponent(asset.area_id)}` : ""}`,
-          )
+        ? fetchAllAssets({ type: "plant", ...(asset.area_id ? { area_id: asset.area_id } : {}) })
         : Promise.resolve([] as Asset[]),
     [asset.id, asset.area_id, canPlot],
     ["asset"],

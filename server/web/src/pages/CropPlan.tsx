@@ -3,7 +3,7 @@
 // what the preview answers, so the dates on screen and in the plan are one rule.
 import { useMemo, useState } from "react";
 
-import { api, ApiError, today } from "../lib/api";
+import { api, ApiError, fetchAllAssets, today } from "../lib/api";
 import { fmtDate, isManager, newId, useLoad, useUser } from "../lib/app";
 import {
   activePlans,
@@ -24,7 +24,6 @@ import { Card, Chip, DateField, EmptyState, FormActions, NumberField, PageHeader
 import { HelpButton } from "../ui/HelpButton";
 
 type Area = { id: string; name: string };
-type Item = { id: string; name: string };
 type TaskRow = { id: string; status: string };
 type Preview = { crop_name: string; job_count: number; jobs: CropJob[] };
 
@@ -41,7 +40,7 @@ export function CropPlanPage() {
   const pending = useLoad(() => api<TaskRow[]>("/api/tasks?status=pending&due_to=2100-01-01&limit=1000"), [], []);
   const done = useLoad(() => api<TaskRow[]>("/api/tasks?status=done&limit=1000"), [], []);
   const areas = useLoad(() => api<Area[]>("/api/areas"), [], []);
-  const items = useLoad(() => api<Item[]>("/api/assets"), [], []);
+  const items = useLoad(() => fetchAllAssets(), [], []);
 
   const [step, setStep] = useState(0);
   const [requestId, setRequestId] = useState(newId);

@@ -1,7 +1,7 @@
 import { Chart, type ChartConfiguration, registerables } from "chart.js";
 import { Activity, BatteryCharging, Droplets, FlaskConical, Gauge, Power, Sprout, Sun, Thermometer, Waves, Wind, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { api, type Alert, type Asset, type Device, type Latest, type SensorLogin, type Threshold } from "../lib/api";
+import { api, fetchAllAssets, type Alert, type Asset, type Device, type Latest, type SensorLogin, type Threshold } from "../lib/api";
 import { SAFE_MIN, alertView } from "../lib/alerts";
 import { areaName, fmtDateTime, isManager, personName, useAreas, useLoad, useUser, useUsers } from "../lib/app";
 import { useT, type Strings } from "../lib/i18n";
@@ -118,7 +118,7 @@ export function Sensors() {
   const { user } = useUser();
   const latest = useLoad(() => api<Latest[]>("/api/sensors/latest"), [], ["reading"]);
   const alerts = useLoad(() => api<Alert[]>("/api/alerts"), [], ["alert"]);
-  const assets = useLoad(() => api<Asset[]>("/api/assets"), [], ["asset"]);
+  const assets = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const devices = useLoad(() => api<Device[]>("/api/devices"), [], ["reading", "alert"]);
   const thresholds = useLoad(() => api<Threshold[]>("/api/thresholds"), [], []);
   const areas = useAreas();

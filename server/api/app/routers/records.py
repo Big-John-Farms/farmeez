@@ -191,7 +191,7 @@ async def list_assets(
     if q:
         like = f"%{q.strip()}%"
         stmt = stmt.where(or_(Asset.name.ilike(like), Asset.name_th.ilike(like), Asset.code.ilike(like)))
-    stmt = stmt.order_by(Asset.name).limit(limit).offset(offset)
+    stmt = stmt.order_by(Asset.name, Asset.id).limit(limit).offset(offset)
     async with SessionLocal() as session:
         return [_asset_out(a, user) for a in (await session.execute(stmt)).scalars()]
 

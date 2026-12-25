@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Link, useSearchParams } from "react-router";
-import { api, type Asset } from "../lib/api";
+import { api, fetchAllAssets, type Asset } from "../lib/api";
 import { itemName, useLoad } from "../lib/app";
 import { itemTarget, polygonOf, type Ring } from "../lib/locator";
 import { ringAreaSquareMeters } from "../lib/plotArea";
@@ -40,7 +40,7 @@ export function FarmMap() {
   const overlay = useRef<L.LayerGroup | null>(null);
   const fitted = useRef(false);
   const settings = useLoad(() => api<FarmSettings>("/api/settings"), [], []);
-  const assets = useLoad(() => api<Asset[]>("/api/assets?limit=1000"), [], ["asset"]);
+  const assets = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const [params] = useSearchParams();
   const focus = params.get("focus");
   const areaLine = (a: Asset): string => {

@@ -170,7 +170,7 @@ test("a simple sale offers its receipt PDF in the current language", () => {
     const lines = sales.split("\n").filter((line) => new RegExp(`^\\s*${key}:`).test(line));
     assert.ok(lines.length >= 2, `${key} is defined in EN and TH`);
   }
-  assert.ok(sales.includes('import { api, openPdf, today } from "../lib/api";'), "the PDF opener is imported from lib/api");
+  assert.match(sales, /import \{[^}]*\bopenPdf\b[^}]*\} from "\.\.\/lib\/api";/, "the PDF opener is imported from lib/api");
   assert.ok(sales.includes("// TH-REVIEW"), "new Thai is marked TH-REVIEW");
   assert.ok(!sales.includes("/api/customers"), "the free sales page has no customer list");
 });
