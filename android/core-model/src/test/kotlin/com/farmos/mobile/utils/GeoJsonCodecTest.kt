@@ -58,7 +58,7 @@ class GeoJsonCodecTest {
         )
         val area = ringAreaSquareMeters(ring)
         assertNotNull(area)
-        assertEquals(12363718145.18, area!!, 1000.0) // 
+        assertEquals(12363718145.18, area!!, 1000.0) // within 1 km²
     }
 
     // ringAreaSquareMeters: tiny 0.001-degree box near origin
@@ -73,7 +73,7 @@ class GeoJsonCodecTest {
         )
         val area = ringAreaSquareMeters(ring)
         assertNotNull(area)
-        assertEquals(12364.3459, area!!, 1.0) // 
+        assertEquals(12364.3459, area!!, 1.0) // within 1 sq m
     }
 
     // ringAreaSquareMeters: fewer than 3 points -> null

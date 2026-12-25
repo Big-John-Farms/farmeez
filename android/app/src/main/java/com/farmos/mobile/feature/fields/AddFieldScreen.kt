@@ -224,7 +224,7 @@ fun AddFieldScreen(
                 onTapPlace = viewModel::setCenterFromMap,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)  // 
+                    .height(200.dp)  // fixed presentational size
             )
 
             var drawingBoundary by remember { mutableStateOf(false) }

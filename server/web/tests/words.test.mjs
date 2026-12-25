@@ -76,7 +76,7 @@ test("English text on screen and in exports is American English", () => {
     });
   };
   for (const path of files(ROOT, [".ts", ".tsx", ".css"])) {
-    if (path.endsWith(join("lib", "values.ts"))) continue; // 
+    if (path.endsWith(join("lib", "values.ts"))) continue; // unit input aliases (litre), not shown on screen
     scan(path, path);
   }
   const logs = readFileSync(join(API, "routers", "logs.py"), "utf8");

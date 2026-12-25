@@ -61,7 +61,7 @@ export const DETAIL_LABEL_ALIAS: Record<string, string> = {
 export function flattenDetails(details: Record<string, unknown>): [string, unknown][] {
   const out: [string, unknown][] = [];
   for (const [k, v] of Object.entries(details ?? {})) {
-    if (k === "go_type" || k === "polygonJson") continue;  // 
+    if (k === "go_type" || k === "polygonJson") continue;  // internal / drawn on the map
     if (v && typeof v === "object" && !Array.isArray(v)) {
       for (const [k2, v2] of Object.entries(v as Record<string, unknown>)) out.push([k2, v2]);
     } else if (v !== null && v !== undefined) {

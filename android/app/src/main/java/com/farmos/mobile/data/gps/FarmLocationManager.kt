@@ -26,7 +26,7 @@ class FarmLocationManager(context: Context) {
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val handler = Handler(Looper.getMainLooper())
 
-    @SuppressLint("MissingPermission") // 
+    @SuppressLint("MissingPermission") // caller MUST have already requested ACCESS_FINE_LOCATION via the runtime permission launcher
     suspend fun getCurrentLocation(): GpsLocationResult? = suspendCancellableCoroutine { cont ->
         val providers = listOfNotNull(
             LocationManager.GPS_PROVIDER.takeIf { locationManager.isProviderEnabled(it) },
@@ -79,7 +79,7 @@ class FarmLocationManager(context: Context) {
                 else -> Unit
             }
         }
-        val tick = Runnable { finish(asResult(best)) } // 
+        val tick = Runnable { finish(asResult(best)) } // backstop: the best fix, or null
         listener = first
         timeout = tick
 
@@ -106,8 +106,8 @@ class FarmLocationManager(context: Context) {
     }
 
     private companion object {
-        const val TIMEOUT_MS = 15_000L   // 
-        const val GRACE_MS = 2_500L      // 
-        const val ACCURATE_METERS = 100f // 
+        const val TIMEOUT_MS = 15_000L   // backstop when no provider gives any fix
+        const val GRACE_MS = 2_500L      // short wait for a better fix after a coarse one
+        const val ACCURATE_METERS = 100f // a fix this good wins at once; coarser waits the grace
     }
 }

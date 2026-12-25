@@ -85,7 +85,7 @@ export function Items({ kind }: { kind?: keyof typeof KINDS }) {
     const start = String(facts.birth_date ?? facts.plant_date ?? "").slice(0, 10);
     const covers = (t: Log, p: PlannedDate) => workKind(t) === PLAN_KIND[p.key];
     return { a, facts, start: /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : "", section: sectionOf(a, pictureKey(a)), next: nextUp(a, tasks.data ?? [], now, covers), late: latePlans(a, tasks.data ?? [], now, covers), tasksState: tasks.error ? "failed" as const : tasks.data ? "loaded" as const : "loading" as const };
-  }), [data, tasks.data, tasks.error, now]); // 
+  }), [data, tasks.data, tasks.error, now]); // a failed load changes the card text too
   const order = (x: (typeof cards)[number], y: (typeof cards)[number]) => {
     const names = itemName(x.a, lang).localeCompare(itemName(y.a, lang), lang, { numeric: true });
     if (sort === "next") return (x.next[0]?.day ?? "9999").localeCompare(y.next[0]?.day ?? "9999") || names;

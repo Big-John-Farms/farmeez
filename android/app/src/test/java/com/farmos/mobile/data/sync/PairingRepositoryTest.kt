@@ -231,8 +231,8 @@ class PairingRepositoryTest {
         // Never paired: no old Hub, so nothing of an old Hub can be dropped.
         assertEquals(0, repo.unsentCountForSwitch("h2"))
         db.syncKvDao().put(SyncKvEntity(PairingRepository.KEY_HUB_ID, "h1"))
-        assertEquals(2, repo.unsentCountForSwitch("h2")) // 
-        assertEquals(0, repo.unsentCountForSwitch("h1")) // 
+        assertEquals(2, repo.unsentCountForSwitch("h2")) // pending + failed, not the sent one
+        assertEquals(0, repo.unsentCountForSwitch("h1")) // same Hub: nothing is dropped
     }
 
     @Test

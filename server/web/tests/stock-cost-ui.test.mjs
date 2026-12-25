@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const stock = readFileSync(join(process.cwd(), "src", "pages", "Stock.tsx"), "utf8");
-const shared = stock; // 
+const shared = stock; // the page carries its own labels now
 
 test("stock page uses weighted-average cost and shows uncosted moves", () => {
   assert.ok(stock.includes("avg_unit_cost") && stock.includes("stock_value"), "level type carries cost fields");

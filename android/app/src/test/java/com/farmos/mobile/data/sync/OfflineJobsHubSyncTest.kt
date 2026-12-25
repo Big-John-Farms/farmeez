@@ -329,7 +329,7 @@ class OfflineJobsHubSyncTest {
         assertEquals(98.0, hubStock(feedId).toDouble(), 0.0)
         assertEqualsDecimal(98.0, hubFieldQuantity(feedId))
         val moves = hubMoves(feedId)
-        assertEquals(2, moves.size) // 
+        assertEquals(2, moves.size) // opening 10 + one +50 restock, no stock from baht
         assertEquals(0, BigDecimal("98").compareTo(moves.fold(BigDecimal.ZERO) { acc, m -> acc + m.str("delta")!!.toBigDecimal() }))
 
         // 0 doubled: re-push the same ops; stock, usage and moves stay the same.
@@ -616,7 +616,7 @@ class OfflineJobsHubSyncTest {
         assertEqualsDecimal(60.0, hubFieldQuantity(feedId))
         assertEquals(60.0, db.inventoryDetailsDao().getById(feedId)!!.quantity, 0.0)
         val moves = hubMoves(feedId)
-        assertEquals(2, moves.size) // 
+        assertEquals(2, moves.size) // opening 10 + one +50 restock, no stock from baht
         assertEquals(0, BigDecimal("60").compareTo(moves.fold(BigDecimal.ZERO) { acc, m -> acc + m.str("delta")!!.toBigDecimal() }))
 
         val firstEntry = cashFromLog(purchase.id)

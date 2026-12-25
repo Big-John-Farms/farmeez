@@ -115,71 +115,71 @@ const H: Record<"en" | "th", Record<string, string>> = {
     overviewSomeBlocking: "Some items are blocked",
   },
   th: {
-    holdsTitle: "เว้นระยะยา", // 
-    holdsIntro: "ยาหรือการรักษาจะกันไม่ให้ขาย ฆ่า หรือเก็บเกี่ยวรายการนี้ จนกว่าระยะเวลาจะครบและผู้จัดการตรวจสอบแล้ว", // 
-    blockedWarning: "มีระยะเว้นยาอยู่ — ห้ามขาย ห้ามฆ่า และห้ามเก็บเกี่ยวจนกว่าจะปลด", // 
-    noHolds: "ไม่มีระยะเว้นยา", // 
-    addHold: "เพิ่มระยะเว้นยา", // 
-    saveHold: "บันทึกระยะเว้นยา", // 
-    savedMsg: "บันทึกระยะเว้นยาแล้ว", // 
-    releasedMsg: "ปลดระยะเว้นยาแล้ว", // 
-    editedMsg: "แก้ไขระยะเว้นยาแล้ว", // 
-    product: "ชื่อยา/ผลิตภัณฑ์", // 
-    reasonField: "เหตุผลหรือการวินิจฉัย", // 
-    treatedOn: "วันที่ให้ยา", // 
-    outputType: "ผลผลิตที่ได้รับผล", // 
-    outputTypeHint: "เช่น เนื้อ นม ไข่ ปลา ฆ่า อื่น ๆ", // 
-    releaseDate: "วันที่ปลดได้", // 
-    releaseDateHint: "เว้นว่างได้ถ้าไม่รู้: รายการจะยังถูกกั้นจนกว่าจะตรวจสอบอย่างปลอดภัย", // 
+    holdsTitle: "เว้นระยะยา", // TH-REVIEW
+    holdsIntro: "ยาหรือการรักษาจะกันไม่ให้ขาย ฆ่า หรือเก็บเกี่ยวรายการนี้ จนกว่าระยะเวลาจะครบและผู้จัดการตรวจสอบแล้ว", // TH-REVIEW
+    blockedWarning: "มีระยะเว้นยาอยู่ — ห้ามขาย ห้ามฆ่า และห้ามเก็บเกี่ยวจนกว่าจะปลด", // TH-REVIEW
+    noHolds: "ไม่มีระยะเว้นยา", // TH-REVIEW
+    addHold: "เพิ่มระยะเว้นยา", // TH-REVIEW
+    saveHold: "บันทึกระยะเว้นยา", // TH-REVIEW
+    savedMsg: "บันทึกระยะเว้นยาแล้ว", // TH-REVIEW
+    releasedMsg: "ปลดระยะเว้นยาแล้ว", // TH-REVIEW
+    editedMsg: "แก้ไขระยะเว้นยาแล้ว", // TH-REVIEW
+    product: "ชื่อยา/ผลิตภัณฑ์", // TH-REVIEW
+    reasonField: "เหตุผลหรือการวินิจฉัย", // TH-REVIEW
+    treatedOn: "วันที่ให้ยา", // TH-REVIEW
+    outputType: "ผลผลิตที่ได้รับผล", // TH-REVIEW
+    outputTypeHint: "เช่น เนื้อ นม ไข่ ปลา ฆ่า อื่น ๆ", // TH-REVIEW
+    releaseDate: "วันที่ปลดได้", // TH-REVIEW
+    releaseDateHint: "เว้นว่างได้ถ้าไม่รู้: รายการจะยังถูกกั้นจนกว่าจะตรวจสอบอย่างปลอดภัย", // TH-REVIEW
     changeReason: "เหตุผลที่ทำให้ระยะเว้นยาสั้นลง", // 
     changeReasonHint: "ทำไมวันที่ปลดจึงเร็วขึ้นหรือถูกล้าง (ฉลาก คำแนะนำสัตวแพทย์ เอกสาร)", // 
-    releaseSource: "แหล่งที่มาของวันที่ปลด", // 
-    releaseSourceHint: "จากฉลากยา คำแนะนำสัตวแพทย์ หรือเอกสาร; ห้ามเดา", // 
-    note: "หมายเหตุ", // 
-    showHistory: "แสดงรายการที่ปลดแล้ว", // 
-    release: "ปลด", // 
-    reviewNote: "บันทึกการตรวจสอบ", // 
-    reviewNoteHint: "สิ่งที่ตรวจก่อนปลด (ฉลาก คำแนะนำสัตวแพทย์ เอกสาร)", // 
-    overrideEarly: "ปลดก่อนวันที่กำหนด (หลังตรวจสอบอย่างปลอดภัยแล้วเท่านั้น)", // 
-    confirmRelease: "ยืนยันการปลด", // 
-    editHold: "แก้ไข", // 
-    saveEdit: "บันทึกการแก้ไข", // 
-    cancel: "ยกเลิก", // 
-    statusActive: "กำลังเว้นยา", // 
-    statusUnknown: "ไม่ทราบวันที่", // 
-    statusDueReview: "ครบกำหนดตรวจ", // 
-    statusReleased: "ปลดแล้ว", // 
-    daysLeft: "เหลือ {n} วัน", // 
-    daysPast: "เลยวันที่กำหนดมา {n} วัน โปรดตรวจสอบ", // 
-    itemRemoved: "รายการถูกลบแล้ว ({code})", // 
-    itemRemovedNoCode: "รายการถูกลบแล้ว", // 
-    releaseReason: "เหตุผลที่ปลด", // 
-    reasonVet: "สัตวแพทย์บอกว่าปลอดภัยแล้ว", // 
-    reasonLabel: "ฉลากระบุระยะเวลาสั้นกว่า", // 
-    reasonEmergency: "เหตุฉุกเฉิน", // 
-    reasonOwner: "เจ้าของตัดสินใจหลังอ่านฉลาก", // 
-    reasonOther: "อื่น ๆ (เขียนในหมายเหตุ)", // 
-    saidBy: "ใครบอก", // 
-    saidByHint: "คน คลินิก หรือเอกสารที่ตรวจสอบ", // 
-    unknownRelease: "ไม่ทราบวันที่ปลด", // 
-    dueReviewNeeded: "ถึงวันที่ปลดแล้ว — ต้องตรวจสอบ", // 
-    released: "ปลดแล้ว", // 
-    releasedAt: "ปลดเมื่อ", // 
-    releaseNote: "ผลการตรวจสอบการปลด", // 
-    needsReview: "ต้องตรวจสอบ", // 
-    source: "ที่มา", // 
-    status: "สถานะ", // 
-    item: "รายการ", // 
-    assetField: "รายการ", // 
-    output: "ผลผลิต", // 
+    releaseSource: "แหล่งที่มาของวันที่ปลด", // TH-REVIEW
+    releaseSourceHint: "จากฉลากยา คำแนะนำสัตวแพทย์ หรือเอกสาร; ห้ามเดา", // TH-REVIEW
+    note: "หมายเหตุ", // TH-REVIEW
+    showHistory: "แสดงรายการที่ปลดแล้ว", // TH-REVIEW
+    release: "ปลด", // TH-REVIEW
+    reviewNote: "บันทึกการตรวจสอบ", // TH-REVIEW
+    reviewNoteHint: "สิ่งที่ตรวจก่อนปลด (ฉลาก คำแนะนำสัตวแพทย์ เอกสาร)", // TH-REVIEW
+    overrideEarly: "ปลดก่อนวันที่กำหนด (หลังตรวจสอบอย่างปลอดภัยแล้วเท่านั้น)", // TH-REVIEW
+    confirmRelease: "ยืนยันการปลด", // TH-REVIEW
+    editHold: "แก้ไข", // TH-REVIEW
+    saveEdit: "บันทึกการแก้ไข", // TH-REVIEW
+    cancel: "ยกเลิก", // TH-REVIEW
+    statusActive: "กำลังเว้นยา", // TH-REVIEW
+    statusUnknown: "ไม่ทราบวันที่", // TH-REVIEW
+    statusDueReview: "ครบกำหนดตรวจ", // TH-REVIEW
+    statusReleased: "ปลดแล้ว", // TH-REVIEW
+    daysLeft: "เหลือ {n} วัน", // TH-REVIEW
+    daysPast: "เลยวันที่กำหนดมา {n} วัน โปรดตรวจสอบ", // TH-REVIEW
+    itemRemoved: "รายการถูกลบแล้ว ({code})", // TH-REVIEW
+    itemRemovedNoCode: "รายการถูกลบแล้ว", // TH-REVIEW
+    releaseReason: "เหตุผลที่ปลด", // TH-REVIEW
+    reasonVet: "สัตวแพทย์บอกว่าปลอดภัยแล้ว", // TH-REVIEW
+    reasonLabel: "ฉลากระบุระยะเวลาสั้นกว่า", // TH-REVIEW
+    reasonEmergency: "เหตุฉุกเฉิน", // TH-REVIEW
+    reasonOwner: "เจ้าของตัดสินใจหลังอ่านฉลาก", // TH-REVIEW
+    reasonOther: "อื่น ๆ (เขียนในหมายเหตุ)", // TH-REVIEW
+    saidBy: "ใครบอก", // TH-REVIEW
+    saidByHint: "คน คลินิก หรือเอกสารที่ตรวจสอบ", // TH-REVIEW
+    unknownRelease: "ไม่ทราบวันที่ปลด", // TH-REVIEW
+    dueReviewNeeded: "ถึงวันที่ปลดแล้ว — ต้องตรวจสอบ", // TH-REVIEW
+    released: "ปลดแล้ว", // TH-REVIEW
+    releasedAt: "ปลดเมื่อ", // TH-REVIEW
+    releaseNote: "ผลการตรวจสอบการปลด", // TH-REVIEW
+    needsReview: "ต้องตรวจสอบ", // TH-REVIEW
+    source: "ที่มา", // TH-REVIEW
+    status: "สถานะ", // TH-REVIEW
+    item: "รายการ", // TH-REVIEW
+    assetField: "รายการ", // TH-REVIEW
+    output: "ผลผลิต", // TH-REVIEW
     outputMeat: "เนื้อ", outputMilk: "นม", outputEggs: "ไข่", outputFish: "ปลา",
-    outputSlaughter: "ฆ่า", outputTreatment: "การรักษา", outputOther: "อื่น ๆ", // 
-    treated: "ให้ยาเมื่อ", // 
-    actions: "การกระทำ", // 
-    overviewLabel: "เว้นระยะยา", // 
-    overviewClear: "ไม่มีระยะเว้นยา", // 
-    overviewBlocking: "รายการถูกกั้น", // 
-    overviewSomeBlocking: "มีบางรายการถูกกั้น", // 
+    outputSlaughter: "ฆ่า", outputTreatment: "การรักษา", outputOther: "อื่น ๆ", // TH-REVIEW
+    treated: "ให้ยาเมื่อ", // TH-REVIEW
+    actions: "การกระทำ", // TH-REVIEW
+    overviewLabel: "เว้นระยะยา", // TH-REVIEW
+    overviewClear: "ไม่มีระยะเว้นยา", // TH-REVIEW
+    overviewBlocking: "รายการถูกกั้น", // TH-REVIEW
+    overviewSomeBlocking: "มีบางรายการถูกกั้น", // TH-REVIEW
   },
 };
 

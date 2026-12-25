@@ -178,7 +178,7 @@ class CashOfflineCoreTest {
     @Test
     fun offlineOverviewWeekTotalsOnlyCountThisWeek() = runBlocking {
         val today = LocalDate.now()
-        val lastMonth = today.minusMonths(1) // 
+        val lastMonth = today.minusMonths(1) // always outside the current Monday..Sunday week
         suspend fun add(id: String, day: LocalDate, direction: String, amount: String) {
             store.record(CashRowStore.ENTITY_CASH, id, buildJsonObject {
                 put("day", JsonPrimitive(day.toString()))

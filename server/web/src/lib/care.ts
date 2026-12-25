@@ -3,7 +3,7 @@
 
 export interface SpeciesCare {
   key: string;
-  type: string; // 
+  type: string; // "plant" | "animal"
   species_en: string;
   species_th: string;
   aliases: string[];

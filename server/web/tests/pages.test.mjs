@@ -128,7 +128,7 @@ test("Settings: locked backup and sensor login parts have plain words, a warning
 
   // The warning is 's exact sentence, from the server when loaded, and is not reused in RestorePanel.
   assert.ok(en.includes('backupLockWarning: "Without this password nobody can open the backup, not even us."'), "EN warning is the exact H42 sentence");
-  assert.ok(th.includes('backupLockWarning: "ถ้าไม่มีรหัสผ่านนี้ ไม่มีใครเปิดไฟล์สำรองได้ แม้แต่เราเอง", // 
+  assert.ok(th.includes('backupLockWarning: "ถ้าไม่มีรหัสผ่านนี้ ไม่มีใครเปิดไฟล์สำรองได้ แม้แต่เราเอง", // TH-REVIEW'), "TH warning matches lock warning");
   assert.ok(farm.includes("st?.lock_warning?.[lang] ?? s.backupLockWarning"), "backup card prefers the server lock warning");
   assert.ok(!restore.includes("backupLockWarning"), "RestorePanel does not repeat the lock-creation warning");
 

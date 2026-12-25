@@ -26,8 +26,8 @@ test("network failure in api() becomes a clear bilingual sentence", () => {
 test("both languages carry the new sentences, Thai draft marked TH-REVIEW", () => {
   assert.ok(i18n.includes('noContactHub: "No connection to the Hub. Check that it has power and Wi-Fi, then try again."'));
   assert.ok(i18n.includes('hubProblem: "The Hub could not finish that. Try again."'));
-  assert.ok(i18n.includes('noContactHub: "ติดต่อ Hub ไม่ได้ ตรวจว่าไฟและ Wi-Fi ทำงานอยู่ แล้วลองอีกครั้ง", // 
-  assert.ok(i18n.includes('hubProblem: "Hub ทำงานนั้นไม่สำเร็จ ลองอีกครั้ง", // 
+  assert.ok(i18n.includes('noContactHub: "ติดต่อ Hub ไม่ได้ ตรวจว่าไฟและ Wi-Fi ทำงานอยู่ แล้วลองอีกครั้ง", // TH-REVIEW'));
+  assert.ok(i18n.includes('hubProblem: "Hub ทำงานนั้นไม่สำเร็จ ลองอีกครั้ง", // TH-REVIEW'));
 });
 
 test("storage errors have one clear sentence each", () => {

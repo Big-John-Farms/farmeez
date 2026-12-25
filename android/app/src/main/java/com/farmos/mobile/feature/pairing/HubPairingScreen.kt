@@ -68,7 +68,7 @@ fun HubPairingScreen(
             Image(
                 painter = painterResource(R.drawable.farmeez_wordmark),
                 contentDescription = stringResource(R.string.hub_pairing_title),
-                modifier = Modifier.height(28.dp)  // 
+                modifier = Modifier.height(28.dp)  // fixed presentational size
             )
         }
         when (val s = state) {

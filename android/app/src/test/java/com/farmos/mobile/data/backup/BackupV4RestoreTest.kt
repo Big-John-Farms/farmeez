@@ -160,7 +160,7 @@ class BackupV4RestoreTest {
         val newer = File(context.cacheDir, "newer-backup.zip")
         ZipOutputStream(FileOutputStream(newer)).use { zip ->
             zip.putNextEntry(ZipEntry("database.db"))
-            zip.write(backup.readBytes()) // 
+            zip.write(backup.readBytes()) // any bytes; schema check runs after the zip read
             zip.closeEntry()
             zip.putNextEntry(ZipEntry("settings.json"))
             zip.write("""{"schemaVersion":${FARM_DATABASE_VERSION + 1}}""".toByteArray())

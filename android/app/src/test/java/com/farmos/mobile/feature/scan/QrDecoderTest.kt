@@ -24,7 +24,7 @@ class QrDecoderTest {
     )
 
     private fun pairingUri(): String {
-        val ca = "0123456789abcdef".repeat(4) // 
+        val ca = "0123456789abcdef".repeat(4) // 64 hex chars, like a real pairing payload
         val json = "{" +
             "\"v\":1," +
             "\"hub\":\"https://farm.example.com\"," +
@@ -146,7 +146,7 @@ class QrDecoderTest {
             for (x in 0 until n) {
                 plane[y * rowStride + x] = (if (matrix[x, y]) 0 else 255).toByte()
             }
-            for (x in n until rowStride) plane[y * rowStride + x] = 127 // 
+            for (x in n until rowStride) plane[y * rowStride + x] = 127 // garbage padding
         }
         assertEquals(content, QrDecoder.decodeLuminance(plane, n, n, rowStride))
     }

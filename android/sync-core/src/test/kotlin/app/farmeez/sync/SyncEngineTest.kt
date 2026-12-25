@@ -486,7 +486,7 @@ class SyncEngineTest {
         assertEquals("cursor_ahead", status.lastError)
         assertEquals(listOf("epoch-1"), backend.epochChanges)
         assertEquals(0L, backend.cursorValue)
-        assertEquals(0, hub.pullCalls - 1) // 
+        assertEquals(0, hub.pullCalls - 1) // the failed pull was counted; no second pull happened
     }
 
     @Test

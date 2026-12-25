@@ -38,21 +38,21 @@ const W: Record<"en" | "th", Record<string, string>> = {
     invalid: "Enter at least 1 sample and a weight above 0.",
   },
   th: {
-    weighTitle: "ชั่งน้ำหนัก", // 
-    weighHint: "บันทึกน้ำหนักที่ชั่งได้ของรายการนี้ เพื่อดูแนวโน้มตามเวลา", // 
-    addWeigh: "เพิ่มการชั่งน้ำหนัก", // 
-    latest: "ล่าสุด", // 
-    trend: "แนวโน้ม", // 
-    day: "วันที่", // 
-    samples: "จำนวนที่ชั่ง", // 
-    totalWeight: "น้ำหนักรวม", // 
-    avgWeight: "เฉลี่ย", // 
-    unit: "หน่วย", // 
-    unitHint: "เช่น kg หรือ g", // 
-    note: "หมายเหตุ", // 
-    noWeigh: "ยังไม่มีการชั่งน้ำหนัก", // 
-    saved: "บันทึกการชั่งน้ำหนักแล้ว", // 
-    invalid: "กรอกจำนวนตัวอย่างอย่างน้อย 1 และน้ำหนักมากกว่า 0", // 
+    weighTitle: "ชั่งน้ำหนัก", // TH-REVIEW
+    weighHint: "บันทึกน้ำหนักที่ชั่งได้ของรายการนี้ เพื่อดูแนวโน้มตามเวลา", // TH-REVIEW
+    addWeigh: "เพิ่มการชั่งน้ำหนัก", // TH-REVIEW
+    latest: "ล่าสุด", // TH-REVIEW
+    trend: "แนวโน้ม", // TH-REVIEW
+    day: "วันที่", // TH-REVIEW
+    samples: "จำนวนที่ชั่ง", // TH-REVIEW
+    totalWeight: "น้ำหนักรวม", // TH-REVIEW
+    avgWeight: "เฉลี่ย", // TH-REVIEW
+    unit: "หน่วย", // TH-REVIEW
+    unitHint: "เช่น kg หรือ g", // TH-REVIEW
+    note: "หมายเหตุ", // TH-REVIEW
+    noWeigh: "ยังไม่มีการชั่งน้ำหนัก", // TH-REVIEW
+    saved: "บันทึกการชั่งน้ำหนักแล้ว", // TH-REVIEW
+    invalid: "กรอกจำนวนตัวอย่างอย่างน้อย 1 และน้ำหนักมากกว่า 0", // TH-REVIEW
   },
 };
 

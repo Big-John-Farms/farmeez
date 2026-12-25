@@ -221,7 +221,7 @@ private fun WeighGrowthChart(samples: List<WeighSample>, modifier: Modifier = Mo
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(110.dp)  // 
+            .height(110.dp)  // fixed presentational size
             .padding(vertical = 4.dp)
     ) {
         val left = 10.dp.toPx()

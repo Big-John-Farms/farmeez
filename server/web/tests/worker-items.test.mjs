@@ -27,7 +27,7 @@ test("items list hides New item for non-managers but keeps search/select/print",
 });
 
 test("ItemNew is manager-only and does not render the form for non-managers", () => {
-  const form = sliceBetween(items, "export function ItemNew()", "// C2 helpers:");
+  const form = sliceBetween(items, "export function ItemNew()", "// helpers:");
   assert.match(form, /if \(!manager\) \{[\s\S]*?s\.noPermission[\s\S]*?s\.itemManagerOnly/, "non-managers get a no-permission state");
   assert.ok(form.indexOf("if (!manager)") < form.indexOf("<form"), "gate renders before the form element");
   assert.match(form, /if \(!id \|\| !manager\) return;/, "edit load is skipped for non-managers");

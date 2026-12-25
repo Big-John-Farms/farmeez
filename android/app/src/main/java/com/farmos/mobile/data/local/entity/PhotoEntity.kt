@@ -29,6 +29,6 @@ data class PhotoEntity(
     val longitude: Double? = null,
     val takenAt: Long = System.currentTimeMillis(),
     val rev: Long? = null,
-    @ColumnInfo(defaultValue = "LOCAL") val remoteState: String = "LOCAL", // 
+    @ColumnInfo(defaultValue = "LOCAL") val remoteState: String = "LOCAL", // LOCAL|UPLOADED|REMOTE_ONLY
     val sha256: String? = null
 )

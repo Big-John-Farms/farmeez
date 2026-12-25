@@ -65,7 +65,7 @@ class AddTaskViewModelTest {
     @Test
     fun loadForEditDoesNotOverwriteTypedDueDate() = runBlocking {
         // Insert a stored task with a due date in the past.
-        val storedDue = System.currentTimeMillis() - 86_400_000L // 
+        val storedDue = System.currentTimeMillis() - 86_400_000L // yesterday
         val task = TaskEntity(
             id = "task-1", title = "Edit me", dueDate = storedDue, status = TaskStatus.OPEN
         )
@@ -79,7 +79,7 @@ class AddTaskViewModelTest {
         )
 
         // Simulate the farmer typing a new due date while the load is in flight.
-        val typedDue = System.currentTimeMillis() + 86_400_000L // 
+        val typedDue = System.currentTimeMillis() + 86_400_000L // tomorrow
         vm.setDueDate(typedDue)
 
         // Let the async loadForEdit() coroutine complete.
@@ -95,7 +95,7 @@ class AddTaskViewModelTest {
      */
     @Test
     fun loadForEditPrefillsDueDateWhenNotTyped() = runBlocking {
-        val storedDue = System.currentTimeMillis() - 86_400_000L // 
+        val storedDue = System.currentTimeMillis() - 86_400_000L // yesterday
         val task = TaskEntity(
             id = "task-2", title = "Edit me", dueDate = storedDue, status = TaskStatus.OPEN
         )

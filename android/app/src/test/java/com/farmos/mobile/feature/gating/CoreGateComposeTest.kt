@@ -54,8 +54,8 @@ class CoreGateComposeTest {
         assertTrue(moneyAllowed("owner"))
         assertTrue(moneyAllowed("manager"))
         assertTrue(!moneyAllowed("worker"))
-        assertTrue(!moneyAllowed(null)) // 
-        assertTrue(!moneyAllowed("")) // 
+        assertTrue(!moneyAllowed(null)) // fail closed until role is loaded
+        assertTrue(!moneyAllowed("")) // paired legacy row without a role
     }
 
     @Test
