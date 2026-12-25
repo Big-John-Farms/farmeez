@@ -131,8 +131,8 @@ const H: Record<"en" | "th", Record<string, string>> = {
     outputTypeHint: "เช่น เนื้อ นม ไข่ ปลา ฆ่า อื่น ๆ", // TH-REVIEW
     releaseDate: "วันที่ปลดได้", // TH-REVIEW
     releaseDateHint: "เว้นว่างได้ถ้าไม่รู้: รายการจะยังถูกกั้นจนกว่าจะตรวจสอบอย่างปลอดภัย", // TH-REVIEW
-    changeReason: "เหตุผลที่ทำให้ระยะเว้นยาสั้นลง", // 
-    changeReasonHint: "ทำไมวันที่ปลดจึงเร็วขึ้นหรือถูกล้าง (ฉลาก คำแนะนำสัตวแพทย์ เอกสาร)", // 
+    changeReason: "เหตุผลที่ทำให้ระยะเว้นยาสั้นลง", // TH-REVIEW
+    changeReasonHint: "ทำไมวันที่ปลดจึงเร็วขึ้นหรือถูกล้าง (ฉลาก คำแนะนำสัตวแพทย์ เอกสาร)", // TH-REVIEW
     releaseSource: "แหล่งที่มาของวันที่ปลด", // TH-REVIEW
     releaseSourceHint: "จากฉลากยา คำแนะนำสัตวแพทย์ หรือเอกสาร; ห้ามเดา", // TH-REVIEW
     note: "หมายเหตุ", // TH-REVIEW

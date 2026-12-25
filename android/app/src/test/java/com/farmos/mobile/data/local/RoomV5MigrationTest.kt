@@ -84,7 +84,7 @@ class RoomV5MigrationTest {
 
         assertEquals(FARM_DATABASE_VERSION, FarmDatabase.ALL_MIGRATIONS.maxOf { it.endVersion })
         assertEquals(FARM_DATABASE_VERSION, FarmDatabase.ALL_MIGRATIONS.last().endVersion)
-        assertEquals(11, FARM_DATABASE_VERSION) // 
+        assertEquals(11, FARM_DATABASE_VERSION) // activity_related_assets assetId index bumped 10 -> 11
         val before = System.currentTimeMillis()
         helper.runMigrationsAndValidate(
             dbName, FARM_DATABASE_VERSION, true,

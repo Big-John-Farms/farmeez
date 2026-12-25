@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { api, ApiError, setToken, type User } from "../lib/api";
 import { useT } from "../lib/i18n";
+import { personName, personInitial } from "../lib/app";
 import { LangSwitch } from "../ui/LangSwitch";
 
 type Done = (u: User) => void;
@@ -10,56 +11,104 @@ function Wordmark() {
 }
 
 export function Login({ onDone }: { onDone: Done }) {
-  const { s } = useT();
-  // Names are never listed before sign-in. The person types their username
-  // and one secret: the server checks it as the password or as the helper PIN.
-  const [form, setForm] = useState({ username: "", secret: "" });
+  const { s, lang } = useT();
+  const [people, setPeople] = useState<{ username: string; display_name: string; nickname?: string | null; login_flags?: Record<string, boolean> }[]>([]);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
+  const [pw, setPw] = useState({ username: "", password: "" });
+  const [usePassword, setUsePassword] = useState(false);
   const [err, setErr] = useState<string>();
-  const [busy, setBusy] = useState(false);
 
-  const login = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setErr(undefined);
+  useEffect(() => {
+    api<typeof people>("/api/auth/users").then(setPeople).catch(() => setUsePassword(true));
+  }, []);
+
+  const login = async (body: object) => {
     try {
-      const r = await api<{ token: string; user: User }>("/api/auth/login", {
-        body: { username: form.username.trim(), password: form.secret, pin: form.secret },
-      });
+      const r = await api<{ token: string; user: User }>("/api/auth/login", { body });
       setToken(r.token);
       onDone(r.user);
     } catch (x) {
       setErr(x instanceof ApiError && x.status === 429 ? s.tooManyTries : (x as Error).message);
+      setPin("");
     }
-    setBusy(false);
   };
+
+  const pinUsers = people.filter((p) => p.login_flags?.uses_pin);
 
   return (
     <div className="auth">
       <Wordmark />
       <h1>{s.appName}</h1>
       <LangSwitch className="auth-lang" />
-      <form onSubmit={login}>
-        <label>
-          {s.username}
-          <input
-            autoCapitalize="none"
-            autoComplete="username"
-            value={form.username}
-            onChange={(e) => setForm({ ...form, username: e.target.value })}
-          />
-        </label>
-        <label>
-          {s.pinOrPassword}
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={form.secret}
-            onChange={(e) => setForm({ ...form, secret: e.target.value })}
-          />
-        </label>
-        {err && <p className="error">{err}</p>}
-        <button className="btn" disabled={busy}>{s.signIn}</button>
-      </form>
+      {!usePassword && !chosen && (
+        <>
+          <h2>{s.whoAreYou}</h2>
+          <div className="people">
+            {pinUsers.map((p) => (
+              <button key={p.username} className="person" onClick={() => setChosen(p.username)}>
+                <span className="avatar">{personInitial(p.display_name, p.nickname)}</span>
+                {personName(p.display_name, lang, p.nickname)}
+              </button>
+            ))}
+          </div>
+          <button className="link" onClick={() => setUsePassword(true)}>
+            {s.ownerLogin}
+          </button>
+        </>
+      )}
+      {!usePassword && chosen && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            login({ username: chosen, pin });
+          }}
+        >
+          <h2>{personName(people.find((p) => p.username === chosen)?.display_name ?? "", lang, people.find((p) => p.username === chosen)?.nickname)}</h2>
+          <label>
+            {s.enterPin}
+            <input
+              className="pin"
+              autoFocus
+              inputMode="numeric"
+              type="password"
+              pattern="\d{6}"
+              maxLength={6}
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+            />
+          </label>
+          {err && <p className="error">{err}</p>}
+          <button className="btn">{s.signIn}</button>
+          <button type="button" className="link" onClick={() => (setChosen(null), setErr(undefined))}>
+            {s.back}
+          </button>
+        </form>
+      )}
+      {usePassword && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            login(pw);
+          }}
+        >
+          <label>
+            {s.username}
+            <input autoCapitalize="none" value={pw.username} onChange={(e) => setPw({ ...pw, username: e.target.value })} />
+          </label>
+          <label>
+            {s.password}
+            <input type="password" value={pw.password} onChange={(e) => setPw({ ...pw, password: e.target.value })} />
+          </label>
+          {err && <p className="error">{err}</p>}
+          <button className="btn">{s.signIn}</button>
+          {pinUsers.length > 0 && (
+            <button type="button" className="link" onClick={() => setUsePassword(false)}>
+              {s.back}
+            </button>
+          )}
+        </form>
+      )}
     </div>
   );
 }
