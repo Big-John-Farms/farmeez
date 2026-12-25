@@ -111,7 +111,7 @@ internal fun FarmLocationDialog(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(190.dp)  // 
+                        .height(190.dp)  // fixed presentational size
                         .clip(RoundedCornerShape(12.dp))
                 ) {
                     SatelliteMap(

@@ -369,7 +369,7 @@ class BackupRepository @Inject constructor(
     }
 
     private fun checkSchemaCompatible(settingsText: String?) {
-        if (settingsText.isNullOrBlank()) return // 
+        if (settingsText.isNullOrBlank()) return // legacy backups predate the marker — allow
         val recorded = JSONObject(settingsText).optInt(KEY_SCHEMA_VERSION, -1)
         if (recorded > CURRENT_SCHEMA_VERSION) {
             throw IllegalStateException(
@@ -507,6 +507,6 @@ class BackupRepository @Inject constructor(
     private companion object {
         const val MAX_BACKUPS = 5
         const val KEY_SCHEMA_VERSION = "schemaVersion"
-        const val CURRENT_SCHEMA_VERSION = FARM_DATABASE_VERSION // 
+        const val CURRENT_SCHEMA_VERSION = FARM_DATABASE_VERSION // single source: FarmDatabase version
     }
 }

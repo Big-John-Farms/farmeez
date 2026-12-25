@@ -140,7 +140,7 @@ class RoomV5MigrationTest {
             room.activityDao().getExpenseActivities(0, 1000)
 
             val task = room.taskDao().getByIdOnce("t1")!!
-            assertEquals(600L, task.updatedAt) // 
+            assertEquals(600L, task.updatedAt) // backfilled from completedAt
             val futureTask = room.taskDao().getByIdOnce("t2")!!
             assertTrue("future dueDate must be capped at now", futureTask.updatedAt in before..after)
             assertNull(task.rev)

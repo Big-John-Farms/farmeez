@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const ROOT = join(process.cwd(), "src");
 const sales = readFileSync(join(ROOT, "pages", "Sales.tsx"), "utf8");
-const shared = sales; // 
+const shared = sales; // the page carries its own labels now
 const consoleShell = readFileSync(join(ROOT, "Console.tsx"), "utf8");
 const navShell = readFileSync(join(ROOT, "ui", "Shell.tsx"), "utf8");
 const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));

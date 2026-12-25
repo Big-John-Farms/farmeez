@@ -4,11 +4,11 @@ import assert from "node:assert/strict";
 import { groupTasks, monthGrid, plannedDates } from "../src/lib/calendar.ts";
 
 test("monthGrid starts on Monday and covers the month", () => {
-  const grid = monthGrid(2026, 11); // 
+  const grid = monthGrid(2026, 11); // December 2026
   assert.equal(grid.length, 42);
-  assert.equal(grid[0], "2026-11-30"); // 
+  assert.equal(grid[0], "2026-11-30"); // Monday before 1 Dec
   assert.ok(grid.includes("2026-12-18"));
-  const jan = monthGrid(2027, 0); // 
+  const jan = monthGrid(2027, 0); // January 2027 starts on a Friday
   assert.equal(jan[0], "2026-12-28");
 });
 

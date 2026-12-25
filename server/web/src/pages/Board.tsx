@@ -278,7 +278,7 @@ export function Board() {
     }
     if (mapRef.current) return;
     const m = L.map(mapContainerRef.current, {
-      center: [13.7563, 100.5018], // 
+      center: [13.7563, 100.5018], // plain default until a field gives bounds
       zoom: 13,
       zoomControl: true,
       attributionControl: true,
@@ -351,7 +351,7 @@ export function Board() {
   const cropPages = pageCount(crops.length, CROPS_PER_PAGE);
   const cropPage = Math.floor(tick / 10) % cropPages;
   const shownCrops = pageSlice(crops, cropPage, CROPS_PER_PAGE);
-  const jobsShown = data.jobs.rows.slice(0, 5); // 
+  const jobsShown = data.jobs.rows.slice(0, 5); // at 26 px+ text, five rows fit the card
 
   return (
     <div className={`board-tv${night ? " night" : ""}${disconnected ? " stale" : ""}`}

@@ -91,7 +91,7 @@ test("every blocking hold at or past its date, or with no date, needs a person",
     { id: "released", asset_name: "Hen", product_name: "E", release_date: "2026-12-01", status: "released", blocking: false, days_left: null },
   ];
   const out = overdueHolds(holds, "2026-12-23");
-  assert.deepEqual(out.map((h) => h.id), ["nodate", "past", "today"]); // 
+  assert.deepEqual(out.map((h) => h.id), ["nodate", "past", "today"]); // no end date blocks forever: first
   assert.equal(out[1].days_over, 3);
   assert.equal(out[0].days_over, null);
   assert.equal(out[2].days_over, 0);

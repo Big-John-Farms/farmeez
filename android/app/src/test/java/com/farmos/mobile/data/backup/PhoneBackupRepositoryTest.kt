@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
 class PhoneBackupRepositoryTest {
 
     private val day = TimeUnit.DAYS.toMillis(1)
-    private val t0 = 1_766_470_000_000L // 
+    private val t0 = 1_766_470_000_000L // a fixed moment; file names truncate to seconds
     private val folder: Uri = Uri.parse("content://test.docs/tree/backups")
 
     private lateinit var context: Context

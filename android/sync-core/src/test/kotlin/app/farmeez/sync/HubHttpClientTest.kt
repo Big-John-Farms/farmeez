@@ -59,6 +59,6 @@ class HubHttpClientTest {
         }
         assertNotNull(api)
         // tokenProvider is stored and called on first request; just verify it's set
-        assertEquals(0, tokenCalls) // 
+        assertEquals(0, tokenCalls) // not called yet
     }
 }

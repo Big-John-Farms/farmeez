@@ -12,7 +12,7 @@ import java.util.Locale
  */
 const val THB = "THB"
 const val CURRENCY_CODE = THB
-const val CURRENCY_SYMBOL = "\u0e3f" // 
+const val CURRENCY_SYMBOL = "\u0e3f" // ฿
 
 /** Formats a THB amount for display: ฿1,250 / ฿1,250.50 (negative: -฿1,250). */
 fun formatMoney(value: Double): String {

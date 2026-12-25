@@ -222,7 +222,7 @@ class QuickLogRecordFlowTest {
         vm.setType(ActivityType.FEED)
         vm.setAssetId(animal.id)
         vm.prefillRecordAmount(ActivityType.FEED, animal.id)
-        assertEquals("", vm.yieldKg.value) // 
+        assertEquals("", vm.yieldKg.value) // no hard-coded 5
 
         vm.save(null)
         waitFor { vm.saved.value || vm.saveFailed.value }
@@ -528,7 +528,7 @@ class QuickLogRecordFlowTest {
         vm.setAssetId(animal.id)
         vm.setYieldKg("5")
         vm.save(null)
-        vm.save(null) // 
+        vm.save(null) // ignored: one save at a time
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertEquals(1, runBlocking { db.activityDao().getAllOnce().size })
     }
@@ -541,7 +541,7 @@ class QuickLogRecordFlowTest {
         vm.setType(ActivityType.SPOILAGE)
         vm.setAssetId(inventory.id)
         vm.setAmountText("5")
-        vm.setAmountUnit("ton") // 
+        vm.setAmountUnit("ton") // not the item unit: the transaction throws
         vm.save(null)
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertTrue(vm.saveFailed.value)

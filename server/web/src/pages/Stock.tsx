@@ -57,45 +57,45 @@ const S: Record<"en" | "th", Record<string, string>> = {
     value: "Value",
   },
   th: {
-    allItems: "ทุกรายการ", allReasons: "ทุกเหตุผล", inOut: "เข้าและออก", onlyIn: "เข้าเท่านั้น", onlyOut: "ออกเท่านั้น", onlyLow: "ใกล้หมดหรือต้องนับ", // 
-    left: "เหลือหลังรายการ", history: "90 วันล่าสุด", stockHistory: "ยอดคงเหลือตามเวลา", came: "เข้า", went: "ออก", noMoves: "ไม่มีการเคลื่อนไหวในช่วงนี้", // 
-    clear: "ล้างตัวกรอง", pickHint: "แตะรายการเพื่อดูประวัติ", // 
-    adjustment: "ปรับยอด", purchase: "ซื้อเข้า", use: "ใช้ไป", harvest: "เก็บเกี่ยว", sale: "ขาย", loss: "สูญเสีย", opening: "ยอดเริ่มต้น", feeding: "ให้อาหาร", count: "นับยอด", // 
-    addMove: "เพิ่มการเคลื่อนไหววัสดุ", // 
-    addReceiptPhoto: "เพิ่มรูปใบเสร็จ", // 
-    avgCost: "ต้นทุนเฉลี่ย", // 
-    bagSize: "ขนาดกระสอบ", // 
-    cost: "ต้นทุน", // 
-    day: "วันที่", // 
-    excludedMoves: "{n} รายการเคลื่อนไหวไม่ได้นับ (หน่วย)", // 
-    expiresInDays: "เหลืออีก {n} วัน", // 
-    expiredDaysAgo: "หมดอายุแล้ว {n} วัน", // 
-    item: "รายการ", // 
-    itemName: "รายการ", // 
-    low: "ต่ำ", // 
-    lowStock: "ใกล้หมด", // 
-    minimum: "ขั้นต่ำ", // 
-    moveRemoved: "ลบการเคลื่อนไหววัสดุแล้ว", // 
-    moves: "การเคลื่อนไหววัสดุ", // 
-    needsCount: "นับรายการนี้ใหม่", // 
-    noData: "ไม่มีข้อมูล", // 
-    overdrawConfirm: "มีอยู่ {have} {unit} จะใช้ {use}? ยอดจะติดลบและถูกตั้งธงให้นับใหม่", // 
-    quantity: "ปริมาณ", // 
-    reason: "เหตุผล", // 
-    receipt: "ใบเสร็จ", // 
-    receiptPhoto: "รูปใบเสร็จ", // 
-    remove: "ลบ", // 
-    removeReceipt: "ลบรูปใบเสร็จ", // 
-    stock: "คลังวัสดุ", // 
-    stockLevels: "คงเหลือวัสดุ", // 
-    stockPlaces: "ที่เก็บวัสดุ", // 
-    stockValue: "มูลค่าวัสดุ", // 
-    totalCost: "ต้นทุนรวม", // 
-    moneyGroup: "หมวดเงิน", // 
-    alsoInMoney: "บันทึกเป็นเงินจ่ายในหน้าเงินให้ด้วย ครั้งเดียว", // 
-    uncostedCost: "{n} รายการยังไม่มีต้นทุน", // 
-    unit: "หน่วย", // 
-    value: "มูลค่า", // 
+    allItems: "ทุกรายการ", allReasons: "ทุกเหตุผล", inOut: "เข้าและออก", onlyIn: "เข้าเท่านั้น", onlyOut: "ออกเท่านั้น", onlyLow: "ใกล้หมดหรือต้องนับ", // TH-REVIEW
+    left: "เหลือหลังรายการ", history: "90 วันล่าสุด", stockHistory: "ยอดคงเหลือตามเวลา", came: "เข้า", went: "ออก", noMoves: "ไม่มีการเคลื่อนไหวในช่วงนี้", // TH-REVIEW
+    clear: "ล้างตัวกรอง", pickHint: "แตะรายการเพื่อดูประวัติ", // TH-REVIEW
+    adjustment: "ปรับยอด", purchase: "ซื้อเข้า", use: "ใช้ไป", harvest: "เก็บเกี่ยว", sale: "ขาย", loss: "สูญเสีย", opening: "ยอดเริ่มต้น", feeding: "ให้อาหาร", count: "นับยอด", // TH-REVIEW
+    addMove: "เพิ่มการเคลื่อนไหววัสดุ", // TH-REVIEW
+    addReceiptPhoto: "เพิ่มรูปใบเสร็จ", // TH-REVIEW
+    avgCost: "ต้นทุนเฉลี่ย", // TH-REVIEW
+    bagSize: "ขนาดกระสอบ", // TH-REVIEW
+    cost: "ต้นทุน", // TH-REVIEW
+    day: "วันที่", // TH-REVIEW
+    excludedMoves: "{n} รายการเคลื่อนไหวไม่ได้นับ (หน่วย)", // TH-REVIEW
+    expiresInDays: "เหลืออีก {n} วัน", // TH-REVIEW
+    expiredDaysAgo: "หมดอายุแล้ว {n} วัน", // TH-REVIEW
+    item: "รายการ", // TH-REVIEW
+    itemName: "รายการ", // TH-REVIEW
+    low: "ต่ำ", // TH-REVIEW
+    lowStock: "ใกล้หมด", // TH-REVIEW
+    minimum: "ขั้นต่ำ", // TH-REVIEW
+    moveRemoved: "ลบการเคลื่อนไหววัสดุแล้ว", // TH-REVIEW
+    moves: "การเคลื่อนไหววัสดุ", // TH-REVIEW
+    needsCount: "นับรายการนี้ใหม่", // TH-REVIEW
+    noData: "ไม่มีข้อมูล", // TH-REVIEW
+    overdrawConfirm: "มีอยู่ {have} {unit} จะใช้ {use}? ยอดจะติดลบและถูกตั้งธงให้นับใหม่", // TH-REVIEW
+    quantity: "ปริมาณ", // TH-REVIEW
+    reason: "เหตุผล", // TH-REVIEW
+    receipt: "ใบเสร็จ", // TH-REVIEW
+    receiptPhoto: "รูปใบเสร็จ", // TH-REVIEW
+    remove: "ลบ", // TH-REVIEW
+    removeReceipt: "ลบรูปใบเสร็จ", // TH-REVIEW
+    stock: "คลังวัสดุ", // TH-REVIEW
+    stockLevels: "คงเหลือวัสดุ", // TH-REVIEW
+    stockPlaces: "ที่เก็บวัสดุ", // TH-REVIEW
+    stockValue: "มูลค่าวัสดุ", // TH-REVIEW
+    totalCost: "ต้นทุนรวม", // TH-REVIEW
+    moneyGroup: "หมวดเงิน", // TH-REVIEW
+    alsoInMoney: "บันทึกเป็นเงินจ่ายในหน้าเงินให้ด้วย ครั้งเดียว", // TH-REVIEW
+    uncostedCost: "{n} รายการยังไม่มีต้นทุน", // TH-REVIEW
+    unit: "หน่วย", // TH-REVIEW
+    value: "มูลค่า", // TH-REVIEW
   },
 };
 

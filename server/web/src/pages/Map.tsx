@@ -12,7 +12,7 @@ import { useT } from "../lib/i18n";
 // farm map. Fields are polygons, items are pins, the farm is a house pin.
 // No external tile provider: see docs/DATA_SOURCES.md. The farm's own drawing
 // on the grid background is the whole page, and it works with the internet off.
-const SW_CORNER: [number, number] = [15.5, 100.5]; // 
+const SW_CORNER: [number, number] = [15.5, 100.5]; // plain default center; the farm sets its own
 
 interface FarmSettings {
   farm_lat: number | null;

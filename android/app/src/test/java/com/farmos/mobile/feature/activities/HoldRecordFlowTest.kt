@@ -323,7 +323,7 @@ class HoldRecordFlowTest {
         vm.setHoldReason("Wound")
         vm.setHoldDays("7")
         vm.setHoldSource("Product label")
-        vm.setHoldProduct("x".repeat(129)) // 
+        vm.setHoldProduct("x".repeat(129)) // too long: the Hub would refuse it
         vm.save(null)
         waitFor { vm.saveFailed.value }
         assertTrue(db.activityDao().getAllOnce().isEmpty())

@@ -51,8 +51,8 @@ class QrCodeAnalyzer(
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
-        if (hasMatched || closed) { imageProxy.close(); return } // 
-        val frame = extractFrame(imageProxy) // 
+        if (hasMatched || closed) { imageProxy.close(); return } // stop after first hit / after close
+        val frame = extractFrame(imageProxy) // copy the pixels off the proxy (cheap), then close
         imageProxy.close()
         if (frame == null) return
         try {
@@ -63,11 +63,11 @@ class QrCodeAnalyzer(
                         is Frame.Rgba -> QrDecoder.decodeArgb(frame.argb, frame.width, frame.height)
                     }
                 } catch (_: Exception) {
-                    null // 
+                    null // a bad frame is not a match; keep scanning
                 }
                 if (code != null && !hasMatched && !closed) {
                     hasMatched = true
-                    main.post { if (!closed) onQrCodeDetected(code) } // 
+                    main.post { if (!closed) onQrCodeDetected(code) } // callback stays on the UI thread
                 }
             }
         } catch (_: RejectedExecutionException) {

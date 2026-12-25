@@ -180,7 +180,7 @@ fun FarmApp() {
         ) {
             composable<Screen.Splash> {
                 LaunchedEffect(Unit) {
-                    delay(400) // 
+                    delay(400) // brief branding pause; DB-init check lands here in a later phase
                     navController.navigate(Screen.TabHost(PAGE_TODAY)) {
                         popUpTo(Screen.Splash) { inclusive = true }
                     }
