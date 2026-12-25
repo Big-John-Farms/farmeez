@@ -490,7 +490,7 @@
     <string name="backup_restore_contents">Inside: %1$d items, %2$d records. Made %3$s.</string>
     <string name="backup_restore_zero_records">This backup has 0 records. Restoring it replaces everything with an empty backup.</string>
     <string name="backup_restore_refused">This backup cannot be restored: %1$s</string>
-    <!-- G31: phone-only backup to a folder the farmer chooses (SD card, USB drive) -->
+    <!-- phone-only backup to a folder the farmer chooses (SD card, USB drive) -->
     <string name="phone_backup_section">Phone backup</string>
     <string name="phone_backup_hint">Choose a folder on this phone, an SD card or a USB drive. A new backup file is written there every week.</string>
     <string name="phone_backup_no_folder">No folder chosen</string>
@@ -564,7 +564,7 @@
         <item>piece</item>
     </string-array>
 
-    <!-- G4: Farmeez Hub pairing -->
+    <!-- Farmeez Hub pairing -->
     <string name="settings_section_hub">Farmeez Hub</string>
     <string name="hub_not_paired">Not paired</string>
     <string name="hub_connect_title">Connect to Farmeez Hub</string>
@@ -619,7 +619,7 @@
     <string name="hub_pair_scanning">Connecting to Hub…</string>
     <string name="hub_pair_saving">Pairing…</string>
 
-    <!-- G5: sync status, first-sync dialog, settings Hub details -->
+    <!-- sync status, first-sync dialog, settings Hub details -->
     <string name="hub_last_sync">Last sync: %1$s</string>
     <string name="hub_never_synced">Not synced yet</string>
     <string name="hub_waiting_count">Waiting: %1$d</string>
@@ -707,7 +707,7 @@
     <string name="workers_hub_subtitle">People, contact details, photos and pay</string>
     <string name="cash_photo_added">Bill photo added</string>
     <string name="money_worker_blocked">Money is for the farm owner or manager.</string>
-    <!-- G26: plain-word refusal sentences (the raw "code: detail" never reaches the screen) -->
+    <!-- plain-word refusal sentences (the raw "code: detail" never reaches the screen) -->
     <string name="refusal_already_done">This change was already done on the Hub.</string>
     <string name="refusal_already_resolved">This change was already resolved on the Hub.</string>
     <string name="refusal_cancelled">This change was canceled on the Hub.</string>
@@ -723,13 +723,13 @@
     <string name="refusal_conflict">The Hub kept its own version of this record.</string>
     <string name="refusal_error">The Hub could not save this record.</string>
     <string name="refusal_unknown">The Hub could not take this record.</string>
-    <!-- G22: hold and weighing sync refusal sentences -->
+    <!-- hold and weighing sync refusal sentences -->
     <string name="refusal_hold_shorter">The Hub kept the longer treatment hold date.</string>
     <string name="refusal_hold_released">This treatment hold was already released on the Hub.</string>
     <string name="refusal_asset_mismatch">This record belongs to a different item on the Hub.</string>
     <string name="refusal_day_mismatch">This record belongs to a different day on the Hub.</string>
     <string name="refusal_period_closed">This pay period is closed on the Hub. It will be sent later.</string>
-    <!-- G22: treatment holds on the phone ("do not sell until") -->
+    <!-- treatment holds on the phone ("do not sell until") -->
     <string name="hold_section_title">Do not sell until</string>
     <string name="hold_section_hint">Type the days from the medicine label. Leave it empty when the label does not say: the hold then stays "not yet".</string>
     <string name="hold_product">Medicine or product</string>
@@ -758,6 +758,8 @@
     <string name="hold_blocking_body_unknown">%1$s is under a treatment hold with no known date.</string>
     <string name="hold_blocking_question">Record this %1$s anyway?</string>
     <string name="hold_record_anyway">Record anyway</string>
+    <string name="record_saved_hold_review">Saved for the owner to check. The animal is not sold and no money was added.</string>
+    <string name="record_saved_owner_wait">Saved. It waits for the owner.</string>
     <string name="hold_output_meat">Meat</string>
     <string name="hold_output_milk">Milk</string>
     <string name="hold_output_eggs">Eggs</string>
@@ -778,7 +780,7 @@
     <string name="hold_error_not_found">This hold is no longer on the phone.</string>
     <string name="hold_error_exists">This hold was already saved with other details.</string>
 
-    <!-- G23 weighing samples (SRP A2.3) -->
+    <!-- weighing samples -->
     <string name="weigh_section_title">Weighing</string>
     <string name="weigh_section_hint">Enter how many animals you weighed and their total weight. The average is worked out for you.</string>
     <string name="weigh_animals">Number of animals</string>
@@ -806,7 +808,7 @@
     <string name="weigh_error_unit_long">The unit is too long.</string>
     <string name="weigh_error_note_long">The note is too long.</string>
     <string name="weigh_error_exists">This weighing was already saved with other numbers.</string>
-    <!-- G24: harvest and simple sale -->
+    <!-- harvest and simple sale -->
     <string name="activity_sale_quantity">Quantity sold</string>
     <string name="activity_sale_money">Money received (THB)</string>
     <string name="activity_save_sale_quantity">Enter how much you sold (more than zero).</string>
@@ -821,12 +823,12 @@
     <string name="sale_oversell_heads_body">Only %1$d animals in this group. Sell %2$d anyway?</string>
     <string name="sale_oversell_confirm">Sell anyway</string>
 
-    <!-- G32: pictures, listen, large text, screen reader -->
+    <!-- pictures, listen, large text, screen reader -->
     <string name="task_listen">Listen</string>
     <string name="photos_view">View photo</string>
     <string name="calendar_prev_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
 
-    <!-- G33: tablet two panels -->
+    <!-- tablet two panels -->
     <string name="two_pane_choose_job">Choose a job to see its details</string>
 </resources>

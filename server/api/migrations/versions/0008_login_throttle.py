@@ -1,4 +1,4 @@
-"""persistent login/pairing throttle table (T3)
+"""persistent login/pairing throttle table
 
 Revision ID: 0008_login_throttle
 Revises: 0007_user_token_version

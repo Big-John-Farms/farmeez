@@ -245,7 +245,7 @@ private fun DayCell(
                     color = if (isToday) Color.White else MaterialTheme.colorScheme.onSurface
                 )
             }
-            Row(Modifier.height(8.dp), verticalAlignment = Alignment.CenterVertically) {  // R5 fixed presentational size
+            Row(Modifier.height(8.dp), verticalAlignment = Alignment.CenterVertically) {  // 
                 if (hasTasks) DayDot(LocalFarmeezColors.current.statusWarn)
                 if (hasActivities) DayDot(LocalFarmeezColors.current.statusOk)
             }

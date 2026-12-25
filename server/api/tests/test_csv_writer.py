@@ -1,4 +1,4 @@
-"""F4 A13 build check: one CSV writer (api/app/services/csv_export.py) for all exports."""
+"""build check: one CSV writer (api/app/services/csv_export.py) for all exports."""
 
 from pathlib import Path
 

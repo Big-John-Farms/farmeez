@@ -588,7 +588,7 @@ private fun CoordField(
     onCommit: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // SRP A3.3: typed coordinates survive turning the device.
+    // typed coordinates survive turning the device.
     var text by rememberSaveable { mutableStateOf(external?.let(::formatCoord) ?: "") }
     var touched by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(external) {

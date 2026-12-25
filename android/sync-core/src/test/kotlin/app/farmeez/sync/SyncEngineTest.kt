@@ -257,7 +257,7 @@ class SyncEngineTest {
 
     @Test
     fun `a rejected op with a stored record applies it before it is failed`() {
-        // G22: the Hub refuses a hold edit and sends the stored hold back; the phone must
+        // the Hub refuses a hold edit and sends the stored hold back; the phone must
         // show the Hub's state (for example a release) even though the op fails.
         val hub = FakeHub()
         val backend = FakeBackend(hub)
@@ -283,7 +283,7 @@ class SyncEngineTest {
 
     @Test
     fun `a closed pay period does not block other records and the phone shows it is waiting`() {
-        // D55 proof 2 and 3: the pay period stays closed for the whole run.
+        // proof 2 and 3: the pay period stays closed for the whole run.
         // The refused record must not stop the rest of the outbox, the run must
         // end (no endless retry loop), and the record must stay pending so the
         // phone shows it is waiting.
@@ -323,7 +323,7 @@ class SyncEngineTest {
 
     @Test
     fun `the refused record goes in once after the period reopens, never twice`() {
-        // D55 proof 1: run 1 with the period closed leaves the record pending;
+        // proof 1: run 1 with the period closed leaves the record pending;
         // run 2 after the period reopens stores it exactly once; run 3 does not
         // push it again.
         val hub = FakeHub()
@@ -363,7 +363,7 @@ class SyncEngineTest {
 
     @Test
     fun `pay-period rejection is retried and applied after the period reopens`() {
-        // Muse finding pay-services-sync_entities: a phone change refused in a
+        // pay-services-sync_entities: a phone change refused in a
         // closed pay period is transient - it stays pending and is pushed
         // again; once the period reopens the Hub applies it (never "duplicate").
         val hub = FakeHub()
@@ -486,7 +486,7 @@ class SyncEngineTest {
         assertEquals("cursor_ahead", status.lastError)
         assertEquals(listOf("epoch-1"), backend.epochChanges)
         assertEquals(0L, backend.cursorValue)
-        assertEquals(0, hub.pullCalls - 1) // the failed pull was counted; no second pull happened
+        assertEquals(0, hub.pullCalls - 1) // 
     }
 
     @Test

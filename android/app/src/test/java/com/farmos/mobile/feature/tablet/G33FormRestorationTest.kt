@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * SRP A3.3: Compose rememberSaveable state survives recreation (StateRestorationTester),
+ * Compose rememberSaveable state survives recreation (StateRestorationTester),
  * which is the Compose-level equivalent of turning the device. No emulator or Pixel tablet
  * was used; a real rotation run still needs a device/emulator.
  */

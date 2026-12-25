@@ -216,7 +216,7 @@ class BackupRepository @Inject constructor(
             // Validate and rewrite paths in the extracted DB BEFORE anything live is destroyed
             val extractedDb = File(tmpDir, "database.db")
             checkDatabaseIntegrity(extractedDb)
-            // A valid but foreign or newer database must not replace live data (B2.9-r).
+            // A valid but foreign or newer database must not replace live data.
             readBackupDatabase(extractedDb)
             rewriteRestoredPaths(extractedDb)
 
@@ -333,7 +333,7 @@ class BackupRepository @Inject constructor(
                     db.execSQL("UPDATE `$table` SET rev = NULL")
                 }
             }
-            // G23 weighing samples share the row store; clear only their revs so a restored
+            // weighing samples share the row store; clear only their revs so a restored
             // farm offers them through the first-sync dialog like every other record.
             if (hasTable(db, "ext_rows") && hasColumn(db, "ext_rows", "rev")) {
                 db.execSQL("UPDATE ext_rows SET rev = NULL WHERE entity = ?", arrayOf("weigh_sample"))
@@ -369,7 +369,7 @@ class BackupRepository @Inject constructor(
     }
 
     private fun checkSchemaCompatible(settingsText: String?) {
-        if (settingsText.isNullOrBlank()) return // legacy backups predate the marker — allow
+        if (settingsText.isNullOrBlank()) return // 
         val recorded = JSONObject(settingsText).optInt(KEY_SCHEMA_VERSION, -1)
         if (recorded > CURRENT_SCHEMA_VERSION) {
             throw IllegalStateException(
@@ -507,6 +507,6 @@ class BackupRepository @Inject constructor(
     private companion object {
         const val MAX_BACKUPS = 5
         const val KEY_SCHEMA_VERSION = "schemaVersion"
-        const val CURRENT_SCHEMA_VERSION = FARM_DATABASE_VERSION // single source: FarmDatabase version
+        const val CURRENT_SCHEMA_VERSION = FARM_DATABASE_VERSION // 
     }
 }

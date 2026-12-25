@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G26 proof: a failed outbox op with lastError "code: detail" is surfaced in the failed
+ * proof: a failed outbox op with lastError "code: detail" is surfaced in the failed
  * list with the parsed refusal code (never the raw error), and "Try again"
  * (retryFailed) puts that op back to PENDING with lastError cleared.
  */

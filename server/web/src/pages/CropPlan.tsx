@@ -1,4 +1,4 @@
-// Crop plan page (W21). Three steps: what and where, jobs with day numbers,
+// Crop plan page. Three steps: what and where, jobs with day numbers,
 // look at the dates and confirm. The Hub dates the jobs; this page only shows
 // what the preview answers, so the dates on screen and in the plan are one rule.
 import { useMemo, useState } from "react";

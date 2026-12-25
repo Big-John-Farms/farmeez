@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
-/** Wire shape shared with the Hub's weigh_sample sync entity (H15/H23). */
+/** Wire shape shared with the Hub's weigh_sample sync entity. */
 object WeighWire {
     const val ENTITY = "weigh_sample"
 

@@ -47,7 +47,7 @@ class WeatherRepository @Inject constructor(
      */
     suspend fun fetch(latitude: Double, longitude: Double): WeatherSnapshot? =
         withContext(Dispatchers.IO) {
-            // D19 demo farm: offline by design, so never touch the Hub from here.
+            // demo farm: offline by design, so never touch the Hub from here.
             if (prefsRepository.prefs.first().demoMode) return@withContext cached()
             val api = pairingRepository.storedHubApi() ?: return@withContext cached()
             runCatching {

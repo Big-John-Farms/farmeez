@@ -8,7 +8,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import timber.log.Timber
 
-// A2.7 (G31) — the weekly folder backup. Scheduled every 7 days with KEEP (NotificationScheduler);
+// the weekly folder backup. Scheduled every 7 days with KEEP (NotificationScheduler);
 // it writes a file only when the newest one in the farmer's folder is a week old, so a re-run or a
 // restored phone never stacks files. A missing folder is not a retry: the 7-day reminder in
 // NotificationCheckWorker tells the farmer instead.

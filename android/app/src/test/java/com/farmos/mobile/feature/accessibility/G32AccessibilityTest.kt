@@ -43,7 +43,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * G32 (SRP A3.2, A3.4): a picture for every work type, Listen on jobs,
+ * a picture for every work type, Listen on jobs,
  * labels on every button, and 200% text that grows instead of clipping.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -169,7 +169,7 @@ class G32AccessibilityTest {
     }
 }
 
-/** G32 source rule: every icon button in core screens has a spoken label. */
+/** source rule: every icon button in core screens has a spoken label. */
 class G32ButtonLabelSourceTest {
 
     private fun kotlinFiles(): List<File> {

@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * G26 proof: the failed-uploads list shows each refusal as a plain sentence with exactly
+ * proof: the failed-uploads list shows each refusal as a plain sentence with exactly
  * one "Try again" button, and the raw "code: detail" error never reaches the screen.
  */
 @RunWith(RobolectricTestRunner::class)

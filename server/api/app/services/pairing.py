@@ -11,8 +11,9 @@ from pathlib import Path
 
 import segno
 
+from ..auth import can_manage_user
 from ..config import get_settings
-from ..extensions import hooks, pairing_allowed
+from ..extensions import pairing_allowed
 
 CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"  # Crockford base32, no I L O U
 CODE_LENGTH = 8
@@ -35,17 +36,7 @@ def can_issue_code_for(issuer, target) -> bool:
         return False
     if not pairing_allowed(target, "pair"):
         return False
-    if getattr(issuer, "role", None) == "owner":
-        return True
-    if not hooks.can_manage(getattr(issuer, "role", None)):
-        return False
-    issuer_id = getattr(issuer, "id", None)
-    target_id = getattr(target, "id", None)
-    if issuer_id is not None and target_id is not None and str(issuer_id) == str(target_id):
-        return True
-    if getattr(target, "role", None) == "owner" or hooks.can_manage(getattr(target, "role", None)):
-        return False
-    return True
+    return can_manage_user(issuer, getattr(target, "role", None), getattr(target, "id", None))
 
 
 def normalize_code(code: str) -> str:

@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G38: core-model tests for ThaiFarmUnitConverter (3 call sites, no core-model test yet).
+ * core-model tests for ThaiFarmUnitConverter (3 call sites, no core-model test yet).
  * Thai land-area and rice-weight conversions, pure math with hand-worked sums.
  */
 class ThaiFarmUnitConverterTest {
@@ -47,9 +47,9 @@ class ThaiFarmUnitConverterTest {
     // tangKg round trip: 7 tang * 14 kg/tang = 98 kg; 98 / 14 = 7 tang
     @Test
     fun tangKg_roundTrips() {
-        val kg = ThaiFarmUnitConverter.paddyRiceTangToKg(7.0, kgPerTang = 14.0) // 7 * 14 = 98
+        val kg = ThaiFarmUnitConverter.paddyRiceTangToKg(7.0, kgPerTang = 14.0) // 
         assertEquals(98.0, kg, 1e-9)
-        assertEquals(7.0, ThaiFarmUnitConverter.kgToPaddyRiceTang(kg, kgPerTang = 14.0), 1e-9) // 98 / 14 = 7
+        assertEquals(7.0, ThaiFarmUnitConverter.kgToPaddyRiceTang(kg, kgPerTang = 14.0), 1e-9) // 
     }
 
     // areaToSqm: 1 rai = 1600, 1 ngan = 400, 1 sqwa = 4, sqm passthrough
@@ -84,7 +84,7 @@ class ThaiFarmUnitConverterTest {
     @Test
     fun conversionConstants_areStandard() {
         assertTrue(ThaiFarmUnitConverter.SQM_PER_RAI > ThaiFarmUnitConverter.SQM_PER_NGAN)
-        assertEquals(4.0, ThaiFarmUnitConverter.SQM_PER_RAI / ThaiFarmUnitConverter.SQM_PER_NGAN, 1e-9) // 1600/400 = 4
+        assertEquals(4.0, ThaiFarmUnitConverter.SQM_PER_RAI / ThaiFarmUnitConverter.SQM_PER_NGAN, 1e-9) // 
         assertEquals(4.0, ThaiFarmUnitConverter.SQM_PER_SQWA, 1e-9)
     }
 }

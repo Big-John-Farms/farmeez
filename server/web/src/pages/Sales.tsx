@@ -1,4 +1,4 @@
-// Harvest credits and simple sales (M5.1/I16): a manager-only page.
+// Harvest credits and simple sales: a manager-only page.
 // A harvest credit is the produce a sale draws from. A sale is money received
 // and shows on the money page. An extension may add columns and cards.
 import { Fragment, useState } from "react";
@@ -16,7 +16,7 @@ import { HelpButton } from "../ui/HelpButton";
 
 const SHARED: Record<"en" | "th", Record<string, string>> = {
   en: { receipt: "Receipt", receiptPhoto: "Receipt photo", addReceiptPhoto: "Add receipt photo", removeReceipt: "Remove receipt" },
-  th: { receipt: "ใบเสร็จ", receiptPhoto: "รูปใบเสร็จ", addReceiptPhoto: "เพิ่มรูปใบเสร็จ", removeReceipt: "ลบรูปใบเสร็จ" }, // TH-REVIEW
+  th: { receipt: "ใบเสร็จ", receiptPhoto: "รูปใบเสร็จ", addReceiptPhoto: "เพิ่มรูปใบเสร็จ", removeReceipt: "ลบรูปใบเสร็จ" }, // 
 };
 
 interface Harvest {
@@ -70,42 +70,42 @@ const S: Record<"en" | "th", Record<string, string>> = {
     toolsHint: "Both pages work on this device only. Nothing is uploaded or posted.",
   },
   th: {
-    salesTitle: "ขายและเก็บเกี่ยว", // TH-REVIEW
-    harvests: "ผลผลิตที่เก็บเกี่ยว", // TH-REVIEW
-    harvestCredits: "รายการเก็บเกี่ยว", // TH-REVIEW
-    addHarvest: "เพิ่มผลผลิตที่เก็บเกี่ยว", // TH-REVIEW
-    addSale: "เพิ่มการขาย", // TH-REVIEW
-    details: "รายละเอียด", // TH-REVIEW
-    product: "สินค้า", // TH-REVIEW
-    item: "รายการ", // TH-REVIEW
-    remaining: "คงเหลือ", // TH-REVIEW
-    soldOfQuantity: "ขายแล้ว / ทั้งหมด", // TH-REVIEW
-    customer: "ลูกค้า", // TH-REVIEW
-    quantity: "ปริมาณ", // TH-REVIEW
-    unit: "หน่วย", // TH-REVIEW
-    unitPrice: "ราคาต่อหน่วย", // TH-REVIEW
-    total: "ยอดรวม", // TH-REVIEW
-    salesTotal: "ยอดขายรวม", // TH-REVIEW
-    actions: "การกระทำ", // TH-REVIEW
-    day: "วันที่", // TH-REVIEW
-    note: "หมายเหตุ", // TH-REVIEW
-    category: "หมวดเงิน", // TH-REVIEW
-    receipt: "เลขที่ใบเสร็จ", // TH-REVIEW
-    receiptPdf: "ใบเสร็จ PDF", // TH-REVIEW
-    harvestSource: "ผลผลิตที่ขาย", // TH-REVIEW
-    held: "เว้นระยะยา", // TH-REVIEW
-    notSellable: "ขายไม่ได้", // TH-REVIEW
-    disposition: "ผลผลิตนี้เป็นอย่างไรต่อ?", // TH-REVIEW
-    discard: "ทิ้ง", // TH-REVIEW
-    keepApart: "แยกเก็บไว้", // TH-REVIEW
-    dispositionNote: "หมายเหตุ (ไปที่ไหนหรือเพราะอะไร)", // TH-REVIEW
-    dispositionConfirm: "ยืนยันการตัดสินใจนี้? จะแก้ไขภายหลังไม่ได้", // TH-REVIEW
-    noPermission: "หน้านี้สำหรับเจ้าของหรือผู้จัดการเท่านั้น", // TH-REVIEW
-    noData: "ไม่มีข้อมูล", // TH-REVIEW
-    toolsTitle: "เครื่องมือออฟไลน์", // TH-REVIEW
-    supportChecklist: "รายการตรวจสอบการขอทุน", // TH-REVIEW
-    shareCard: "การ์ดแชร์", // TH-REVIEW
-    toolsHint: "ทั้งสองหน้าทำงานบนเครื่องนี้เท่านั้น ไม่มีการอัปโหลดหรือโพสต์", // TH-REVIEW
+    salesTitle: "ขายและเก็บเกี่ยว", // 
+    harvests: "ผลผลิตที่เก็บเกี่ยว", // 
+    harvestCredits: "รายการเก็บเกี่ยว", // 
+    addHarvest: "เพิ่มผลผลิตที่เก็บเกี่ยว", // 
+    addSale: "เพิ่มการขาย", // 
+    details: "รายละเอียด", // 
+    product: "สินค้า", // 
+    item: "รายการ", // 
+    remaining: "คงเหลือ", // 
+    soldOfQuantity: "ขายแล้ว / ทั้งหมด", // 
+    customer: "ลูกค้า", // 
+    quantity: "ปริมาณ", // 
+    unit: "หน่วย", // 
+    unitPrice: "ราคาต่อหน่วย", // 
+    total: "ยอดรวม", // 
+    salesTotal: "ยอดขายรวม", // 
+    actions: "การกระทำ", // 
+    day: "วันที่", // 
+    note: "หมายเหตุ", // 
+    category: "หมวดเงิน", // 
+    receipt: "เลขที่ใบเสร็จ", // 
+    receiptPdf: "ใบเสร็จ PDF", // 
+    harvestSource: "ผลผลิตที่ขาย", // 
+    held: "เว้นระยะยา", // 
+    notSellable: "ขายไม่ได้", // 
+    disposition: "ผลผลิตนี้เป็นอย่างไรต่อ?", // 
+    discard: "ทิ้ง", // 
+    keepApart: "แยกเก็บไว้", // 
+    dispositionNote: "หมายเหตุ (ไปที่ไหนหรือเพราะอะไร)", // 
+    dispositionConfirm: "ยืนยันการตัดสินใจนี้? จะแก้ไขภายหลังไม่ได้", // 
+    noPermission: "หน้านี้สำหรับเจ้าของหรือผู้จัดการเท่านั้น", // 
+    noData: "ไม่มีข้อมูล", // 
+    toolsTitle: "เครื่องมือออฟไลน์", // 
+    supportChecklist: "รายการตรวจสอบการขอทุน", // 
+    shareCard: "การ์ดแชร์", // 
+    toolsHint: "ทั้งสองหน้าทำงานบนเครื่องนี้เท่านั้น ไม่มีการอัปโหลดหรือโพสต์", // 
   },
 };
 
@@ -236,10 +236,10 @@ function SalesAdmin() {
 
   const [dispositionBusy, setDispositionBusy] = useState<string>();
   const markDisposition = async (h: Harvest, disposition: "discarded" | "kept_apart") => {
-    if (dispositionBusy) return; // one decision at a time; a second press is ignored
+    if (dispositionBusy) return; // 
     if (!window.confirm(t.dispositionConfirm)) return;
     const note = window.prompt(t.dispositionNote, "");
-    if (note === null) return; // Cancel on the note box saves nothing
+    if (note === null) return; // 
     setDispositionBusy(h.id);
     setErr(undefined);
     try {

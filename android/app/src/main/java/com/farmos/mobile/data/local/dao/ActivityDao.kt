@@ -53,7 +53,7 @@ interface ActivityDao {
     @Query("SELECT * FROM activities WHERE id = :id LIMIT 1")
     suspend fun getByIdOnce(id: String): ActivityEntity?
 
-    // B6: undo immediately after recording removes the row and its child rows.
+    // undo immediately after recording removes the row and its child rows.
     @Query("DELETE FROM activities WHERE id = :id")
     suspend fun deleteById(id: String)
 

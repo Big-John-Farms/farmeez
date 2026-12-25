@@ -22,6 +22,7 @@ export const LazyItems = lazy(() => import("./pages/Items").then((m) => ({ defau
 export const LazyCodeRedirect = lazy(() => import("./pages/Items").then((m) => ({ default: m.CodeRedirect })));
 export const LazyItemNew = lazy(() => import("./pages/Items").then((m) => ({ default: m.ItemNew })));
 export const LazyItemDetail = lazy(() => import("./pages/ItemDetail").then((m) => ({ default: m.ItemDetail })));
+export const LazyPleaseCheck = lazy(() => import("./pages/PleaseCheck").then((m) => ({ default: m.PleaseCheckPage })));
 export const LazyHolds = lazy(() => import("./pages/Holds").then((m) => ({ default: m.HoldsPage })));
 export const LazyStock = lazy(() => import("./pages/Stock").then((m) => ({ default: m.StockPage })));
 export const LazySales = lazy(() => import("./pages/Sales").then((m) => ({ default: m.SalesPage })));

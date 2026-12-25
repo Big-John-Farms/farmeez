@@ -1,4 +1,4 @@
-"""H21: one simple crop plan, its dated jobs and its one-at-a-time rule.
+"""one simple crop plan, its dated jobs and its one-at-a-time rule.
 
 The farmer types the days; the Hub only turns day numbers into dates. Every
 dated job is an ordinary pending task, so phones get it through normal sync.

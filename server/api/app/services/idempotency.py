@@ -1,4 +1,4 @@
-"""Sender-made ids for retry-safe records (B2.2/C2).
+"""Sender-made ids for retry-safe records.
 
 A phone or web form makes the record id once, before sending. A retry (lost
 acknowledgment, double click) carries the same id: the Hub returns the first

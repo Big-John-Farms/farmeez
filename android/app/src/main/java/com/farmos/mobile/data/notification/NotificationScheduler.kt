@@ -35,7 +35,7 @@ object NotificationScheduler {
                 .build()
         )
 
-        // A2.7 (G31) — weekly file in the farmer's chosen folder. KEEP keeps one chain; the
+        // weekly file in the farmer's chosen folder. KEEP keeps one chain; the
         // worker itself skips a week when the newest file is younger than 7 days.
         workManager.enqueueUniquePeriodicWork(
             BackupFolderWorker.WORK_NAME,
@@ -43,7 +43,7 @@ object NotificationScheduler {
             PeriodicWorkRequestBuilder<BackupFolderWorker>(7, TimeUnit.DAYS).build()
         )
 
-        // M2.5 — reminders and the morning summary are core features. Work names match
+        // reminders and the morning summary are core features. Work names match
         // the long-standing installed names so upgrades keep their scheduled chains.
         workManager.enqueueUniquePeriodicWork(
             CHECK_WORK,

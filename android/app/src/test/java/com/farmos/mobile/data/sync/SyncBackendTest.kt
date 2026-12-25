@@ -227,7 +227,7 @@ class SyncBackendTest {
         db.syncKvDao().put(SyncKvEntity(PairingRepository.KEY_FIRST_SYNC_PROMPT, "1"))
         firstSync.uploadAll()
         val ops = db.syncOutboxDao().getAll()
-        assertEquals(listOf("upsert"), ops.map { it.action }) // live rows come back, deletions do not
+        assertEquals(listOf("upsert"), ops.map { it.action }) // 
         assertTrue(ops.none { it.entityId == "gone" })
     }
 

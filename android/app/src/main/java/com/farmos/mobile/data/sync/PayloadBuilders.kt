@@ -170,7 +170,7 @@ object PayloadBuilders {
         put("assignedWorkerId", str(task.assignedWorkerId))
         put("assigneeUserId", str(task.assigneeUserId))
         // Hub tasks require a date: a local task without one sends the local date of the op;
-        // G5 applies the Hub's returned record (record.dueDate) back to the local row.
+        // applies the Hub's returned record (record.dueDate) back to the local row.
         put("dueDate", JsonPrimitive(task.dueDate ?: localTodayStartMillis()))
         put("reminderDate", long(task.reminderDate))
         put("completedAt", long(task.completedAt))
@@ -183,7 +183,7 @@ object PayloadBuilders {
         put("log_id", str(photo.activityId))
     }
 
-    /** H15/G22 treatment_hold payload (camelCase wire fields; never rev/releasedAt). */
+    /** treatment_hold payload (camelCase wire fields; never rev/releasedAt). */
     fun treatmentHold(hold: TreatmentHoldEntity): JsonObject = buildJsonObject {
         put("id", hold.id)
         put("assetId", hold.assetId)
@@ -196,7 +196,7 @@ object PayloadBuilders {
         put("note", str(hold.note))
     }
 
-    /** H15/G23 weigh_sample payload (camelCase wire fields; 3-decimal weights; never rev). */
+    /** weigh_sample payload (camelCase wire fields; 3-decimal weights; never rev). */
     fun weighSample(sample: WeighSample): JsonObject = buildJsonObject {
         put("id", sample.id)
         put("assetId", sample.assetId)

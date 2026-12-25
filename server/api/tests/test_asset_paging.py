@@ -1,4 +1,4 @@
-"""W29-BF: asset paging covers farms with more than 1000 items and is stable."""
+"""asset paging covers farms with more than 1000 items and is stable."""
 
 import uuid
 

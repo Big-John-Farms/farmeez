@@ -1,6 +1,7 @@
 package com.farmos.mobile.data.holds
 
 import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
+import com.farmos.mobile.feature.holds.FarmDay
 import com.farmos.mobile.feature.holds.HoldRules
 import com.farmos.mobile.feature.holds.HubHoldRow
 import java.time.LocalDate
@@ -19,7 +20,7 @@ data class HoldGate(
 object HoldGateRules {
 
     /**
-     * G22: a sale, harvest or slaughter is warned while any unreleased hold exists for the
+     * a sale, harvest or slaughter is warned while any unreleased hold exists for the
      * item. A hold with no release date blocks too: the date is unknown, not past.
      */
     fun gate(holds: List<TreatmentHoldEntity>): HoldGate? {
@@ -52,9 +53,9 @@ object HoldGateRules {
         )
     }
 
-    /** ISO day of a Hub/phone millis timestamp, for comparing activity days to release dates. */
-    fun dayOf(epochMillis: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String =
-        java.time.Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate().toString()
+    /** ISO day of a Hub/phone millis timestamp on the farm's calendar day. */
+    fun dayOf(epochMillis: Long, zone: java.time.ZoneId = FarmDay.zone): String =
+        FarmDay.dayOf(epochMillis, zone)
 
     fun isOnOrAfterRelease(dayIso: String, releaseDateIso: String?): Boolean {
         val day = parse(dayIso) ?: return false

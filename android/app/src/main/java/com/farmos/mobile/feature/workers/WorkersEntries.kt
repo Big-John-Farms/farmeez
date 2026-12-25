@@ -50,7 +50,7 @@ object WorkersNavEntry : NavEntry {
 
     @Composable
     override fun Content(onNavigate: (String) -> Unit, onBack: () -> Unit) {
-        // SRP A3.3: keep the open editor (and its typing) when the device is turned.
+        // keep the open editor (and its typing) when the device is turned.
         var showEditor by rememberSaveable { mutableStateOf(false) }
         var editingId by rememberSaveable { mutableStateOf<String?>(null) }
         var showLink by rememberSaveable { mutableStateOf(false) }

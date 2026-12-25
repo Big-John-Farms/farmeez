@@ -1,7 +1,7 @@
-"""Create or remove a small example farm with sample data (W28b first run).
+"""Create or remove a small example farm with sample data (first run).
 
 Assets and jobs carry ``details.example = EXAMPLE_TAG``; the four areas have no
-details column, so they are labeled by their "Example ..." names and tagged in
+details column, so they are labeled by their "Example..." names and tagged in
 their notes. Every sample record therefore shows "Example" in the UI and can be
 removed again by one button without touching real records. Removal is a soft
 delete (``deleted_at``), the same as every other Hub delete.

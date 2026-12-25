@@ -4,9 +4,9 @@ import androidx.annotation.StringRes
 import com.farmos.mobile.R
 
 /**
- * G26: the refusal codes the Hub sync service (services/sync.py in the Hub repo) sends as a
+ * the refusal codes the Hub sync service (services/sync.py in the Hub repo) sends as a
  * rejected op or a result error, plus the plain-word sentence shown in the phone's failed
- * list. The raw "code: detail" lastError must never reach the screen (SRP A2.6).
+ * list. The raw "code: detail" lastError must never reach the screen.
  *
  * Read from the Hub source on 2026-12-23: the SyncReject(...) codes in services/sync.py plus
  * the {"code": ...} error payloads (code_reassigned, conflict, error).
@@ -17,7 +17,7 @@ object HubRefusal {
         "already_done", "already_resolved", "cancelled", "deleted", "forbidden",
         "invalid_data", "invalid_op", "not_found", "unknown_action", "unknown_entity",
         "unknown_ref", "code_reassigned", "conflict", "error",
-        // H15/G22 hold and weighing sync refusals.
+        // hold and weighing sync refusals.
         "hold_shorter", "hold_released", "asset_mismatch", "day_mismatch", "period_closed"
     )
 

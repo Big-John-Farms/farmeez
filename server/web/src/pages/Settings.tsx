@@ -31,6 +31,7 @@ type Settings = {
   care_card_enabled: boolean;
   tree_finder_enabled: boolean;
   last_backup?: { at: string; ok: boolean; file?: string; error?: string } | null;
+  extension_upgrade_failed?: boolean;
 };
 
 export function SettingsPage() {
@@ -41,6 +42,7 @@ export function SettingsPage() {
     <section>
       <PageHeader title={s.settings} actions={<HelpButton job="hub-died" />} />
       <OpenConflicts />
+      {isManager(user) && <UpgradeNotice />}
       {isManager(user) && <PeopleAdmin inSettings />}
       {isManager(user) && <Areas />}
       {owner ? <FarmAndBackups /> : isManager(user) && <Card title={s.data}><Downloads /></Card>}
@@ -49,6 +51,14 @@ export function SettingsPage() {
       <Colors />
     </section>
   );
+}
+
+/** Shown to owner and manager when an add-on could not finish its database upgrade. */
+function UpgradeNotice() {
+  const { s } = useT();
+  const { data } = useLoad(() => api<{ extension_upgrade_failed?: boolean }>("/api/settings"), [], []);
+  if (!data?.extension_upgrade_failed) return null;
+  return <p className="error" role="alert">{s.extensionUpgradeFailed}</p>;
 }
 
 /** Shown only when two people changed the same record and somebody has to choose. */
@@ -261,7 +271,7 @@ function ExampleFarm() {
   );
 }
 
-/** Manager and owner shortcut to the H41 per-sensor logins on the Sensors page. */
+/** Manager and owner shortcut to the per-sensor logins on the Sensors page. */
 function SensorLoginsCard() {
   const { s } = useT();
   return (

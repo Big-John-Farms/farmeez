@@ -658,7 +658,7 @@ export function pictureKey(item: PictureItem): string {
 export function ItemPicture({ item, size = 96, className = "", rounded = true }: { item: PictureItem; size?: number | string; className?: string; rounded?: boolean }) {
   const style = { width: size, height: size, borderRadius: rounded ? "16%" : 0 };
   const cls = `item-pic ${className}`.trim();
-  const [missing, setMissing] = useState(""); // a photo that cannot be shown gives way to the drawing
+  const [missing, setMissing] = useState(""); // 
   if (item.photo_id && item.photo_id !== missing) {
     return (
       <span className={cls} style={style} role="img" aria-label={itemName({ name: item.name, name_th: item.name_th ?? null }, "en")}>

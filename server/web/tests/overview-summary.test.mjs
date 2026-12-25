@@ -1,4 +1,4 @@
-// A8/A9: Overview totals come from the database summary endpoint, not the
+// Overview totals come from the database summary endpoint, not the
 // capped task and asset lists. Static checks on the page source and the test
 // script wiring.
 import { test } from "node:test";
@@ -61,13 +61,13 @@ test("package.json test script runs this file", () => {
   assert.ok(pkg.scripts.test.includes("tests/overview-summary.test.mjs"), "test script includes overview-summary.test.mjs");
 });
 
-// W22: the needs order and the honest-number rules, tested on the pure helper.
+// the needs order and the honest-number rules, tested on the pure helper.
 import {
   NEED_ORDER, daysBetween, nextHarvest, overdueHolds, sortNeeds, stalePhones,
 } from "../src/lib/overviewNeeds.ts";
 
 test("needs are ranked in the owner's order", () => {
-  assert.deepEqual(NEED_ORDER, ["alarm", "hold", "expiry", "lowStock", "lateJob", "phone", "backup"]);
+  assert.deepEqual(NEED_ORDER, ["alarm", "hold", "review", "expiry", "lowStock", "lateJob", "phone", "backup"]);
   const rows = [
     { kind: "backup", id: 1 }, { kind: "lateJob", id: 2 }, { kind: "alarm", id: 3 },
     { kind: "lowStock", id: 4 }, { kind: "hold", id: 5 }, { kind: "expiry", id: 6 },
@@ -91,7 +91,7 @@ test("every blocking hold at or past its date, or with no date, needs a person",
     { id: "released", asset_name: "Hen", product_name: "E", release_date: "2026-12-01", status: "released", blocking: false, days_left: null },
   ];
   const out = overdueHolds(holds, "2026-12-23");
-  assert.deepEqual(out.map((h) => h.id), ["nodate", "past", "today"]); // no end date blocks forever: first
+  assert.deepEqual(out.map((h) => h.id), ["nodate", "past", "today"]); // 
   assert.equal(out[1].days_over, 3);
   assert.equal(out[0].days_over, null);
   assert.equal(out[2].days_over, 0);
@@ -134,7 +134,7 @@ test("Overview asks the helper for the order and shows every need it counts", ()
   assert.ok(!overview.includes("needs.slice(0, 6)"), "no silent six-row cap");
 });
 
-// W22: holds and phones are critical checks; a failed holds request must not
+// holds and phones are critical checks; a failed holds request must not
 // show "All good" or zero needs.
 test("holds and phones are in the critical check list", () => {
   const critical = sliceBetween(overview, "const critical = [", "];");

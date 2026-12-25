@@ -551,7 +551,7 @@ async def test_insight_skips_unassigned_and_cash_count_and_caps_at_two(client, o
 
 
 async def test_forecast_shows_midweek_low_point(client, owner):
-    """N2: end-of-window balance can be positive while a mid-week deficit needs cash."""
+    """end-of-window balance can be positive while a mid-week deficit needs cash."""
     await _set_opening(client, owner, "1000")
     today = local_today()
     # Monday opening 1000; Wednesday out 1200; Saturday in 1200 -> 7d ends +1000 but midweek -200.

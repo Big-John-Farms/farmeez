@@ -1,4 +1,4 @@
-"""Safety basics: adopt or create holds, weighing, stock, harvest and sales (B1.1/S1)
+"""Safety basics: adopt or create holds, weighing, stock, harvest and sales
 
 These tables were made by an extension (ext0004, ext0012-ext0019). Core now
 owns them, so every Hub has them and an existing Hub keeps its rows exactly once.

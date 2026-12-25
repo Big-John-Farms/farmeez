@@ -1,4 +1,4 @@
-// C4: offline farm sketch, selected pin, and the plant row/tree plot finder.
+// offline farm sketch, selected pin, and the plant row/tree plot finder.
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { fetchAllAssets, type Area, type Asset } from "../lib/api";

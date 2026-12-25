@@ -29,6 +29,7 @@ import com.farmos.mobile.feature.activities.QuickLogViewModel
 import com.farmos.mobile.feature.activities.compatibleAssetsFor
 import com.farmos.mobile.feature.activities.defaultAssetIdFor
 import com.farmos.mobile.feature.activities.recordAmountSpec
+import com.farmos.mobile.feature.holds.FarmDay
 import com.farmos.mobile.feature.holds.HoldRecordSection
 import com.farmos.mobile.feature.holds.HoldWarningDialog
 import com.farmos.mobile.feature.weigh.WeighRecordSection
@@ -48,7 +49,6 @@ import com.farmos.mobile.ui.theme.LocalFarmeezColors
 import com.farmos.mobile.utils.AppDateFormats
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.Locale
 
 /**
@@ -63,6 +63,7 @@ fun DesignRecordAmountScreen(
     activityType: ActivityType?,
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    onSavedNotice: (Int?) -> Unit = { onSaved() },
     onAddPhoto: () -> Unit
 ) {
     val c = LocalFarmeezColors.current
@@ -80,7 +81,7 @@ fun DesignRecordAmountScreen(
     val saved by viewModel.saved.collectAsState()
     val saveFailed by viewModel.saveFailed.collectAsState()
     val saveErrorRes by viewModel.saveErrorRes.collectAsState()
-    // G22 holds
+    // holds
     val holdProduct by viewModel.holdProduct.collectAsState()
     val holdReason by viewModel.holdReason.collectAsState()
     val holdOutput by viewModel.holdOutput.collectAsState()
@@ -90,7 +91,7 @@ fun DesignRecordAmountScreen(
     val holdExisting by viewModel.holdExisting.collectAsState()
     val holdWarning by viewModel.holdWarning.collectAsState()
     val holdErrorRes by viewModel.holdErrorRes.collectAsState()
-    // G23 weigh sample
+    // weigh sample
     val weighCount by viewModel.weighCount.collectAsState()
     val weighTotal by viewModel.weighTotal.collectAsState()
     val weighUnit by viewModel.weighUnit.collectAsState()
@@ -108,7 +109,7 @@ fun DesignRecordAmountScreen(
     val activeType = type ?: activityType
     val compatibleAssets = remember(activeType, assets) { compatibleAssetsFor(activeType, assets) }
 
-    // B3: pick only a fitting, unambiguous default; multiple choices stay unselected.
+    // pick only a fitting, unambiguous default; multiple choices stay unselected.
     LaunchedEffect(activeType, assets, assetId) {
         if (activeType != null) {
             val currentOk = assetId != null && compatibleAssets.any { it.id == assetId }
@@ -119,15 +120,16 @@ fun DesignRecordAmountScreen(
         }
     }
 
-    // B1/B2: physical unit per type and last amount for this type + place (or blank = 0).
+    // physical unit per type and last amount for this type + place (or blank = 0).
     LaunchedEffect(activeType, assetId) {
         viewModel.prefillRecordAmount(activeType, assetId)
     }
 
     LaunchedEffect(saved) {
         if (saved) {
+            val notice = viewModel.saveNoticeRes.value
             viewModel.consumeSaved()
-            onSaved()
+            onSavedNotice(notice)
         }
     }
 
@@ -136,9 +138,9 @@ fun DesignRecordAmountScreen(
     val asset = assets.firstOrNull { it.id == assetId }
     val dateFormatter = remember { AppDateFormats.of("d MMM yyyy") }
     val dateLabel = remember(date) {
-        Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate().format(dateFormatter)
+        Instant.ofEpochMilli(date).atZone(FarmDay.zone).toLocalDate().format(dateFormatter)
     }
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { FarmDay.zone }
     val todayStart = remember { LocalDate.now(zone).atStartOfDay(zone).toInstant().toEpochMilli() }
     val yesterdayStart = remember { LocalDate.now(zone).minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() }
     val treatedOnIso = remember(date) {
@@ -165,8 +167,8 @@ fun DesignRecordAmountScreen(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
-            // B1: hide the stepper for work types with no amount (check, fix, note, plant).
-            // G23: Weight uses the sample section (animals + total -> average, growth line).
+            // hide the stepper for work types with no amount (check, fix, note, plant).
+            // Weight uses the sample section (animals + total -> average, growth line).
             if (spec != null && activeType != ActivityType.WEIGHT) {
                 val current = amountText.toDoubleOrNull() ?: 0.0
                 D5Stepper(
@@ -227,7 +229,7 @@ fun DesignRecordAmountScreen(
                         )
                     }
                 }
-                // G23: a weighing is saved as weigh_sample (no activity photo link), so
+                // a weighing is saved as weigh_sample (no activity photo link), so
                 // do not offer Add photo on the Weight form; nothing can be silently dropped.
                 if (activeType != ActivityType.WEIGHT) {
                     D5Row(
@@ -250,7 +252,7 @@ fun DesignRecordAmountScreen(
                 existing = weighExisting,
                 errorRes = weighErrorRes
             )
-            // G24: a harvest can credit the chosen stock item in the same record.
+            // a harvest can credit the chosen stock item in the same record.
             if (activeType == ActivityType.HARVEST && inventoryAssets.isNotEmpty()) {
                 val targetName = inventoryAssets.firstOrNull { it.id == harvestToInventoryId }?.name
                     ?: stringResource(R.string.activity_harvest_to_none)
@@ -336,7 +338,7 @@ fun DesignRecordAmountScreen(
                 viewModel.setDate(it)
                 showDatePicker = false
             },
-            utcDate = false
+            zone = FarmDay.zone
         )
     }
 

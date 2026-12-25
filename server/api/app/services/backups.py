@@ -76,7 +76,7 @@ async def run_backup(session: AsyncSession, password: str | None = None) -> dict
         if password is not None and not isinstance(password, str):
             raise ValueError("backup password must be text")
         # A missing mount is not a folder to create on the Hub's own disk: the
-        # backup would look good while sitting on the wrong drive (H46).
+        # backup would look good while sitting on the wrong drive.
         base = Path(get_settings().backup_dir)
         if not base.is_dir():
             raise FileNotFoundError(errno.ENOENT, "backup location is not connected", str(base))
@@ -353,7 +353,7 @@ async def restore_check(
     return result
 
 
-# Printable recovery sheet (H42). Thai lines are drafts marked TH-REVIEW.
+# Printable recovery sheet. Thai lines are drafts marked TH-REVIEW.
 RECOVERY_TEXT = {
     "en": {
         "title": "Backup recovery sheet",

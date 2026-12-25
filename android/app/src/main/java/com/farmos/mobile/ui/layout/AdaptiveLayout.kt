@@ -13,7 +13,7 @@ import com.farmos.mobile.ui.design5.d5line
 import com.farmos.mobile.ui.theme.LocalFarmeezColors
 
 /**
- * SRP A3.3: tablet two-panel layout. A window at or above the Material expanded width
+ * tablet two-panel layout. A window at or above the Material expanded width
  * class (840dp) shows a list panel beside a detail panel; both portrait and landscape
  * tablet windows reach this width. Phones below it keep the single-panel layout.
  */

@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G22 proof (SRP A2.2): holds live in Room v9 and sync as treatment_hold; a phone can create
+ * proof: holds live in Room v9 and sync as treatment_hold; a phone can create
  * and lengthen one but never shorten, release or delete it; the warning works with no signal
  * and with no Hub; a retry stores one hold; the longer of two dates wins.
  */

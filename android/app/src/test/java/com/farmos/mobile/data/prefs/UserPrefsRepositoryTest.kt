@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** HC2/HC1 prefs: the Hub card dismissal and the saved farm location round-trip. */
+/** prefs: the Hub card dismissal and the saved farm location round-trip. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class UserPrefsRepositoryTest {

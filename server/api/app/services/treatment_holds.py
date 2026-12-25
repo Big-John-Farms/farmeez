@@ -1,4 +1,4 @@
-"""Treatment holds (M4.1/B1): documented withholding, explicit safe review.
+"""Treatment holds: documented withholding, explicit safe review.
 
 A hold blocks sale, slaughter and harvest records for its affected animal or
 batch until a manager explicitly releases it with a review note. The hold
@@ -115,6 +115,41 @@ def _validate_dates(treated_on, release_date) -> None:
         )
 
 
+def release_date_shortened(old_release, new_release) -> bool:
+    """an earlier release date or clearing the date makes a hold shorter."""
+    if old_release is None:
+        return False
+    if new_release is None:
+        return True
+    return new_release < old_release
+
+
+def require_release_change_reason(old_release, new_release, reason) -> str | None:
+    """shared rule: a shorter or cleared release date needs a non-empty reason.
+
+    Returns the trimmed reason for a shortening change, or None when the date
+    stays the same or moves later.
+    """
+    if not release_date_shortened(old_release, new_release):
+        return None
+    clean = reason.strip() if isinstance(reason, str) else ""
+    if not clean:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "shortening or clearing the release date needs a reason",
+        )
+    return clean
+
+
+def release_change_audit(old_release, new_release, reason) -> dict:
+    """Audit detail for a shorter/cleared release date: both dates and the reason."""
+    return {
+        "old_release_date": old_release.isoformat() if old_release else None,
+        "new_release_date": new_release.isoformat() if new_release else None,
+        "reason": reason,
+    }
+
+
 def clean_hold_body(body) -> dict:
     """Validate and trim a hold request (shared by the Hub API and phone sync)."""
     _validate_dates(body.treated_on, body.release_date)
@@ -172,7 +207,9 @@ async def create_hold(session: AsyncSession, body, actor) -> tuple[TreatmentHold
     return hold, asset
 
 
-async def update_hold(session: AsyncSession, hold: TreatmentHold, changes: dict) -> tuple[TreatmentHold, Asset]:
+async def update_hold(
+    session: AsyncSession, hold: TreatmentHold, changes: dict, *, change_reason=None
+) -> tuple[TreatmentHold, Asset]:
     await lock_assets(session, [hold.asset_id])
     await session.refresh(hold)
     if hold.deleted_at is not None:
@@ -180,9 +217,11 @@ async def update_hold(session: AsyncSession, hold: TreatmentHold, changes: dict)
     if hold.released_at is not None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "released treatment holds cannot be edited")
     asset = await _asset(session, hold.asset_id)
+    old_release = hold.release_date
     treated_on = changes.get("treated_on", hold.treated_on)
     release_date = changes.get("release_date", hold.release_date)
     _validate_dates(treated_on, release_date)
+    require_release_change_reason(old_release, release_date, change_reason)
     for key, value in changes.items():
         if value is None and key in ("product_name", "reason", "treated_on", "output_type", "release_source"):
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"{key} cannot be empty")
@@ -376,15 +415,15 @@ def hold_covers_day(hold: TreatmentHold, day, moment=None) -> bool:
     return moment <= release
 
 
-async def sale_log_block_reason(session: AsyncSession, log) -> str | None:
-    """Why a completed sale log is quarantined by a treatment hold, or None.
+async def log_block_reason(session: AsyncSession, log) -> str | None:
+    """Why a sale, slaughter or harvest log is quarantined by a treatment hold, or None.
 
     Checks every linked source and the record's own farm day against the hold
     rows (including soft-deleted ones, because an unreleased hold keeps
     blocking). The stored hold_review flag is also evidence: a record flagged
     during a hold stays blocked unless every listed hold began after its day.
     """
-    if getattr(log, "type", None) != "sale":
+    if getattr(log, "type", None) not in BLOCKING_LOG_TYPES:
         return None
     asset_ids = await _log_asset_ids(session, log)
     if not asset_ids:
@@ -403,7 +442,7 @@ async def sale_log_block_reason(session: AsyncSession, log) -> str | None:
     covering = [h for h in rows if h.treated_on <= day and hold_covers_day(h, day, moment)]
     if covering:
         names = ", ".join(sorted({h.product_name for h in covering})[:3])
-        return f"this sale record was made during a treatment hold ({names}); review it before posting money or converting it"
+        return f"this record was made during a treatment hold ({names}); review it before posting money or converting it"
     details = getattr(log, "details", None) or {}
     review = details.get("hold_review") if isinstance(details.get("hold_review"), dict) else None
     if not review or not review.get("recorded_during_hold"):
@@ -413,13 +452,13 @@ async def sale_log_block_reason(session: AsyncSession, log) -> str | None:
     # A delayed phone record made before treatment began is not held.
     if listed and all(hid in known and known[hid].treated_on > day for hid in listed):
         return None
-    return "this sale record carries a treatment hold review flag; review it before posting money or converting it"
+    return "this record carries a treatment hold review flag; review it before posting money or converting it"
 
 
 async def guard_log(session: AsyncSession, log, _user) -> None:
     """Keep a sale/slaughter/harvest record made during a hold, flag it, raise Needs you.
 
-    C1/B2.1: a phone must never lose its record because of a hold. The record is
+    a phone must never lose its record because of a hold. The record is
     stored with a ``hold_review`` flag, an open alert asks the owner to review,
     and the sale/harvest still cannot go through the normal sale form (that path
     calls ``assert_no_holds`` directly).

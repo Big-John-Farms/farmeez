@@ -1,5 +1,5 @@
-"""H51b: a superseded log's cash entry is only soft-deleted when the
-replacement log actually has a cash entry (H51 review P2)."""
+"""a superseded log's cash entry is only soft-deleted when the
+replacement log actually has a cash entry (review)."""
 
 import uuid
 from decimal import Decimal
@@ -87,7 +87,7 @@ async def test_superseded_entry_is_removed_when_replacement_has_cash_entry(clien
 
 
 async def test_supersede_chain_removes_oldest_entry_when_final_replacement_posts(client):
-    # D3 (Max 25 Dec): A (900) -> B (950, no posting) -> C (970, supersedes B).
+    # A (900) -> B (950, no posting) -> C (970, supersedes B).
     # Reconciling after C must remove A's old entry and keep only C's.
     async with SessionLocal() as session:
         a = await _make_log(session, amount="900")

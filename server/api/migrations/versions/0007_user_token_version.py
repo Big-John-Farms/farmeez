@@ -1,4 +1,4 @@
-"""users.token_version: revoke sessions and device tokens on credential changes (T2)
+"""users.token_version: revoke sessions and device tokens on credential changes
 
 Revision ID: 0007_user_token_version
 Revises: 0006_names_and_pair_targets

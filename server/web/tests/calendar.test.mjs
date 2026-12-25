@@ -1,14 +1,14 @@
-// HC7: pure calendar helpers (run with: node --experimental-strip-types --test tests/calendar.test.mjs)
+// pure calendar helpers (run with: node --experimental-strip-types --test tests/calendar.test.mjs)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { groupTasks, monthGrid, plannedDates } from "../src/lib/calendar.ts";
 
 test("monthGrid starts on Monday and covers the month", () => {
-  const grid = monthGrid(2026, 11); // December 2026
+  const grid = monthGrid(2026, 11); // 
   assert.equal(grid.length, 42);
-  assert.equal(grid[0], "2026-11-30"); // Monday before 1 Dec
+  assert.equal(grid[0], "2026-11-30"); // 
   assert.ok(grid.includes("2026-12-18"));
-  const jan = monthGrid(2027, 0); // January 2027 starts on a Friday
+  const jan = monthGrid(2027, 0); // 
   assert.equal(jan[0], "2026-12-28");
 });
 

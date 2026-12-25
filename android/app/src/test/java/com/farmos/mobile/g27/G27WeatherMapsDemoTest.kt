@@ -40,7 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G27 proof (SRP A2.8, A2.9, B2.9-p, q). Weather comes only from the farm's own sensors
+ * proof. Weather comes only from the farm's own sensors
  * through the Hub (DATA_SOURCES.md uses no external weather or tile provider), the demo
  * farm is a labeled week of work, demo mode makes zero network calls, cannot pair, and a
  * saved opening balance never survives a Hub change.

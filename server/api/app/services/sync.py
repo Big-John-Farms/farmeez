@@ -37,7 +37,7 @@ from ..models import (
     asset_photos,
     log_photos,
 )
-from . import labels, privacy, sync_core, sync_holds_weigh, sync_map
+from . import labels, money_gate, privacy, sync_core, sync_holds_weigh, sync_map
 from .sync_epoch import get_sync_epoch
 from .task_actions import complete_task as complete_task_record
 from .task_actions import run_task_hook
@@ -562,11 +562,14 @@ async def _op_asset(session: AsyncSession, user: User, device_id: uuid.UUID, op:
         end_reason = data.get("endReason") or data.get("end_reason") or (
             status if status in sync_map.ARCHIVED_STATUSES else "ARCHIVED"
         )
-        asset.status = "archived"
-        asset.end_reason = str(end_reason)[:16]
-        asset.condition = None
-        if asset.archived_at is None:
-            asset.archived_at = datetime.now(UTC)
+        sold = "SOLD" in (status, str(end_reason).upper())
+        keep = await money_gate.sale_stands(session, asset) or (sold and await money_gate.sale_waits(session, asset))
+        if not keep:  # a phone never rewrites a sale, nor ends an item whose sale still waits
+            asset.status = "archived"
+            asset.end_reason = str(end_reason)[:16]
+            asset.condition = None
+            if asset.archived_at is None:
+                asset.archived_at = datetime.now(UTC)
         await session.flush()
         await session.refresh(asset)
         return {
@@ -598,6 +601,13 @@ async def _op_asset(session: AsyncSession, user: User, device_id: uuid.UUID, op:
     before = asset_to_go(asset)
     before_details = copy.deepcopy(asset.details or {})
     changed = _changed_list(op.get("changed"), data)
+    says_sold = str(data.get("status") or "").upper() == "SOLD"
+    if {"status", "isArchived"} & set(changed) and (
+        await money_gate.sale_stands(session, asset) or (says_sold and await money_gate.sale_waits(session, asset))
+    ):
+        # A phone status never undoes or rewrites a sale, and never ends an animal whose
+        # sale still waits for a decision. The other fields still apply.
+        changed = [k for k in changed if k not in ("status", "isArchived", "condition")]
     code_state = {"reassigned": False}
     conflict_fields: list[str] = []
     status = "applied"

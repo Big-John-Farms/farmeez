@@ -6,8 +6,8 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * G22 (SRP A2.2): a documented treatment withholding on an item, matching the Hub
- * treatment_hold sync entity (H15). Dates are ISO yyyy-MM-dd strings like the Hub wire
+ * a documented treatment withholding on an item, matching the Hub
+ * treatment_hold sync entity. Dates are ISO yyyy-MM-dd strings like the Hub wire
  * payload; releaseDate null means the date is unknown ("not yet"), never guessed.
  * releasedAt is set only from the Hub (a phone can never release a hold).
  */

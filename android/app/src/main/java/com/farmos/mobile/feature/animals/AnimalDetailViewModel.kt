@@ -44,7 +44,7 @@ class AnimalDetailViewModel @Inject constructor(
     val undoButcher: StateFlow<AssetStatus?> = _undoButcher.asStateFlow()
     private var undoTimer: Job? = null
 
-    // G22: shown before a slaughter while a hold is unreleased (also with no signal).
+    // shown before a slaughter while a hold is unreleased (also with no signal).
     private val _holdWarning = MutableStateFlow<HoldGate?>(null)
     val holdWarning: StateFlow<HoldGate?> = _holdWarning.asStateFlow()
 
@@ -64,8 +64,8 @@ class AnimalDetailViewModel @Inject constructor(
     }
 
     // docs/02 §6 — Butcher is a soft state change (RETIRED), history retained.
-    // C1: immediate with a 10 s Undo bar (no are-you-sure dialog).
-    // G22: except while an unreleased treatment hold exists - then the farmer is warned first.
+    // immediate with a 10 s Undo bar (no are-you-sure dialog).
+    // except while an unreleased treatment hold exists - then the farmer is warned first.
     fun butcher() {
         viewModelScope.launch {
             val gate = HoldGateRules.gate(treatmentHoldRepository.blockingForAsset(assetId))

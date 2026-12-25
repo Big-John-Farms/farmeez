@@ -34,12 +34,10 @@ import com.farmos.mobile.ui.design5.d5sub
 import com.farmos.mobile.ui.theme.LocalFarmText
 import com.farmos.mobile.ui.theme.LocalFarmeezColors
 import com.farmos.mobile.utils.AppDateFormats
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeParseException
 
-/** G22: the plain sentence for a refused hold field. */
+/** the plain sentence for a refused hold field. */
 @StringRes
 fun holdErrorRes(error: HoldError): Int = when (error) {
     HoldError.MISSING_ASSET -> R.string.hold_error_asset
@@ -90,7 +88,7 @@ private fun formatDay(iso: String?): String {
 }
 
 /**
- * G22 record-screen section: the days from the label (never prefilled), the affected
+ * record-screen section: the days from the label (never prefilled), the affected
  * output and where the days came from. Existing holds of the item are listed; a phone
  * may only make one longer, never release it.
  */
@@ -230,23 +228,23 @@ fun HoldRecordSection(
             FarmDatePickerDialog(
                 initialMillis = hold.releaseDate?.let {
                     runCatching { LocalDate.parse(it) }.getOrNull()
-                        ?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
+                        ?.let { FarmDay.startOfDayMillis(it) }
                 },
                 onDismiss = { pickingDate = false },
                 onPick = { millis ->
                     pickingDate = false
                     extending = null
-                    val iso = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+                    val iso = FarmDay.dayOf(millis)
                     onExtend(hold.id, iso)
                 },
-                utcDate = false
+                zone = FarmDay.zone
             )
         }
     }
 }
 
 /**
- * G22: the warning shown before a sale, harvest or slaughter while an unreleased hold
+ * the warning shown before a sale, harvest or slaughter while an unreleased hold
  * exists. It needs no signal and no Hub: the holds are on the phone.
  */
 @Composable

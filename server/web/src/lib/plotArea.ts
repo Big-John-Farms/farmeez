@@ -1,4 +1,4 @@
-// Plot area from a drawn outline: the same spherical-excess formula as the Go app (A4).
+// Plot area from a drawn outline: the same spherical-excess formula as the Go app.
 import type { Ring } from "./locator";
 
 const EARTH_RADIUS_M = 6371008.8;
@@ -35,8 +35,8 @@ function crosses(closed: Point[]): boolean {
   const edges = closed.length - 1;
   for (let i = 0; i < edges; i += 1) {
     for (let j = i + 1; j < edges; j += 1) {
-      if (j === i + 1) continue; // neighbours share a point
-      if (i === 0 && j === edges - 1) continue; // first and last share the closing point
+      if (j === i + 1) continue; // 
+      if (i === 0 && j === edges - 1) continue; // 
       if (segmentsCross(closed[i], closed[i + 1], closed[j], closed[j + 1])) return true;
     }
   }

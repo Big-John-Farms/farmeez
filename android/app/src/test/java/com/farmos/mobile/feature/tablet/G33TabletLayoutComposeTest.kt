@@ -45,7 +45,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * SRP A3.3: tablet two-panel layouts at tablet widths in portrait and landscape, and the
+ * tablet two-panel layouts at tablet widths in portrait and landscape, and the
  * single-panel phone fallback. The Pixel tablet is not touched; sizes come from Robolectric
  * configuration qualifiers (w1200dp-h1920dp-port and w1920dp-h1200dp-land).
  */

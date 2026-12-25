@@ -71,7 +71,7 @@ class QuickActionViewModel @Inject constructor(
     }
 }
 
-// C2: 2-column design-5 work tile grid (rule 6 colors) ranked by favorites → usage →
+// 2-column design-5 work tile grid (rule 6 colors) ranked by favorites → usage →
 // commonality, with a few always-available actions pinned on the end (e.g. Note, Butcher).
 @Composable
 fun QuickActionBar(

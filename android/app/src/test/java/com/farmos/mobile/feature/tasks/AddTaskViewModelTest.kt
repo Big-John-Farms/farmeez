@@ -30,7 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G39 regression test: AddTaskViewModel.loadForEdit() must not overwrite a due date the
+ * regression test: AddTaskViewModel.loadForEdit must not overwrite a due date the
  * farmer typed while the stored task loads (due-date race).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,7 +65,7 @@ class AddTaskViewModelTest {
     @Test
     fun loadForEditDoesNotOverwriteTypedDueDate() = runBlocking {
         // Insert a stored task with a due date in the past.
-        val storedDue = System.currentTimeMillis() - 86_400_000L // yesterday
+        val storedDue = System.currentTimeMillis() - 86_400_000L // 
         val task = TaskEntity(
             id = "task-1", title = "Edit me", dueDate = storedDue, status = TaskStatus.OPEN
         )
@@ -79,7 +79,7 @@ class AddTaskViewModelTest {
         )
 
         // Simulate the farmer typing a new due date while the load is in flight.
-        val typedDue = System.currentTimeMillis() + 86_400_000L // tomorrow
+        val typedDue = System.currentTimeMillis() + 86_400_000L // 
         vm.setDueDate(typedDue)
 
         // Let the async loadForEdit() coroutine complete.
@@ -95,7 +95,7 @@ class AddTaskViewModelTest {
      */
     @Test
     fun loadForEditPrefillsDueDateWhenNotTyped() = runBlocking {
-        val storedDue = System.currentTimeMillis() - 86_400_000L // yesterday
+        val storedDue = System.currentTimeMillis() - 86_400_000L // 
         val task = TaskEntity(
             id = "task-2", title = "Edit me", dueDate = storedDue, status = TaskStatus.OPEN
         )
@@ -116,7 +116,7 @@ class AddTaskViewModelTest {
     }
 
     /**
-     * G42 regression: typing a title or description while loadForEdit() is still
+     * regression: typing a title or description while loadForEdit is still
      * fetching the stored task must not be overwritten by the stored values.
      */
     @Test
@@ -171,7 +171,7 @@ class AddTaskViewModelTest {
     }
 
     /**
-     * G42 regression: changes to the contributed selection (assignment and
+     * regression: changes to the contributed selection (assignment and
      * reminder) while loadForEdit() is loading are kept.
      */
     @Test

@@ -289,7 +289,7 @@ async function shrink(file: File): Promise<Blob> {
     canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
     return await new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail()), "image/jpeg", 0.85));
   } catch {
-    return file; // older browsers: let the server do it
+    return file; // 
   }
 }
 
@@ -303,11 +303,11 @@ export async function uploadPhoto(file: File): Promise<string> {
 
 /** Photo queue item for offline storage. */
 export interface QueuedPhoto {
-  id: string;            // local UUID
-  blob: Blob;            // shrunk JPEG
-  kind: "asset" | "log"; // what it belongs to
-  refId: string | null;  // asset id or log id (null = pending)
-  at: string;            // ISO timestamp
+  id: string;            // 
+  blob: Blob;            // 
+  kind: "asset" | "log"; // 
+  refId: string | null;  // 
+  at: string;            // 
 }
 
 /** IndexedDB helper for photo queue (handles large blobs better than localStorage). */
@@ -388,7 +388,7 @@ export async function flushPhotoQueue(): Promise<number> {
       await removeQueuedPhoto(item.id);
       sent++;
     } catch {
-      break; // still offline or error
+      break; // 
     }
   }
   return sent;
@@ -401,7 +401,7 @@ export async function photoUrl(id: string, thumb = true): Promise<string> {
   const hit = blobCache.get(key);
   if (hit) return hit;
   let res = await fetch(`/api/photos/${id}?thumb=${thumb}`, { headers: { Authorization: `Bearer ${getToken()}` } });
-  // F2/A6: a TV code cannot use the general photo route; board pictures load
+  // a TV code cannot use the general photo route; board pictures load
   // through the board-only address instead.
   if (res.status === 403) {
     res = await fetch(`/api/board/photos/${id}?thumb=${thumb}`, { headers: { Authorization: `Bearer ${getToken()}` } });

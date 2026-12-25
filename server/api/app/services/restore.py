@@ -1,4 +1,4 @@
-"""Owner-only browser restore workflow (M2.3/A4).
+"""Owner-only browser restore workflow.
 
 Three guarded phases keep the live Hub intact until an owner accepts the
 replacement:

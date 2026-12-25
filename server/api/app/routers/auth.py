@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, select, update
 
-from ..auth import CurrentUser, Manager, SessionUser, create_token, hash_secret, pin_allowed, verify_secret
+from ..auth import CurrentUser, Manager, SessionUser, can_manage_user, create_token, hash_secret, pin_allowed, verify_secret
 from ..config import get_settings
 from ..db import SessionLocal
 from ..extensions import hooks
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/api", tags=["auth"])
 
 from ..services import login_throttle
 
-# Compatibility re-exports for callers/tests; implementation is DB-backed (T3).
+# Compatibility re-exports for callers/tests; implementation is DB-backed.
 FREE_TRIES = login_throttle.FREE_TRIES
 MAX_LOCK_S = login_throttle.MAX_LOCK_S
 
@@ -96,7 +96,7 @@ async def setup(body: SetupIn) -> TokenOut:
 
 @router.post("/auth/test-login", response_model=TokenOut)
 async def test_login() -> TokenOut:
-    """HC1 test mode only: hand the browser an owner session with no sign-in.
+    """test mode only: hand the browser an owner session with no sign-in.
 
     Enabled with FARMEEZ_TEST_NO_LOGIN=1 on the test Hubs. Worker PINs and phone
     device tokens are untouched; the board stays read-only."""
@@ -116,8 +116,11 @@ async def test_login() -> TokenOut:
 
 
 @router.get("/auth/users", response_model=list[LoginUserOut])
-async def login_users() -> list[LoginUserOut]:
-    """Names for the login screen. Core lists the owner; extensions add roles."""
+async def login_users(_: CurrentUser) -> list[LoginUserOut]:
+    """Names of people who can sign in, for signed-in screens only.
+
+    Before sign-in nobody can list names; the sign-in form asks for the username.
+    """
     roles = hooks.allowed_roles()
     async with SessionLocal() as session:
         users = (
@@ -185,7 +188,7 @@ async def update_me(body: UserUpdate, user: CurrentUser) -> UserOut:
             u.nickname = (body.nickname or "").strip() or None
         old_token_version = int(u.token_version or 0)
         if body.password:
-            # T2: changing your own password requires the current one (unless this
+            # changing your own password requires the current one (unless this
             # account has no password yet, e.g. a helper created with a PIN) and
             # revokes existing session + device tokens (token_version changes).
             if u.password_hash and (
@@ -200,13 +203,21 @@ async def update_me(body: UserUpdate, user: CurrentUser) -> UserOut:
             if pin is not None:
                 if not isinstance(pin, str) or not PIN_RE.fullmatch(pin):
                     raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "PIN must be 6 digits")
-                if not pin_allowed(u.role):
-                    raise HTTPException(
-                        status.HTTP_422_UNPROCESSABLE_CONTENT, "owners and managers use a password, not a PIN"
-                    )
-                u.pin_hash = hash_secret(pin)
-            else:
-                u.pin_hash = None
+            if not pin_allowed(u.role):
+                raise HTTPException(
+                    status.HTTP_422_UNPROCESSABLE_CONTENT, "owners and managers use a password, not a PIN"
+                )
+            # Changing or clearing your own PIN requires the current PIN, like a password.
+            if u.pin_hash:
+                if not body.current_pin:
+                    raise HTTPException(status.HTTP_403_FORBIDDEN, "current PIN is required")
+                # Wrong tries are slowed down like sign-in, on a key of their own so
+                # guessing here cannot lock the person out of signing in.
+                await login_throttle.begin_attempt(f"pin:{u.id}")
+                if not verify_secret(u.pin_hash, body.current_pin):
+                    raise HTTPException(status.HTTP_403_FORBIDDEN, "current PIN is required")
+                await login_throttle.clear(f"pin:{u.id}")
+            u.pin_hash = hash_secret(pin) if pin is not None else None
             # A PIN is a credential too: changing it ends old sessions and pair codes.
             u.token_version = int(u.token_version or 0) + 1
             handled.add("pin")
@@ -235,7 +246,7 @@ async def update_me(body: UserUpdate, user: CurrentUser) -> UserOut:
 
 @router.post("/auth/logout-all")
 async def logout_all(user: SessionUser, body: LogoutAllIn) -> dict:
-    """Revoke every session and device token for the signed-in account (T2)."""
+    """Revoke every session and device token for the signed-in account."""
     if not body.confirm:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "confirm must be true")
     async with SessionLocal() as session:
@@ -271,8 +282,8 @@ async def create_user(body: UserCreate, actor: Manager) -> UserOut:
     """Create a helper (or another allowed role). Helpers sign in with a PIN."""
     if body.role not in hooks.allowed_roles():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "role not available")
-    if body.role == "owner" and actor.role != "owner":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "only the owner can add owners")
+    if not can_manage_user(actor, body.role):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "only the owner can add managers and owners")
     if pin_allowed(body.role):
         if not body.password and not body.pin:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "set a password or a PIN")
@@ -305,8 +316,10 @@ async def update_user(user_id: uuid.UUID, body: UserAdminUpdate, actor: Manager)
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such user")
         if body.role is not None and body.role not in hooks.allowed_roles():
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "role not available")
-        if (u.role == "owner" or body.role == "owner") and actor.role != "owner":
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "only the owner can change owners")
+        if not can_manage_user(actor, u.role, u.id) or (
+            body.role is not None and not can_manage_user(actor, body.role, u.id)
+        ):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "only the owner can manage managers and owners")
         if u.id == actor.id and (body.active is False or (body.role and body.role != actor.role)):
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "you cannot demote or disable yourself")
         old_role = u.role
@@ -337,7 +350,7 @@ async def update_user(user_id: uuid.UUID, body: UserAdminUpdate, actor: Manager)
             u.token_version = int(u.token_version or 0) + 1
         if bump or body.active is False:
             # Role/credential/active changes must invalidate any outstanding pair QR
-            # already issued for this person (N3).
+            # already issued for this person.
             await session.execute(
                 update(PairCode)
                 .where(

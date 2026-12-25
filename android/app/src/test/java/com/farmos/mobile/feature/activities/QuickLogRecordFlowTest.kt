@@ -18,6 +18,7 @@ import com.farmos.mobile.data.local.entity.AnimalDetailsEntity
 import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.InventoryDetailsEntity
 import com.farmos.mobile.data.local.entity.AssetType
+import com.farmos.mobile.data.local.entity.SyncKvEntity
 import com.farmos.mobile.data.media.CapturedPhotoRef
 import com.farmos.mobile.data.media.PhotoStorageManager
 import com.farmos.mobile.data.repository.ActivityRepository
@@ -27,6 +28,7 @@ import com.farmos.mobile.data.repository.TaskRepository
 import com.farmos.mobile.data.sync.CashRowStore
 import com.farmos.mobile.data.sync.CashSyncRowHandler
 import com.farmos.mobile.data.sync.NoopSyncRecorder
+import com.farmos.mobile.data.sync.PairingRepository
 import com.farmos.mobile.data.sync.PayloadBuilders
 import com.farmos.mobile.data.sync.SyncEnqueuer
 import com.farmos.mobile.feature.money.MoneyEnricher
@@ -56,7 +58,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** B1-B7: the Record flow keeps one physical unit per type, saves no default 5, never
+/** the Record flow keeps one physical unit per type, saves no default 5, never
  * writes two AMOUNT rows, and Undo removes the activity, quantities and photos. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -220,7 +222,7 @@ class QuickLogRecordFlowTest {
         vm.setType(ActivityType.FEED)
         vm.setAssetId(animal.id)
         vm.prefillRecordAmount(ActivityType.FEED, animal.id)
-        assertEquals("", vm.yieldKg.value) // no hard-coded 5
+        assertEquals("", vm.yieldKg.value) // 
 
         vm.save(null)
         waitFor { vm.saved.value || vm.saveFailed.value }
@@ -359,7 +361,7 @@ class QuickLogRecordFlowTest {
         val thumb = File(context.filesDir, "g25-photo-thumb.jpg").apply { writeText("y") }
         vm.addPhotos(listOf(CapturedPhotoRef("g25-photo", full.absolutePath, thumb.absolutePath)))
         vm.setType(ActivityType.PURCHASE)
-        // G25: the purchase amount is money, so the unit is THB without the farmer choosing it.
+        // the purchase amount is money, so the unit is THB without the farmer choosing it.
         assertEquals("THB", vm.amountUnit.value)
         vm.setAssetId(inventory.id)
         vm.setAmountText("900")
@@ -526,7 +528,7 @@ class QuickLogRecordFlowTest {
         vm.setAssetId(animal.id)
         vm.setYieldKg("5")
         vm.save(null)
-        vm.save(null) // ignored: one save at a time
+        vm.save(null) // 
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertEquals(1, runBlocking { db.activityDao().getAllOnce().size })
     }
@@ -539,7 +541,7 @@ class QuickLogRecordFlowTest {
         vm.setType(ActivityType.SPOILAGE)
         vm.setAssetId(inventory.id)
         vm.setAmountText("5")
-        vm.setAmountUnit("ton") // not the item unit: the transaction throws
+        vm.setAmountUnit("ton") // 
         vm.save(null)
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertTrue(vm.saveFailed.value)
@@ -549,5 +551,40 @@ class QuickLogRecordFlowTest {
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertTrue(vm.saved.value)
         assertEquals(1, db.activityDao().getAllOnce().size)
+    }
+
+    @Test
+    fun helperSaleSaysItWaitsForTheOwner_andAnOwnerSaleDoesNot() = runBlocking {
+        db.animalDetailsDao().insert(AnimalDetailsEntity(animal.id, species = "Bos"))
+        db.syncKvDao().put(SyncKvEntity(PairingRepository.KEY_HUB_ROLE, "worker"))
+        vm.setType(ActivityType.SALE)
+        vm.setAssetId(animal.id)
+        vm.setAmountText("1")
+        vm.setSaleMoneyText("100")
+        vm.save(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertFalse("helper sale should save", vm.saveFailed.value)
+        assertEquals(R.string.record_saved_owner_wait, vm.saveNoticeRes.value)
+        assertEquals(
+            "Saved. It waits for the owner.",
+            context.getString(vm.saveNoticeRes.value!!)
+        )
+        assertEquals(R.string.record_saved_owner_wait, undoManager.undo.value?.messageRes)
+        vm.consumeSaved()
+
+        val second = AssetEntity(id = "animal-2", type = AssetType.ANIMAL, name = "Moo Two")
+        db.assetDao().insert(second)
+        db.animalDetailsDao().insert(AnimalDetailsEntity(second.id, species = "Bos"))
+        waitFor { vm.assets.value.any { it.id == second.id } }
+        db.syncKvDao().put(SyncKvEntity(PairingRepository.KEY_HUB_ROLE, "owner"))
+        vm.setType(ActivityType.SALE)
+        vm.setAssetId(second.id)
+        vm.setAmountText("1")
+        vm.setSaleMoneyText("100")
+        vm.save(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertFalse("owner sale should save", vm.saveFailed.value)
+        assertNull("an owner's sale is not waiting for the owner", vm.saveNoticeRes.value)
+        assertNull("an owner's sale has no owner-wait undo message", undoManager.undo.value?.messageRes)
     }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""H44: time Hub page-data requests and one alarm-to-TV round on a big farm.
+"""time Hub page-data requests and one alarm-to-TV round on a big farm.
 
-Usage:  python3 tools/h44-bench.py http://127.0.0.1:8091 [runs]
+Usage: python3 tools/h44-bench.py http://127.0.0.1:8091 [runs]
 
 Needs a Hub seeded with the demo farm and a signed-in demo owner
 (demo / demo-farmeez-2026), plus httpx. This is a measuring tool, not a test:

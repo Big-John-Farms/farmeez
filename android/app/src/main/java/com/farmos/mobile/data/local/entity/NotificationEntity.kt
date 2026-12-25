@@ -8,7 +8,7 @@ import java.util.UUID
 // docs/01 §5 — locally generated notifications (in-app + status bar via WorkManager).
 @Entity(
     tableName = "notifications",
-    // G12b: the dedupe check filters type + relatedAssetId on every notification write.
+    // the dedupe check filters type + relatedAssetId on every notification write.
     indices = [Index("createdAt"), Index("isRead"), Index("type", "relatedAssetId")]
 )
 data class NotificationEntity(

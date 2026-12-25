@@ -1,7 +1,7 @@
-// C4 helpers: offline farm sketch geometry and the row/tree plot view.
+// helpers: offline farm sketch geometry and the row/tree plot view.
 import type { Asset } from "./api";
 
-export type Ring = [number, number][]; // [lng, lat]
+export type Ring = [number, number][]; // 
 export interface GeoPoint {
   lat: number;
   lon: number;

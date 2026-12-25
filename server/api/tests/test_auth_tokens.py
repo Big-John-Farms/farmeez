@@ -1,4 +1,4 @@
-"""T2: own-password changes need current password; credential changes revoke tokens."""
+"""own-password changes need current password; credential changes revoke tokens."""
 import uuid
 
 
@@ -80,7 +80,7 @@ async def test_role_or_active_change_expires_outstanding_pair_code(client, owner
 
 
 async def test_clear_own_pin_removes_pin_login(client, owner):
-    """T13: PATCH /auth/me {"pin": null} clears the worker PIN."""
+    """PATCH /auth/me {"pin": null} clears the worker PIN."""
     from app.services import login_throttle
 
     username = f"pinx{uuid.uuid4().hex[:6]}"
@@ -93,7 +93,7 @@ async def test_clear_own_pin_removes_pin_login(client, owner):
         r = await client.post("/api/auth/login", json={"username": username, "pin": "135790"})
         assert r.status_code == 200, r.text
         headers = {"Authorization": f"Bearer {r.json()['token']}"}
-        r = await client.patch("/api/auth/me", headers=headers, json={"pin": None})
+        r = await client.patch("/api/auth/me", headers=headers, json={"pin": None, "current_pin": "135790"})
         assert r.status_code == 200, r.text
         flags = r.json()["login_flags"]
         assert flags.get("has_pin") is False and flags.get("uses_pin") is False
@@ -104,7 +104,7 @@ async def test_clear_own_pin_removes_pin_login(client, owner):
 
 
 async def test_persistent_throttle_stores_db_state(client, owner):
-    """T3: throttle failures/locks live in the login_throttle table."""
+    """throttle failures/locks live in the login_throttle table."""
     import pytest
     from fastapi import HTTPException
     from sqlalchemy import select

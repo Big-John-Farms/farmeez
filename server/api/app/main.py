@@ -11,8 +11,8 @@ from . import extensions
 from .config import check_secret_key, get_settings
 from .db import SessionLocal
 from .nul_guard import RefuseNulBytes
-from .routers import auth, board, crop_plans, export, hub, logs, money, overview, pairing, records, sales, schedules, search, sensors, stock, sync, system, treatment, weigh
-from .services import mqtt, scheduler, sensor_logins, stock as stock_service, treatment_holds
+from .routers import auth, board, crop_plans, export, hub, logs, money, overview, pairing, records, reviews, sales, schedules, search, sensors, stock, sync, system, treatment, weigh
+from .services import money_gate, mqtt, scheduler, sensor_logins, stock as stock_service, treatment_holds
 from .services.hub_identity import ensure_hub_id
 from .storage_errors import HUB_GENERIC, storage_message
 
@@ -76,12 +76,14 @@ async def storage_exception_handler(request: Request, exc: Exception) -> JSONRes
 for r in (
     auth.router, records.router, logs.router, schedules.router, money.router,
     sensors.router, system.router, hub.router, pairing.router, sync.router,
-    export.router, search.router, board.router, overview.router, treatment.router, weigh.router, stock.router, sales.router, crop_plans.router,
+    export.router, search.router, board.router, overview.router, treatment.router, weigh.router, stock.router, sales.router, crop_plans.router, reviews.router,
 ):
     app.include_router(r)
 # Safety rule: a sale/slaughter/harvest record made during a hold is kept,
-# flagged and reviewed, never rejected (C1/B2.1).
+# flagged and reviewed, never rejected.
 extensions.hooks.log_created.append(treatment_holds.guard_log)
+# Decide once, for every route, whether a new record may add money by itself.
+extensions.hooks.log_created.append(money_gate.on_log_created)
 # Keep the item amount true after a change or a log.
 extensions.hooks.log_created.append(stock_service.apply_log_stock)
 extensions.hooks.asset_changed.append(stock_service.after_asset_changed)

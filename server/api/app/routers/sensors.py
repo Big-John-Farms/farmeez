@@ -175,7 +175,7 @@ async def set_threshold(body: ThresholdIn, _: Manager) -> Threshold:
     async with SessionLocal() as session:
         row = (await session.execute(stmt)).scalar_one()
         closed: list[int] = []
-        # F1/A3: a limit that is off (disabled, or no bounds left) closes its alerts.
+        # a limit that is off (disabled, or no bounds left) closes its alerts.
         if not row.enabled or (row.min_value is None and row.max_value is None):
             closed = await sensors.close_alerts_limit_off(
                 session, row.device_serial, row.point, datetime.now(UTC))
@@ -208,7 +208,7 @@ async def acknowledge(alert_id: int, user: CurrentUser) -> Alert:
 
 @router.post("/alerts/{alert_id}/resolve", response_model=AlertOut)
 async def resolve(alert_id: int, _: Manager) -> Alert:
-    """F1/A2: hand-closing needs a manager AND a reading back in range.
+    """hand-closing needs a manager AND a reading back in range.
     Workers use "Finish" (handle) instead, which never closes a bad reading."""
     async with SessionLocal() as session:
         alert = await session.get(Alert, alert_id)

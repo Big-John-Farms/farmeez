@@ -40,7 +40,7 @@ data class UserPrefs(
     val farmLng: Double? = null,
     val hubCardDismissed: Boolean = false,
     val demoMode: Boolean = false,
-    // A2.7 (G31) phone-only backup: the folder the farmer chose, its shown name and the
+    // phone-only backup: the folder the farmer chose, its shown name and the
     // last successful backup into it. DataStore, not Room, so no schema change is needed.
     val backupFolderUri: String? = null,
     val backupFolderName: String? = null,
@@ -60,7 +60,7 @@ class UserPrefsRepository @Inject constructor(
             themeName = normalizeTheme(p[KEY_THEME]),
             uiMode = runCatching { UiMode.valueOf(p[KEY_UI_MODE] ?: "") }
                 .getOrElse {
-                    // Read the pre-T1 boolean once: true -> DARK, false -> LIGHT.
+                    // Read the pre- boolean once: true -> DARK, false -> LIGHT.
                     if (p[KEY_DARK_LEGACY] == false) UiMode.LIGHT else UiMode.DARK
                 },
             textScale = p[KEY_TEXT_SCALE]?.takeIf { it in 1f..1.3f } ?: 1f,
@@ -127,7 +127,7 @@ class UserPrefsRepository @Inject constructor(
         dataStore.edit { it[KEY_DEMO_MODE] = enabled }
     }
 
-    // A2.7 (G31) — the chosen backup folder (SAF tree URI) and the last backup written there.
+    // the chosen backup folder (SAF tree URI) and the last backup written there.
     suspend fun setBackupFolder(uri: String?, name: String?) {
         dataStore.edit { prefs ->
             if (uri == null) {
@@ -160,7 +160,7 @@ class UserPrefsRepository @Inject constructor(
             "TEAK" to FarmeezThemeName.MANGO,
             "SOIL" to FarmeezThemeName.MANGO,
             "BUFFALO" to FarmeezThemeName.CHALK,
-            // Older pre-T1 phone names (kept on old installs) fall back safely.
+            // Older pre- phone names (kept on old installs) fall back safely.
             "OCEAN" to FarmeezThemeName.POND,
             "OREAN" to FarmeezThemeName.POND,
             "SKY" to FarmeezThemeName.POND,

@@ -39,7 +39,7 @@ import org.robolectric.annotation.Config
 class RoomV5MigrationTest {
     @Before
     fun requireSupportedHost() {
-        // D8: MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
+        // MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
         Assume.assumeFalse(
             "Room migration fixture requires a POSIX host path",
             System.getProperty("os.name").orEmpty().startsWith("Windows")
@@ -84,7 +84,7 @@ class RoomV5MigrationTest {
 
         assertEquals(FARM_DATABASE_VERSION, FarmDatabase.ALL_MIGRATIONS.maxOf { it.endVersion })
         assertEquals(FARM_DATABASE_VERSION, FarmDatabase.ALL_MIGRATIONS.last().endVersion)
-        assertEquals(10, FARM_DATABASE_VERSION) // G12b: index audit bumped 9 -> 10
+        assertEquals(11, FARM_DATABASE_VERSION) // 
         val before = System.currentTimeMillis()
         helper.runMigrationsAndValidate(
             dbName, FARM_DATABASE_VERSION, true,
@@ -140,7 +140,7 @@ class RoomV5MigrationTest {
             room.activityDao().getExpenseActivities(0, 1000)
 
             val task = room.taskDao().getByIdOnce("t1")!!
-            assertEquals(600L, task.updatedAt) // backfilled from completedAt
+            assertEquals(600L, task.updatedAt) // 
             val futureTask = room.taskDao().getByIdOnce("t2")!!
             assertTrue("future dueDate must be capped at now", futureTask.updatedAt in before..after)
             assertNull(task.rev)
@@ -225,8 +225,8 @@ class RoomV5MigrationTest {
             areas.getActive().first()
             areas.getAll()
             val users: HubUserDao = room.hubUserDao()
-            users.upsert(HubUserEntity("u1", "John", "owner", 2))
-            assertEquals("John", users.getById("u1")!!.displayName)
+            users.upsert(HubUserEntity("u1", "Somchai", "owner", 2))
+            assertEquals("Somchai", users.getById("u1")!!.displayName)
             assertNull(users.getById("u1")!!.nickname)
             users.getAll()
         } finally {
@@ -245,7 +245,7 @@ class RoomV5MigrationTest {
             }
             helper.runMigrationsAndValidate(
                 dbName, FARM_DATABASE_VERSION, true,
-                FarmDatabase.MIGRATION_7_8, FarmDatabase.MIGRATION_8_9, FarmDatabase.MIGRATION_9_10
+                FarmDatabase.MIGRATION_7_8, FarmDatabase.MIGRATION_8_9, FarmDatabase.MIGRATION_9_10, FarmDatabase.MIGRATION_10_11
             ).close()
             val context: Context = ApplicationProvider.getApplicationContext()
             val room = Room.databaseBuilder(context, FarmDatabase::class.java, dbName)
@@ -278,7 +278,7 @@ class RoomV5MigrationTest {
                 db.execSQL("INSERT INTO activities (id, assetId, activityType, startedAt, isSuperseded, isSynced, createdAt) VALUES ('keep-act', 'keep-a', 'VACCINATE', 1, 0, 0, 1)")
             }
             helper.runMigrationsAndValidate(
-                dbName, FARM_DATABASE_VERSION, true, FarmDatabase.MIGRATION_8_9, FarmDatabase.MIGRATION_9_10
+                dbName, FARM_DATABASE_VERSION, true, FarmDatabase.MIGRATION_8_9, FarmDatabase.MIGRATION_9_10, FarmDatabase.MIGRATION_10_11
             ).close()
             val context: Context = ApplicationProvider.getApplicationContext()
             val room = Room.databaseBuilder(context, FarmDatabase::class.java, dbName)
@@ -298,6 +298,47 @@ class RoomV5MigrationTest {
                 room.treatmentHoldDao().observeAll().first()
             } finally {
                 room.close()
+            }
+        }
+    }
+
+    @Test
+    fun migrate10to11_addsRelatedAssetIndexAndKeepsRows() {
+        runBlocking {
+            val dbName = "migration-v11-test"
+            helper.createDatabase(dbName, 10).use { db ->
+                db.execSQL("INSERT INTO assets (id, type, name, status, isArchived, isSynced, createdAt, updatedAt) VALUES ('keep-a', 'ANIMAL', 'Moo Moo', 'HEALTHY', 0, 0, 1, 1)")
+                db.execSQL("INSERT INTO activities (id, assetId, activityType, startedAt, isSuperseded, isSynced, createdAt) VALUES ('keep-act', 'keep-a', 'VACCINATE', 1, 0, 0, 1)")
+                db.execSQL("INSERT INTO activity_related_assets (activityId, assetId) VALUES ('keep-act', 'keep-a')")
+            }
+            helper.runMigrationsAndValidate(
+                dbName, FARM_DATABASE_VERSION, true, FarmDatabase.MIGRATION_10_11
+            ).close()
+            val context: Context = ApplicationProvider.getApplicationContext()
+            val room = Room.databaseBuilder(context, FarmDatabase::class.java, dbName)
+                .addMigrations(*FarmDatabase.ALL_MIGRATIONS)
+                .allowMainThreadQueries()
+                .build()
+            try {
+                assertEquals("Moo Moo", room.assetDao().getByIdOnce("keep-a")?.name)
+                assertEquals("keep-act", room.activityDao().getByIdOnce("keep-act")?.id)
+            } finally {
+                room.close()
+            }
+            val db = android.database.sqlite.SQLiteDatabase.openDatabase(
+                context.getDatabasePath(dbName).absolutePath, null,
+                android.database.sqlite.SQLiteDatabase.OPEN_READWRITE
+            )
+            db.use {
+                it.rawQuery("SELECT count(*) FROM activity_related_assets WHERE activityId='keep-act' AND assetId='keep-a'", null).use { c ->
+                    assertTrue(c.moveToFirst())
+                    assertEquals(1, c.getInt(0))
+                }
+                it.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='index' AND name='index_activity_related_assets_assetId'", null).use { c ->
+                    assertTrue(c.moveToFirst())
+                    assertEquals(1, c.getInt(0))
+                }
+                assertEquals(FARM_DATABASE_VERSION, it.version)
             }
         }
     }

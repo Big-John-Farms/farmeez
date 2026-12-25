@@ -70,6 +70,26 @@ const en = {
   holdToday: "{name}: hold date is today, please check",
   holdNoDate: "{name}: hold with no end date, please check",
   checkHold: "Check the hold",
+  pleaseCheck: "Please check",
+  pleaseCheckCount: "Records waiting for your decision: {n}",
+  pleaseCheckWhy: "Their money does not count until you decide.",
+  reviewIntro: "These records are kept. Their money does not count until you decide.",
+  reviewNone: "Nothing to check.",
+  reviewManagersOnly: "Only the owner or a manager can open this page.",
+  reviewHeld: "The treatment waiting time was not over when this was recorded.",
+  reviewHelper: "A helper recorded this money.",
+  reviewAlreadySold: "This animal already has a sale. Approve only if this record should replace it.",
+  reviewSecond: "The same record was corrected twice. Approve the right one.",
+  reviewOwnerEdited: "The money was already changed on the Hub. Approve only if this new amount is right.",
+  reviewCountsNow: "Counted now: {amount}",
+  reviewRecordedBy: "Recorded by {name}",
+  reviewUnknownPerson: "unknown person",
+  reviewMoneyIn: "Money in",
+  reviewMoneyOut: "Money out",
+  reviewApprove: "Approve",
+  reviewReject: "Do not count",
+  reviewApproved: "Approved. The money now counts.",
+  reviewRejected: "The record is kept without money.",
   phoneQuiet: "{name}: phone not heard from for {days} days",
   phoneNeverSeen: "{name}: phone paired, nothing received yet",
   seePhones: "See the phones",
@@ -115,7 +135,7 @@ const en = {
   alertAbove: "above",
   deviceOffline: "stopped reporting",
   appName: "Farmeez Hub",
-  // L4 T1 display preferences
+  // display preferences
   display: "Display",
   theme: "Theme",
   uiMode: "Mode",
@@ -227,6 +247,7 @@ const en = {
   phoneOff: "Disconnect", phoneOffSure: "Tap again to disconnect", phoneStep1: "Open Farmeez Go on the phone.", phoneStep2: "Scan this code. That is all.", phoneBrowser: "Using a web browser instead", doneThisWeek: "Done this week",
   toChoose: "Choose which change to keep", toChooseHint: "Two people changed the same record while a phone had no signal.", chooseNow: "Choose now",
   dataBackup: "Data and backup", backupSettings: "Backup settings", noBackupYet: "No backup yet", backupGood: "Your data is safe", backupFailed: "The last backup failed", backupEvery: "Every day at {h}", downloadOne: "Download one list (CSV)",
+  extensionUpgradeFailed: "An add-on did not start or update properly. The farm records are safe. Restart the Hub or ask for help.",
   restore: "Restore", restoreFrom: "Go back to", restoreHint: "This brings the whole farm back to an earlier day. What you have now is saved first, so you can undo it.", restoreNext: "Check this backup",
   restoreNotSafe: "This backup did not pass the check. Nothing was changed.", restoreReady: "The backup is good. Go back to {day}? Work recorded after that will not be there.", restoredTo: "The farm is back to {day}", keepOrUndo: "Look around first. Then keep it, or undo it.", keepRestore: "Keep it", undoRestore: "Undo",
   tomorrow: "Tomorrow", dragHint: "Drag a job to another day. On a phone, hold it first.", sameTime: "Same time", moreJobs: "{n} more",
@@ -239,6 +260,7 @@ const en = {
   password: "Password",
   pin: "PIN",
   enterPin: "Enter your PIN",
+  pinOrPassword: "PIN or password",
   whoAreYou: "Who are you?",
   ownerLogin: "Sign in with password",
   back: "Back",
@@ -474,7 +496,7 @@ const en = {
   lastBackup: "Last backup",
   certHint: "Install once on each phone so the app opens without warnings.",
   downloadCert: "Download certificate",
-  // L1 H3
+  // 
   phones: "Phones",
   addPhone: "Add phone",
   pairCode: "Pairing code",
@@ -487,7 +509,7 @@ const en = {
   revoke: "Revoke",
   paired: "Paired",
   phone: "Phone",
-  // L1 H6
+  // 
   conflicts: "Sync conflicts",
   noConflicts: "No open conflicts",
   resolveKeepServer: "Keep server",
@@ -501,7 +523,7 @@ const en = {
   lastSeen: "Last seen",
   setupTitle: "Set up your farm",
   setupIntro: "Create the owner account. You can add workers afterwards.",
-  // First run wizard (W28a)
+  // First run wizard
   firstRunLanguage: "Language",
   firstRunLanguageHint: "Choose the language for your farm. You can change it later in Settings.",
   firstRunFarm: "Farm name and your account",
@@ -546,7 +568,7 @@ const en = {
   generateQR: "Generate QR code",
   displayName: "Your name",
   create: "Create",
-  // Crop plan (W21)
+  // Crop plan
   cropPlan: "Crop plan",
   cropPlanDue: "Due date",
   cropPlanNoName: "Type the crop or field name first.",
@@ -918,23 +940,23 @@ const th: Dict = {
   groupBusiness: "ธุรกิจ",
   record: "บันทึก",
   normalText: "ตัวหนังสือปกติ",
-  resetSize: "ขนาดตัวอักษรปกติ", netTile: "คงเหลือเดือนนี้", netWeekBad: "สัปดาห์นี้เงินออกมากกว่าเงินเข้า {amount}", // TH-REVIEW
-  netMonthBad: "เดือนนี้เงินออกมากกว่าเงินเข้า {amount}", cashBelowZero: "เงินสดติดลบ ลองนับเงินสดหรือเพิ่มเงินเข้าที่ยังไม่ได้บันทึก", // TH-REVIEW
-  moneyInOut: "เงินเข้าและเงินออก", chartDay: "30 วันล่าสุด", chartMonth: "12 เดือนล่าสุด", chartYear: "3 ปีล่าสุด", // TH-REVIEW
-  soFar: "ถึงวันนี้", noRecords: "ไม่มีบันทึก", showAllEntries: "ดูในรายการด้านล่าง", thisPeriod: "ช่วงนี้", periodBefore: "ช่วงก่อนหน้า", // TH-REVIEW
-  sameLastYear: "ช่วงเดียวกันปีก่อน", sameDays: "ช่วงนี้ยังไม่จบ ช่วงก่อนหน้าจึงนับจำนวนวันเท่ากัน", // TH-REVIEW
-  outByGroup: "เงินออก มากที่สุดก่อน", inByGroup: "เงินเข้า มากที่สุดก่อน", netByGroup: "ผลลัพธ์: เข้าลบออก", // TH-REVIEW
-  moreThanBefore: "มากกว่าช่วงก่อนหน้า {amount}", lessThanBefore: "น้อยกว่าช่วงก่อนหน้า {amount}", sameAsBefore: "เท่ากับช่วงก่อนหน้า", // TH-REVIEW
-  noneInPeriod: "ไม่มีรายการในช่วงนี้", sortBy: "เรียงตาม", turnOrder: "กลับลำดับ", plannedToo: "วางแผนไว้: เข้า {in} ออก {out}", // TH-REVIEW
-  notInGroup: "ไม่ระบุกลุ่ม", period: "ช่วงเวลา", searchNote: "ค้นหาในหมายเหตุ", // TH-REVIEW
-  textSize: "ขนาดตัวอักษร", // TH-REVIEW
-  unitDay: "วัน", unitMonth: "เดือน", unitYear: "ปี", // TH-REVIEW
-  lastYearShort: "ปีก่อน", compareLastYear: "เทียบกับปีก่อน", // TH-REVIEW
-  noEarlierRecords: "ไม่มีข้อมูล", tapColumnHint: "แตะที่แท่งเพื่อดูเฉพาะช่วงนั้นด้านล่าง", // TH-REVIEW
-  unitWeek: "สัปดาห์", allPeriod: "ทั้งหมด", ownDates: "เลือกวันที่เอง", previousPeriod: "ช่วงก่อนหน้า", // TH-REVIEW
-  nextPeriod: "ช่วงถัดไป", clearFilters: "ล้างตัวกรอง", entryCount: "{n} รายการ", // TH-REVIEW
-  pageWord: "หน้า {n}", // TH-REVIEW
-  from: "จาก", to: "ถึง", allEntities: "ทั้งหมด", enterprise: "กลุ่มธุรกิจ", // TH-REVIEW
+  resetSize: "ขนาดตัวอักษรปกติ", netTile: "คงเหลือเดือนนี้", netWeekBad: "สัปดาห์นี้เงินออกมากกว่าเงินเข้า {amount}", // 
+  netMonthBad: "เดือนนี้เงินออกมากกว่าเงินเข้า {amount}", cashBelowZero: "เงินสดติดลบ ลองนับเงินสดหรือเพิ่มเงินเข้าที่ยังไม่ได้บันทึก", // 
+  moneyInOut: "เงินเข้าและเงินออก", chartDay: "30 วันล่าสุด", chartMonth: "12 เดือนล่าสุด", chartYear: "3 ปีล่าสุด", // 
+  soFar: "ถึงวันนี้", noRecords: "ไม่มีบันทึก", showAllEntries: "ดูในรายการด้านล่าง", thisPeriod: "ช่วงนี้", periodBefore: "ช่วงก่อนหน้า", // 
+  sameLastYear: "ช่วงเดียวกันปีก่อน", sameDays: "ช่วงนี้ยังไม่จบ ช่วงก่อนหน้าจึงนับจำนวนวันเท่ากัน", // 
+  outByGroup: "เงินออก มากที่สุดก่อน", inByGroup: "เงินเข้า มากที่สุดก่อน", netByGroup: "ผลลัพธ์: เข้าลบออก", // 
+  moreThanBefore: "มากกว่าช่วงก่อนหน้า {amount}", lessThanBefore: "น้อยกว่าช่วงก่อนหน้า {amount}", sameAsBefore: "เท่ากับช่วงก่อนหน้า", // 
+  noneInPeriod: "ไม่มีรายการในช่วงนี้", sortBy: "เรียงตาม", turnOrder: "กลับลำดับ", plannedToo: "วางแผนไว้: เข้า {in} ออก {out}", // 
+  notInGroup: "ไม่ระบุกลุ่ม", period: "ช่วงเวลา", searchNote: "ค้นหาในหมายเหตุ", // 
+  textSize: "ขนาดตัวอักษร", // 
+  unitDay: "วัน", unitMonth: "เดือน", unitYear: "ปี", // 
+  lastYearShort: "ปีก่อน", compareLastYear: "เทียบกับปีก่อน", // 
+  noEarlierRecords: "ไม่มีข้อมูล", tapColumnHint: "แตะที่แท่งเพื่อดูเฉพาะช่วงนั้นด้านล่าง", // 
+  unitWeek: "สัปดาห์", allPeriod: "ทั้งหมด", ownDates: "เลือกวันที่เอง", previousPeriod: "ช่วงก่อนหน้า", // 
+  nextPeriod: "ช่วงถัดไป", clearFilters: "ล้างตัวกรอง", entryCount: "{n} รายการ", // 
+  pageWord: "หน้า {n}", // 
+  from: "จาก", to: "ถึง", allEntities: "ทั้งหมด", enterprise: "กลุ่มธุรกิจ", // 
   searchAll: "ค้นหาสัตว์ พืช งาน",
   nothingFound: "ไม่พบข้อมูล",
   due: "กำหนด",
@@ -946,22 +968,22 @@ const th: Dict = {
   onTime: "ไม่มีงานเลยกำหนด",
   needsYou: "ต้องดูแลตอนนี้",
   allGood: "ตอนนี้ไม่มีเรื่องต้องจัดการ",
-  checkFailed: "ไม่สามารถตรวจข้อมูลทั้งหมดได้", // TH-REVIEW
-  checkFailedSub: "อาจมีเรื่องที่ต้องดูแลขาดหายไป กด ลองอีกครั้ง", // TH-REVIEW
-  checkFailedShort: "ตรวจไม่ได้ — ลองอีกครั้ง", // TH-REVIEW
-  checking: "กำลังตรวจ…", // TH-REVIEW
-  lastChecked: "ตรวจสอบล่าสุด {time}", // TH-REVIEW
+  checkFailed: "ไม่สามารถตรวจข้อมูลทั้งหมดได้", // 
+  checkFailedSub: "อาจมีเรื่องที่ต้องดูแลขาดหายไป กด ลองอีกครั้ง", // 
+  checkFailedShort: "ตรวจไม่ได้ — ลองอีกครั้ง", // 
+  checking: "กำลังตรวจ…", // 
+  lastChecked: "ตรวจสอบล่าสุด {time}", // 
   toCheck: "ต้องตรวจ",
   stockLow: "ใกล้หมด",
-  stockExpiry: "วันหมดอายุ", // TH-REVIEW
-  expiresInDays: "เหลืออีก {n} วัน", // TH-REVIEW
-  expiredDaysAgo: "หมดอายุแล้ว {n} วัน", // TH-REVIEW
-  useItFirst: "ใช้ก่อน หรือเอาออก", // TH-REVIEW
-  holdBlocksWarning: "ยังเว้นระยะยา: ห้ามขาย ห้ามเชือด ห้ามเก็บเกี่ยว", // TH-REVIEW
-  canSellAfter: "ไม่ก่อน {date}", // TH-REVIEW
-  expiredOn: "หมดอายุเมื่อ {date}", // TH-REVIEW
-  itemsWithoutPrice: "{n} รายการยังไม่มีราคา", // TH-REVIEW
-  noMinimumSet: "ยังไม่ได้ตั้งขั้นต่ำ", // TH-REVIEW
+  stockExpiry: "วันหมดอายุ", // 
+  expiresInDays: "เหลืออีก {n} วัน", // 
+  expiredDaysAgo: "หมดอายุแล้ว {n} วัน", // 
+  useItFirst: "ใช้ก่อน หรือเอาออก", // 
+  holdBlocksWarning: "ยังเว้นระยะยา: ห้ามขาย ห้ามเชือด ห้ามเก็บเกี่ยว", // 
+  canSellAfter: "ไม่ก่อน {date}", // 
+  expiredOn: "หมดอายุเมื่อ {date}", // 
+  itemsWithoutPrice: "{n} รายการยังไม่มีราคา", // 
+  noMinimumSet: "ยังไม่ได้ตั้งขั้นต่ำ", // 
   stockLeft: "เหลือ",
   animalsCrops: "สัตว์และพืช",
   itemsGrowing: "ที่กำลังเลี้ยงหรือปลูก",
@@ -970,24 +992,44 @@ const th: Dict = {
   noBackup: "ยังไม่มีข้อมูลสำรอง",
   oldBackup: "สำรองข้อมูลครั้งล่าสุดเกิน 2 วันแล้ว",
   backupWhy: "ข้อมูลสำรองช่วยเก็บบันทึกไว้หาก Hub เสีย",
-  notKnownYet: "ยังไม่ทราบ", // TH-REVIEW
-  holdPastDate: "{name}: ยังห้ามขาย เลยวันที่กำหนด {days} วัน กรุณาตรวจ", // TH-REVIEW
-  holdToday: "{name}: ถึงวันที่กำหนดวันนี้ กรุณาตรวจ", // TH-REVIEW
-  holdNoDate: "{name}: ยังห้ามขายและไม่มีวันสิ้นสุด กรุณาตรวจ", // TH-REVIEW
-  checkHold: "ตรวจการห้ามขาย", // TH-REVIEW
-  phoneQuiet: "{name}: ไม่ได้รับข้อมูลจากมือถือ {days} วัน", // TH-REVIEW
-  phoneNeverSeen: "{name}: เชื่อมมือถือแล้ว ยังไม่ได้รับข้อมูล", // TH-REVIEW
-  seePhones: "ดูมือถือที่เชื่อมไว้", // TH-REVIEW
-  peopleToday: "คนวันนี้", // TH-REVIEW
-  peopleJobsToday: "วันนี้ {n} งาน", // TH-REVIEW
-  peopleLate: "เลยกำหนด {n}", // TH-REVIEW
-  nextHarvest: "เก็บเกี่ยวครั้งถัดไป", // TH-REVIEW
-  nextHarvestIn: "อีก {days} วัน", // TH-REVIEW
-  nextHarvestToday: "วันนี้", // TH-REVIEW
-  nextHarvestNone: "ยังไม่มีวันเก็บเกี่ยว", // TH-REVIEW
-  nextHarvestNoneWhy: "ใส่วันเก็บเกี่ยวที่คาดไว้ให้พืชหรือสัตว์", // TH-REVIEW
-  moneyThisMonth: "เดือนนี้", // TH-REVIEW
-  moneyMonthLine: "เข้า {in} · ออก {out} · สุทธิ {net}", // TH-REVIEW
+  notKnownYet: "ยังไม่ทราบ", // 
+  holdPastDate: "{name}: ยังห้ามขาย เลยวันที่กำหนด {days} วัน กรุณาตรวจ", // 
+  holdToday: "{name}: ถึงวันที่กำหนดวันนี้ กรุณาตรวจ", // 
+  holdNoDate: "{name}: ยังห้ามขายและไม่มีวันสิ้นสุด กรุณาตรวจ", // 
+  checkHold: "ตรวจการห้ามขาย", // 
+  pleaseCheck: "โปรดตรวจสอบ", // 
+  pleaseCheckCount: "มี {n} รายการรอการตัดสินใจ", // 
+  pleaseCheckWhy: "เงินจะยังไม่ถูกนับจนกว่าคุณจะตัดสินใจ", // 
+  reviewIntro: "รายการเหล่านี้ถูกเก็บไว้ แต่เงินจะยังไม่ถูกนับจนกว่าคุณจะตัดสินใจ", // 
+  reviewNone: "ไม่มีรายการที่ต้องตรวจสอบ", // 
+  reviewManagersOnly: "เฉพาะเจ้าของหรือผู้จัดการเท่านั้นที่เปิดหน้านี้ได้", // 
+  reviewHeld: "ยังไม่พ้นระยะเว้นยาตอนที่บันทึกรายการนี้", // 
+  reviewHelper: "ผู้ช่วยเป็นคนบันทึกเงินรายการนี้", // 
+  reviewAlreadySold: "สัตว์ตัวนี้มีการขายแล้ว อนุมัติเฉพาะเมื่อต้องการใช้รายการนี้แทน", // 
+  reviewSecond: "รายการเดียวกันถูกแก้ไขสองครั้ง ให้อนุมัติรายการที่ถูกต้อง", // 
+  reviewOwnerEdited: "มีการแก้ยอดเงินบน Hub แล้ว อนุมัติเฉพาะเมื่อยอดใหม่นี้ถูกต้อง", // 
+  reviewCountsNow: "ยอดที่นับอยู่ตอนนี้: {amount}", // 
+  reviewRecordedBy: "บันทึกโดย {name}", // 
+  reviewUnknownPerson: "ไม่ทราบชื่อ", // 
+  reviewMoneyIn: "เงินเข้า", // 
+  reviewMoneyOut: "เงินออก", // 
+  reviewApprove: "อนุมัติ", // 
+  reviewReject: "ไม่นับเงิน", // 
+  reviewApproved: "อนุมัติแล้ว นับเงินรายการนี้แล้ว", // 
+  reviewRejected: "เก็บรายการไว้โดยไม่นับเงิน", // 
+  phoneQuiet: "{name}: ไม่ได้รับข้อมูลจากมือถือ {days} วัน", // 
+  phoneNeverSeen: "{name}: เชื่อมมือถือแล้ว ยังไม่ได้รับข้อมูล", // 
+  seePhones: "ดูมือถือที่เชื่อมไว้", // 
+  peopleToday: "คนวันนี้", // 
+  peopleJobsToday: "วันนี้ {n} งาน", // 
+  peopleLate: "เลยกำหนด {n}", // 
+  nextHarvest: "เก็บเกี่ยวครั้งถัดไป", // 
+  nextHarvestIn: "อีก {days} วัน", // 
+  nextHarvestToday: "วันนี้", // 
+  nextHarvestNone: "ยังไม่มีวันเก็บเกี่ยว", // 
+  nextHarvestNoneWhy: "ใส่วันเก็บเกี่ยวที่คาดไว้ให้พืชหรือสัตว์", // 
+  moneyThisMonth: "เดือนนี้", // 
+  moneyMonthLine: "เข้า {in} · ออก {out} · สุทธิ {net}", // 
   seeAll: "ดูทั้งหมด",
   showMore: "แสดงเพิ่ม",
   showingCount: "แสดง {n} จาก {total}",
@@ -998,8 +1040,8 @@ const th: Dict = {
   points: {
     ph: "ค่า pH",
     do_mg_l: "ออกซิเจนละลายน้ำ",
-    do_lost: "ตัววัดออกซิเจน: ไม่มีสัญญาณ", // TH-REVIEW
-    do_falling: "ออกซิเจนลดลงเร็ว", // TH-REVIEW
+    do_lost: "ตัววัดออกซิเจน: ไม่มีสัญญาณ", // 
+    do_falling: "ออกซิเจนลดลงเร็ว", // 
     offline: "ไม่มีสัญญาณ",
     temp1_c: "อุณหภูมิน้ำในบ่อ",
     temp2_c: "อุณหภูมิอากาศในโรงเรือน",
@@ -1019,8 +1061,8 @@ const th: Dict = {
   savedOffline: "บันทึกไว้ในโทรศัพท์แล้ว จะส่งเมื่อมีสัญญาณ",
   alertAbove: "สูงกว่า",
   deviceOffline: "หยุดส่งข้อมูล",
-  appName: "ฟาร์มีซ ฮับ", // TH-REVIEW
-  // L4 T1 display preferences // TH-REVIEW (all keys in this block)
+  appName: "ฟาร์มีซ ฮับ", // 
+  // display preferences // TH-REVIEW (all keys in this block)
   display: "การแสดงผล",
   theme: "ธีม",
   uiMode: "โหมดแสดงผล",
@@ -1052,127 +1094,129 @@ const th: Dict = {
   defaultUiMode: "โหมดเริ่มต้นของฟาร์ม",
   today: "วันนี้",
   overview: "ภาพรวม",
-  logs: "บันทึกงาน", // TH-REVIEW
-  noLogs: "ยังไม่มีบันทึกงาน", // TH-REVIEW
-  largeText: "ตัวอักษรใหญ่", // TH-REVIEW
-  menu: "เมนู", // TH-REVIEW
-  minimumStock: "ขั้นต่ำ", // TH-REVIEW
-  board: "จอทีวี", // TH-REVIEW
-  boardTasks: "งานวันนี้", // TH-REVIEW
-  boardAlerts: "แจ้งเตือน", // TH-REVIEW
-  boardSensors: "เซนเซอร์", // TH-REVIEW
-  boardHint: "← → เปลี่ยนแผง · หมุนทุก 20 วินาที", // TH-REVIEW
-  boardOpenHint: "เปิดทีวีนี้ด้วยลิงก์จอทีวี: ตั้งค่า · โทรศัพท์ · จอทีวี", // TH-REVIEW
-  boardLoading: "กำลังโหลดข้อมูลฟาร์ม…", // TH-REVIEW
-  boardSetupTitle: "ยินดีต้อนรับสู่จอทีวี", // TH-REVIEW
-  boardSetupHint: "เพิ่มสัตว์ พืช เซนเซอร์ หรืองานในฮับ แล้วจอนี้จะแสดงเอง ไม่ต้องตั้งค่าอะไรตรงนี้", // TH-REVIEW
-  boardNeeds: "ต้องดูแลตอนนี้", // TH-REVIEW
-  boardAllGood: "ตอนนี้ทุกอย่างเรียบร้อย", // TH-REVIEW
-  boardTodayWork: "งานวันนี้", // TH-REVIEW
-  boardDoneWord: "เสร็จแล้ว", // TH-REVIEW
-  boardLate: "เลยกำหนด", // TH-REVIEW
-  boardPowerWater: "ไฟและน้ำ", // TH-REVIEW
-  boardNextHarvest: "เก็บเกี่ยวครั้งถัดไป", // TH-REVIEW
-  noHarvestSoon: "ยังไม่มีอะไรพร้อมเร็ว ๆ นี้", // TH-REVIEW
-  boardReadyNow: "พร้อมเก็บแล้ว", // TH-REVIEW
-  daysWord: "วัน", // TH-REVIEW
-  boardAnimals: "สัตว์", // TH-REVIEW
-  boardCrops: "พืช", // TH-REVIEW
-  boardPlaces: "สถานที่", // TH-REVIEW
-  boardUpdatedAt: "อัปเดต {t}", // TH-REVIEW
-  boardStockLeft: "เหลือ", // TH-REVIEW
-  boardBackupOld: "สำรองข้อมูลเก่าแล้ว", // TH-REVIEW
-  boardBackupOldWhy: "ไปสำรองข้อมูลใหม่ที่หน้าตั้งค่า", // TH-REVIEW
-  boardConnected: "เชื่อมต่อแล้ว", // TH-REVIEW
-  boardNotConnectedSince: "ไม่ได้เชื่อมต่อตั้งแต่ {t}", // TH-REVIEW
-  boardPaused: "หยุดชั่วคราว", // TH-REVIEW
-  boardRemoteHint: "OK หยุด · ← → เปลี่ยนจอ", // TH-REVIEW
-  boardAlarmDo: "ทำตอนนี้:", // TH-REVIEW
-  boardAlarmFirstStep: "ดูว่ามีอากาศผุดในถังทุกใบ แล้วตรวจสวิตช์ปั๊ม", // TH-REVIEW
-  boardAlarmPress: "กด OK บนรีโมทเพื่อบอกว่าจะไปดู สัญญาณเตือนจะหายเมื่อค่ากลับมาปกติ", // TH-REVIEW
-  boardAlarmAnswered: "แจ้งแล้วว่าจะไปดู สัญญาณเตือนจะคงอยู่จนกว่าค่าจะกลับมาปกติ", // TH-REVIEW
-  boardAlarmCount: "สัญญาณเตือนที่ {i} จาก {n} รายการ", // TH-REVIEW
-  boardCameraLive: "ภาพสด", // TH-REVIEW
-  boardCameraOff: "ไม่มีภาพ", // TH-REVIEW
-  boardTv: "จอทีวี", // TH-REVIEW
-  boardScreens: "จอที่แสดงบนทีวี", // TH-REVIEW
-  boardScreenFarm: "ฟาร์มวันนี้", // TH-REVIEW
-  boardScreenPower: "ไฟและน้ำ", // TH-REVIEW
-  boardScreenAnimals: "สัตว์และพืช", // TH-REVIEW
-  boardScreenCameras: "กล้อง", // TH-REVIEW
-  boardScreenWork: "งาน", // TH-REVIEW
-  boardScreenCrops: "พืช", // TH-REVIEW
-  boardScreenMap: "แผนที่", // TH-REVIEW
-  boardMoveUp: "เลื่อนขึ้น", // TH-REVIEW
-  boardMoveDown: "เลื่อนลง", // TH-REVIEW
-  boardNoCrops: "ยังไม่มีพืช", // TH-REVIEW
-  boardSeconds: "วินาทีต่อจอ", // TH-REVIEW
-  boardHideNames: "ซ่อนชื่อคนบนทีวี", // TH-REVIEW
-  boardNightDim: "หรี่จอตอนกลางคืน", // TH-REVIEW
-  boardSound: "เสียงเตือน", // TH-REVIEW
-  boardLinkHint: "สร้างลิงก์อ่านอย่างเดียวสำหรับทีวี แล้วเปิดในเบราว์เซอร์ของทีวี", // TH-REVIEW
-  makeBoardLink: "สร้างลิงก์จอทีวี", // TH-REVIEW
-  copyLink: "คัดลอกลิงก์", // TH-REVIEW
-  copied: "คัดลอกแล้ว", // TH-REVIEW
+  logs: "บันทึกงาน", // 
+  noLogs: "ยังไม่มีบันทึกงาน", // 
+  largeText: "ตัวอักษรใหญ่", // 
+  menu: "เมนู", // 
+  minimumStock: "ขั้นต่ำ", // 
+  board: "จอทีวี", // 
+  boardTasks: "งานวันนี้", // 
+  boardAlerts: "แจ้งเตือน", // 
+  boardSensors: "เซนเซอร์", // 
+  boardHint: "← → เปลี่ยนแผง · หมุนทุก 20 วินาที", // 
+  boardOpenHint: "เปิดทีวีนี้ด้วยลิงก์จอทีวี: ตั้งค่า · โทรศัพท์ · จอทีวี", // 
+  boardLoading: "กำลังโหลดข้อมูลฟาร์ม…", // 
+  boardSetupTitle: "ยินดีต้อนรับสู่จอทีวี", // 
+  boardSetupHint: "เพิ่มสัตว์ พืช เซนเซอร์ หรืองานในฮับ แล้วจอนี้จะแสดงเอง ไม่ต้องตั้งค่าอะไรตรงนี้", // 
+  boardNeeds: "ต้องดูแลตอนนี้", // 
+  boardAllGood: "ตอนนี้ทุกอย่างเรียบร้อย", // 
+  boardTodayWork: "งานวันนี้", // 
+  boardDoneWord: "เสร็จแล้ว", // 
+  boardLate: "เลยกำหนด", // 
+  boardPowerWater: "ไฟและน้ำ", // 
+  boardNextHarvest: "เก็บเกี่ยวครั้งถัดไป", // 
+  noHarvestSoon: "ยังไม่มีอะไรพร้อมเร็ว ๆ นี้", // 
+  boardReadyNow: "พร้อมเก็บแล้ว", // 
+  daysWord: "วัน", // 
+  boardAnimals: "สัตว์", // 
+  boardCrops: "พืช", // 
+  boardPlaces: "สถานที่", // 
+  boardUpdatedAt: "อัปเดต {t}", // 
+  boardStockLeft: "เหลือ", // 
+  boardBackupOld: "สำรองข้อมูลเก่าแล้ว", // 
+  boardBackupOldWhy: "ไปสำรองข้อมูลใหม่ที่หน้าตั้งค่า", // 
+  boardConnected: "เชื่อมต่อแล้ว", // 
+  boardNotConnectedSince: "ไม่ได้เชื่อมต่อตั้งแต่ {t}", // 
+  boardPaused: "หยุดชั่วคราว", // 
+  boardRemoteHint: "OK หยุด · ← → เปลี่ยนจอ", // 
+  boardAlarmDo: "ทำตอนนี้:", // 
+  boardAlarmFirstStep: "ดูว่ามีอากาศผุดในถังทุกใบ แล้วตรวจสวิตช์ปั๊ม", // 
+  boardAlarmPress: "กด OK บนรีโมทเพื่อบอกว่าจะไปดู สัญญาณเตือนจะหายเมื่อค่ากลับมาปกติ", // 
+  boardAlarmAnswered: "แจ้งแล้วว่าจะไปดู สัญญาณเตือนจะคงอยู่จนกว่าค่าจะกลับมาปกติ", // 
+  boardAlarmCount: "สัญญาณเตือนที่ {i} จาก {n} รายการ", // 
+  boardCameraLive: "ภาพสด", // 
+  boardCameraOff: "ไม่มีภาพ", // 
+  boardTv: "จอทีวี", // 
+  boardScreens: "จอที่แสดงบนทีวี", // 
+  boardScreenFarm: "ฟาร์มวันนี้", // 
+  boardScreenPower: "ไฟและน้ำ", // 
+  boardScreenAnimals: "สัตว์และพืช", // 
+  boardScreenCameras: "กล้อง", // 
+  boardScreenWork: "งาน", // 
+  boardScreenCrops: "พืช", // 
+  boardScreenMap: "แผนที่", // 
+  boardMoveUp: "เลื่อนขึ้น", // 
+  boardMoveDown: "เลื่อนลง", // 
+  boardNoCrops: "ยังไม่มีพืช", // 
+  boardSeconds: "วินาทีต่อจอ", // 
+  boardHideNames: "ซ่อนชื่อคนบนทีวี", // 
+  boardNightDim: "หรี่จอตอนกลางคืน", // 
+  boardSound: "เสียงเตือน", // 
+  boardLinkHint: "สร้างลิงก์อ่านอย่างเดียวสำหรับทีวี แล้วเปิดในเบราว์เซอร์ของทีวี", // 
+  makeBoardLink: "สร้างลิงก์จอทีวี", // 
+  copyLink: "คัดลอกลิงก์", // 
+  copied: "คัดลอกแล้ว", // 
   scan: "สแกน",
   items: "รายการ",
   tasks: "งาน",
-  map: "แผนที่", // TH-REVIEW
-  calendar: "ปฏิทิน", // TH-REVIEW
+  map: "แผนที่", // 
+  calendar: "ปฏิทิน", // 
   sensors: "เซนเซอร์",
   settings: "ตั้งค่า",
   signIn: "เข้าสู่ระบบ",
-  street: "ถนน", // TH-REVIEW
-  satellite: "ดาวเทียม", // TH-REVIEW
-  offlineTiles: "ไม่มีแผนที่ (ออฟไลน์): ยังเห็นขอบเขตฟาร์ม", // TH-REVIEW
-  farmPin: "ฟาร์ม", // TH-REVIEW
-  expectedHarvest: "คาดว่าจะเก็บเกี่ยว", // TH-REVIEW
-  expectedBirth: "คาดว่าจะคลอด", // TH-REVIEW
-  expectedButcher: "คาดว่าจะชำแหละ", // TH-REVIEW
-  sortFlip: "กลับลำดับ", sortNext: "งานถัดไป", sortOldest: "อายุมากก่อน", allTypes: "ทั้งหมด", // TH-REVIEW
-  phoneOff: "ยกเลิกการเชื่อมต่อ", phoneOffSure: "แตะอีกครั้งเพื่อยกเลิก", phoneStep1: "เปิด Farmeez Go บนโทรศัพท์", phoneStep2: "สแกนรหัสนี้ เท่านี้ก็เสร็จ", phoneBrowser: "ใช้เว็บเบราว์เซอร์แทน", doneThisWeek: "เสร็จสัปดาห์นี้", // TH-REVIEW
-  toChoose: "เลือกว่าจะเก็บข้อมูลใด", toChooseHint: "มีสองคนแก้รายการเดียวกันตอนที่โทรศัพท์ไม่มีสัญญาณ", chooseNow: "เลือกตอนนี้", // TH-REVIEW
-  dataBackup: "ข้อมูลและการสำรอง", backupSettings: "ตั้งค่าการสำรอง", noBackupYet: "ยังไม่มีข้อมูลสำรอง", backupGood: "ข้อมูลของคุณปลอดภัย", backupFailed: "สำรองข้อมูลครั้งล่าสุดไม่สำเร็จ", backupEvery: "ทุกวันเวลา {h}", downloadOne: "ดาวน์โหลดทีละรายการ (CSV)", // TH-REVIEW
-  restore: "กู้คืน", restoreFrom: "ย้อนกลับไปที่", restoreHint: "ทั้งฟาร์มจะกลับไปเป็นวันก่อนหน้า ระบบจะเก็บข้อมูลปัจจุบันไว้ก่อน จึงย้อนกลับได้", restoreNext: "ตรวจข้อมูลสำรองนี้", // TH-REVIEW
-  restoreNotSafe: "ข้อมูลสำรองนี้ไม่ผ่านการตรวจ ไม่มีอะไรเปลี่ยนแปลง", restoreReady: "ข้อมูลสำรองใช้ได้ จะย้อนกลับไปที่ {day} ไหม งานที่บันทึกหลังจากนั้นจะไม่อยู่", restoredTo: "ฟาร์มกลับไปเป็น {day} แล้ว", keepOrUndo: "ดูให้ทั่วก่อน แล้วเลือกเก็บไว้หรือย้อนกลับ", keepRestore: "เก็บไว้", undoRestore: "ย้อนกลับ", // TH-REVIEW
-  tomorrow: "พรุ่งนี้", dragHint: "ลากงานไปวันอื่นได้ บนโทรศัพท์ให้กดค้างก่อน", sameTime: "เวลาเดิม", moreJobs: "อีก {n}", // TH-REVIEW
-  jobMoved: "ย้ายไป {day} แล้ว", nothingNext: "ยังไม่มีแผน", inDays: "อีก {n} วัน", daysLate: "เลย {n} วัน", ageYears: "อายุ {n} ปี", ageMonths: "อายุ {n} เดือน", ageDays: "อายุ {n} วัน", plantedAgo: "ปลูกมาแล้ว {age}", spanYears: "{n} ปี", spanMonths: "{n} เดือน", spanDays: "{n} วัน", // TH-REVIEW
-  kindSections: { cattle: "วัวและควาย", pig: "หมู", poultry: "สัตว์ปีก", fish: "ปลา", goat: "แพะและแกะ", otherAnimals: "สัตว์อื่น ๆ", rice: "ข้าวและพืชไร่", fruit: "ไม้ผล", vegetable: "ผักและสมุนไพร", flower: "ดอกไม้", otherCrops: "พืชอื่น ๆ", land: "ที่ดิน", water: "แหล่งน้ำ", structure: "อาคาร", equipment: "อุปกรณ์", inventory: "ของในคลัง" } as Record<string, string>, // TH-REVIEW
-  serviceDue: "ครบกำหนดซ่อมบำรุง", // TH-REVIEW
-  nothingPlanned: "ไม่มีแผนงาน", // TH-REVIEW
+  street: "ถนน", // 
+  satellite: "ดาวเทียม", // 
+  offlineTiles: "ไม่มีแผนที่ (ออฟไลน์): ยังเห็นขอบเขตฟาร์ม", // 
+  farmPin: "ฟาร์ม", // 
+  expectedHarvest: "คาดว่าจะเก็บเกี่ยว", // 
+  expectedBirth: "คาดว่าจะคลอด", // 
+  expectedButcher: "คาดว่าจะชำแหละ", // 
+  sortFlip: "กลับลำดับ", sortNext: "งานถัดไป", sortOldest: "อายุมากก่อน", allTypes: "ทั้งหมด", // 
+  phoneOff: "ยกเลิกการเชื่อมต่อ", phoneOffSure: "แตะอีกครั้งเพื่อยกเลิก", phoneStep1: "เปิด Farmeez Go บนโทรศัพท์", phoneStep2: "สแกนรหัสนี้ เท่านี้ก็เสร็จ", phoneBrowser: "ใช้เว็บเบราว์เซอร์แทน", doneThisWeek: "เสร็จสัปดาห์นี้", // 
+  toChoose: "เลือกว่าจะเก็บข้อมูลใด", toChooseHint: "มีสองคนแก้รายการเดียวกันตอนที่โทรศัพท์ไม่มีสัญญาณ", chooseNow: "เลือกตอนนี้", // 
+  dataBackup: "ข้อมูลและการสำรอง", backupSettings: "ตั้งค่าการสำรอง", noBackupYet: "ยังไม่มีข้อมูลสำรอง", backupGood: "ข้อมูลของคุณปลอดภัย", backupFailed: "สำรองข้อมูลครั้งล่าสุดไม่สำเร็จ", backupEvery: "ทุกวันเวลา {h}", downloadOne: "ดาวน์โหลดทีละรายการ (CSV)", // 
+  extensionUpgradeFailed: "โปรแกรมเสริมบางตัวเริ่มทำงานหรืออัปเดตไม่สำเร็จ ข้อมูลฟาร์มยังปลอดภัย ให้รีสตาร์ท Hub หรือขอความช่วยเหลือ", // 
+  restore: "กู้คืน", restoreFrom: "ย้อนกลับไปที่", restoreHint: "ทั้งฟาร์มจะกลับไปเป็นวันก่อนหน้า ระบบจะเก็บข้อมูลปัจจุบันไว้ก่อน จึงย้อนกลับได้", restoreNext: "ตรวจข้อมูลสำรองนี้", // 
+  restoreNotSafe: "ข้อมูลสำรองนี้ไม่ผ่านการตรวจ ไม่มีอะไรเปลี่ยนแปลง", restoreReady: "ข้อมูลสำรองใช้ได้ จะย้อนกลับไปที่ {day} ไหม งานที่บันทึกหลังจากนั้นจะไม่อยู่", restoredTo: "ฟาร์มกลับไปเป็น {day} แล้ว", keepOrUndo: "ดูให้ทั่วก่อน แล้วเลือกเก็บไว้หรือย้อนกลับ", keepRestore: "เก็บไว้", undoRestore: "ย้อนกลับ", // 
+  tomorrow: "พรุ่งนี้", dragHint: "ลากงานไปวันอื่นได้ บนโทรศัพท์ให้กดค้างก่อน", sameTime: "เวลาเดิม", moreJobs: "อีก {n}", // 
+  jobMoved: "ย้ายไป {day} แล้ว", nothingNext: "ยังไม่มีแผน", inDays: "อีก {n} วัน", daysLate: "เลย {n} วัน", ageYears: "อายุ {n} ปี", ageMonths: "อายุ {n} เดือน", ageDays: "อายุ {n} วัน", plantedAgo: "ปลูกมาแล้ว {age}", spanYears: "{n} ปี", spanMonths: "{n} เดือน", spanDays: "{n} วัน", // 
+  kindSections: { cattle: "วัวและควาย", pig: "หมู", poultry: "สัตว์ปีก", fish: "ปลา", goat: "แพะและแกะ", otherAnimals: "สัตว์อื่น ๆ", rice: "ข้าวและพืชไร่", fruit: "ไม้ผล", vegetable: "ผักและสมุนไพร", flower: "ดอกไม้", otherCrops: "พืชอื่น ๆ", land: "ที่ดิน", water: "แหล่งน้ำ", structure: "อาคาร", equipment: "อุปกรณ์", inventory: "ของในคลัง" } as Record<string, string>, // 
+  serviceDue: "ครบกำหนดซ่อมบำรุง", // 
+  nothingPlanned: "ไม่มีแผนงาน", // 
   signOut: "ออกจากระบบ",
   username: "ชื่อผู้ใช้",
   password: "รหัสผ่าน",
   pin: "PIN",
   enterPin: "ใส่ PIN ของคุณ",
+  pinOrPassword: "PIN หรือรหัสผ่าน", // TH-REVIEW
   whoAreYou: "คุณคือใคร?",
   ownerLogin: "เข้าสู่ระบบด้วยรหัสผ่าน",
   back: "กลับ",
-  listen: "ฟัง", // TH-REVIEW
+  listen: "ฟัง", // 
   save: "บันทึก",
   cancel: "ยกเลิก",
   add: "เพิ่ม",
-  edit: "แก้ไข", // TH-REVIEW
-  undo: "เลิกทำ", // TH-REVIEW
-  archivedToast: "เก็บถาวรแล้ว", // TH-REVIEW
-  openTasks: "งานที่ค้างอยู่", // TH-REVIEW
-  photoGallery: "รูปภาพ", // TH-REVIEW
-  mapPosition: "ตำแหน่งบนแผนที่", // TH-REVIEW
-  itemCount: "รายการ", // TH-REVIEW
-  farmToday: "ฟาร์มวันนี้", // TH-REVIEW
-  lowStock: "ใกล้หมด", // TH-REVIEW
-  recentWork: "งานล่าสุด", // TH-REVIEW
-  openAlerts: "แจ้งเตือน", // TH-REVIEW
-  weather: "อากาศ", // TH-REVIEW
-  weatherNow: "ตอนนี้", // TH-REVIEW
-  boardFarm: "ฟาร์ม", // TH-REVIEW
-  recordWork: "บันทึกงาน", // TH-REVIEW
-  who: "ใคร", // TH-REVIEW
-  item: "รายการ", // TH-REVIEW
-  fromDate: "ตั้งแต่", // TH-REVIEW
-  toDate: "ถึง", // TH-REVIEW
-  edited: "แก้ไขแล้ว", // TH-REVIEW
-  amount: "จำนวน", // TH-REVIEW
+  edit: "แก้ไข", // 
+  undo: "เลิกทำ", // 
+  archivedToast: "เก็บถาวรแล้ว", // 
+  openTasks: "งานที่ค้างอยู่", // 
+  photoGallery: "รูปภาพ", // 
+  mapPosition: "ตำแหน่งบนแผนที่", // 
+  itemCount: "รายการ", // 
+  farmToday: "ฟาร์มวันนี้", // 
+  lowStock: "ใกล้หมด", // 
+  recentWork: "งานล่าสุด", // 
+  openAlerts: "แจ้งเตือน", // 
+  weather: "อากาศ", // 
+  weatherNow: "ตอนนี้", // 
+  boardFarm: "ฟาร์ม", // 
+  recordWork: "บันทึกงาน", // 
+  who: "ใคร", // 
+  item: "รายการ", // 
+  fromDate: "ตั้งแต่", // 
+  toDate: "ถึง", // 
+  edited: "แก้ไขแล้ว", // 
+  amount: "จำนวน", // 
   done: "เสร็จแล้ว",
   markDone: "ทำเสร็จแล้ว",
   notes: "หมายเหตุ",
@@ -1184,8 +1228,8 @@ const th: Dict = {
   noTasks: "ไม่มีงานค้าง เยี่ยมมาก!",
   overdue: "เลยกำหนด",
   dueToday: "ครบกำหนดวันนี้",
-  late: "เลยกำหนด", // TH-REVIEW
-  upcoming: "กำลังจะมาถึง", // TH-REVIEW
+  late: "เลยกำหนด", // 
+  upcoming: "กำลังจะมาถึง", // 
   allTasks: "งานทั้งหมด",
   newTask: "งานใหม่",
   newSchedule: "งานประจำ",
@@ -1202,14 +1246,14 @@ const th: Dict = {
   title: "ชื่องาน",
   type: "ประเภท",
   name: "ชื่อ",
-  fullNameRecords: "ชื่อ-นามสกุล (สำหรับบันทึก)", // TH-REVIEW
-  nickname: "ชื่อเล่น", // TH-REVIEW
-  nicknameHint: "แสดงบน Hub และ Go แทนชื่อจริง", // TH-REVIEW
+  fullNameRecords: "ชื่อ-นามสกุล (สำหรับบันทึก)", // 
+  nickname: "ชื่อเล่น", // 
+  nicknameHint: "แสดงบน Hub และ Go แทนชื่อจริง", // 
   nameTh: "ชื่อ (ภาษาไทย)",
   area: "พื้นที่",
   areas: "พื้นที่",
-  data: "ข้อมูล", // TH-REVIEW
-  downloadAll: "ดาวน์โหลดทั้งหมด (ZIP)", // TH-REVIEW
+  data: "ข้อมูล", // 
+  downloadAll: "ดาวน์โหลดทั้งหมด (ZIP)", // 
   none: "ไม่มี",
   details: "รายละเอียด",
   history: "ประวัติ",
@@ -1221,15 +1265,15 @@ const th: Dict = {
   archive: "เก็บเข้าคลัง",
   scanHint: "หันกล้องไปที่ป้าย QR",
   notFound: "ไม่พบรายการที่มีรหัสนี้",
-  itemNotFound: "ไม่พบรายการนี้", // TH-REVIEW
-  backToItems: "กลับไปที่รายการ", // TH-REVIEW
-  noPermission: "ไม่มีสิทธิ์", // TH-REVIEW
-  itemManagerOnly: "เฉพาะผู้จัดการเท่านั้นที่เพิ่มหรือแก้ไขรายการได้", // TH-REVIEW
-  condition: "สภาพ", // TH-REVIEW
-  conditionHealthy: "ปกติ", // TH-REVIEW
-  conditionAttention: "ต้องดูแล", // TH-REVIEW
-  conditionMaintenanceDue: "ถึงกำหนดซ่อมบำรุง", // TH-REVIEW
-  workerUpdateTitle: "อัปเดตสภาพและหมายเหตุ", // TH-REVIEW
+  itemNotFound: "ไม่พบรายการนี้", // 
+  backToItems: "กลับไปที่รายการ", // 
+  noPermission: "ไม่มีสิทธิ์", // 
+  itemManagerOnly: "เฉพาะผู้จัดการเท่านั้นที่เพิ่มหรือแก้ไขรายการได้", // 
+  condition: "สภาพ", // 
+  conditionHealthy: "ปกติ", // 
+  conditionAttention: "ต้องดูแล", // 
+  conditionMaintenanceDue: "ถึงกำหนดซ่อมบำรุง", // 
+  workerUpdateTitle: "อัปเดตสภาพและหมายเหตุ", // 
   enterCode: "หรือพิมพ์รหัส",
   open: "เปิด",
   latest: "ค่าล่าสุด",
@@ -1247,7 +1291,7 @@ const th: Dict = {
     false_alarm: "แจ้งเตือนผิด",
     not_in_use: "เลิกใช้ตัววัดนี้: หยุดแจ้งเตือน",
     other: "อื่น ๆ",
-  } as Record<string, string>, // TH-REVIEW
+  } as Record<string, string>, // 
   alertNotes: "บันทึก: เห็นอะไร ทำอะไร",
   alertHandledWaiting: "จัดการแล้ว รอค่าที่ปกติ",
   alertHandledBy: "จัดการโดย",
@@ -1255,10 +1299,10 @@ const th: Dict = {
   alertSavedClosed: "บันทึกแล้ว ค่ากลับมาปกติแล้ว ปิดการแจ้งเตือนแล้ว",
   alertPickOne: "เลือกสิ่งที่คุณทำ",
   alertSince: "ตั้งแต่",
-  alarmNobodyWatching: "ตอนนี้ไม่มีตัววัดเฝ้าที่นี่", alarmGoing: "ฉันกำลังไปดู", alarmQuiet: "ปิดเสียงหน้าจอนี้ 2 นาที", // TH-REVIEW
-  alarmSoundOff: "เบราว์เซอร์ปิดเสียงอยู่ แตะที่นี่เพื่อเปิดเสียง", alarmUrgent: "ด่วน", alarmDoNow: "ทำตอนนี้:", alarmSince: "เริ่มเมื่อ {n} นาทีที่แล้ว", // TH-REVIEW
-  alarmOnWay: "{who}กำลังไปดู ตั้งแต่ {time}", alarmHandled: "{who}จัดการแล้วเมื่อ {time} รอค่าที่ปกติ", alarmNoOne: "ยังไม่มีใครรับเรื่อง", // TH-REVIEW
-  alarmCannotCheck: "ตรวจการแจ้งเตือนไม่ได้ ติดต่อฮับไม่ได้ กำลังลองใหม่", alarmSomebody: "มีคน", alarmFailed: "ยังไม่ได้บันทึก ติดต่อฮับไม่ได้ ลองอีกครั้ง", // TH-REVIEW
+  alarmNobodyWatching: "ตอนนี้ไม่มีตัววัดเฝ้าที่นี่", alarmGoing: "ฉันกำลังไปดู", alarmQuiet: "ปิดเสียงหน้าจอนี้ 2 นาที", // 
+  alarmSoundOff: "เบราว์เซอร์ปิดเสียงอยู่ แตะที่นี่เพื่อเปิดเสียง", alarmUrgent: "ด่วน", alarmDoNow: "ทำตอนนี้:", alarmSince: "เริ่มเมื่อ {n} นาทีที่แล้ว", // 
+  alarmOnWay: "{who}กำลังไปดู ตั้งแต่ {time}", alarmHandled: "{who}จัดการแล้วเมื่อ {time} รอค่าที่ปกติ", alarmNoOne: "ยังไม่มีใครรับเรื่อง", // 
+  alarmCannotCheck: "ตรวจการแจ้งเตือนไม่ได้ ติดต่อฮับไม่ได้ กำลังลองใหม่", alarmSomebody: "มีคน", alarmFailed: "ยังไม่ได้บันทึก ติดต่อฮับไม่ได้ ลองอีกครั้ง", // 
   alertNoSignal: "ไม่มีสัญญาณ",
   alertLowStockWord: "ใกล้หมด",
   alertNowReading: "ค่าตอนนี้",
@@ -1330,15 +1374,15 @@ const th: Dict = {
   sensorChart24: "24 ชั่วโมง",
   sensorChart7: "7 วัน",
   sensorChart30: "30 วัน",
-  sensorLogin: "ชื่อผู้ใช้เซนเซอร์", // TH-REVIEW
-  sensorLoginHint: "เซนเซอร์แต่ละตัวมีชื่อผู้ใช้ MQTT ของตัวเองได้ ใช้ส่งค่าของเซนเซอร์นี้ได้อย่างเดียว", // TH-REVIEW
-  sensorLoginExisting: "ชื่อผู้ใช้: {username}", // TH-REVIEW
-  sensorLoginReplaceNote: "สร้างชื่อผู้ใช้ใหม่แล้วรหัสผ่านเดิมของเซนเซอร์นี้จะใช้ไม่ได้", // TH-REVIEW
-  sensorLoginMake: "สร้างชื่อผู้ใช้สำหรับเซนเซอร์นี้", // TH-REVIEW
-  sensorLoginDone: "สร้างชื่อผู้ใช้ใหม่แล้ว รหัสผ่านจะแสดงครั้งนี้ครั้งเดียว", // TH-REVIEW
-  sensorLoginUsername: "ชื่อผู้ใช้", // TH-REVIEW
-  sensorLoginPassword: "รหัสผ่าน", // TH-REVIEW
-  sensorLoginTopic: "ส่งค่าที่หัวข้อ", // TH-REVIEW
+  sensorLogin: "ชื่อผู้ใช้เซนเซอร์", // 
+  sensorLoginHint: "เซนเซอร์แต่ละตัวมีชื่อผู้ใช้ MQTT ของตัวเองได้ ใช้ส่งค่าของเซนเซอร์นี้ได้อย่างเดียว", // 
+  sensorLoginExisting: "ชื่อผู้ใช้: {username}", // 
+  sensorLoginReplaceNote: "สร้างชื่อผู้ใช้ใหม่แล้วรหัสผ่านเดิมของเซนเซอร์นี้จะใช้ไม่ได้", // 
+  sensorLoginMake: "สร้างชื่อผู้ใช้สำหรับเซนเซอร์นี้", // 
+  sensorLoginDone: "สร้างชื่อผู้ใช้ใหม่แล้ว รหัสผ่านจะแสดงครั้งนี้ครั้งเดียว", // 
+  sensorLoginUsername: "ชื่อผู้ใช้", // 
+  sensorLoginPassword: "รหัสผ่าน", // 
+  sensorLoginTopic: "ส่งค่าที่หัวข้อ", // 
   workSheetCsv: "ดาวน์โหลด CSV",
   farmLogo: "โลโก้ฟาร์มสำหรับรายงาน",
   farmLogoHint: "ไฟล์ PNG หรือ JPEG (ไม่บังคับ) แสดงบนหัวรายงาน ถ้าไม่ใส่จะใช้โลโก้ Farmeez",
@@ -1356,10 +1400,10 @@ const th: Dict = {
   days7: "7 วัน",
   days30: "30 วัน",
   farmName: "ชื่อฟาร์ม",
-  farmLocation: "ที่ตั้งฟาร์ม", // TH-REVIEW
-  noFarmLocation: "ตั้งที่ตั้งฟาร์มได้ที่หน้าตั้งค่า", // TH-REVIEW
-  latitude: "ละติจูด", // TH-REVIEW
-  longitude: "ลองจิจูด", // TH-REVIEW
+  farmLocation: "ที่ตั้งฟาร์ม", // 
+  noFarmLocation: "ตั้งที่ตั้งฟาร์มได้ที่หน้าตั้งค่า", // 
+  latitude: "ละติจูด", // 
+  longitude: "ลองจิจูด", // 
   language: "ภาษา",
   users: "คนงานและผู้ใช้",
   addPerson: "เพิ่มคน",
@@ -1371,7 +1415,7 @@ const th: Dict = {
   enableNotifications: "เปิดการแจ้งเตือน",
   testNotification: "ทดสอบ",
   notifOn: "เปิดการแจ้งเตือนบนโทรศัพท์นี้แล้ว",
-  installHint: "บน iPhone: กด แชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิด ฟาร์มีซ ฮับ จากหน้าจอโฮมเพื่ออนุญาตการแจ้งเตือน", // TH-REVIEW
+  installHint: "บน iPhone: กด แชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิด ฟาร์มีซ ฮับ จากหน้าจอโฮมเพื่ออนุญาตการแจ้งเตือน", // 
   backups: "สำรองข้อมูล",
   backupNow: "สำรองข้อมูลตอนนี้",
   backupFolder: "โฟลเดอร์ (ในที่เก็บสำรองข้อมูล)",
@@ -1380,39 +1424,39 @@ const th: Dict = {
   lastBackup: "สำรองข้อมูลล่าสุด",
   certHint: "ติดตั้งครั้งเดียวในแต่ละเครื่อง เพื่อให้เปิดแอปได้โดยไม่มีคำเตือน",
   downloadCert: "ดาวน์โหลดใบรับรอง",
-  // L1 H3
-  phones: "โทรศัพท์", // TH-REVIEW
-  addPhone: "เพิ่มโทรศัพท์", // TH-REVIEW
-  pairCode: "รหัสจับคู่", // TH-REVIEW
-  pairCodeHint: "สแกนรหัสนี้ใน Farmeez Go หรือพิมพ์รหัสด้านล่าง", // TH-REVIEW
-  pairNewCode: "รหัสจับคู่ใหม่", // TH-REVIEW
-  pairMe: "ฉัน", // TH-REVIEW
-  pairFingerprint: "ลายนิ้วมือใบรับรองของ Hub (ใช้เทียบเมื่อพิมพ์ที่อยู่เอง)", // TH-REVIEW
-  pairCodeOr: "หรือพิมพ์รหัสนี้ในแอป", // TH-REVIEW
-  pairExpires: "รหัสหมดอายุ", // TH-REVIEW
-  revoke: "เพิกถอน", // TH-REVIEW
-  paired: "จับคู่แล้ว", // TH-REVIEW
-  phone: "โทรศัพท์", // TH-REVIEW
-  // L1 H6
-  conflicts: "ความขัดแย้งการซิงค์", // TH-REVIEW
-  noConflicts: "ไม่มีความขัดแย้งที่ยังไม่แก้", // TH-REVIEW
-  resolveKeepServer: "ใช้ข้อมูลเซิร์ฟเวอร์", // TH-REVIEW
-  resolveUseClient: "ใช้ข้อมูลโทรศัพท์", // TH-REVIEW
-  conflictField: "ช่องข้อมูล", // TH-REVIEW
-  clientValue: "ค่าจากโทรศัพท์", // TH-REVIEW
-  serverValue: "ค่าจากเซิร์ฟเวอร์", // TH-REVIEW
-  freeSpace: "พื้นที่ว่าง", // TH-REVIEW
-  backupMount: "ตำแหน่งที่เก็บข้อมูลสำรอง", // TH-REVIEW
-  backupStale: "ข้อมูลสำรองล่าสุดเก่ากว่า 48 ชั่วโมง", // TH-REVIEW
-  lastSeen: "เห็นล่าสุด", // TH-REVIEW
+  // 
+  phones: "โทรศัพท์", // 
+  addPhone: "เพิ่มโทรศัพท์", // 
+  pairCode: "รหัสจับคู่", // 
+  pairCodeHint: "สแกนรหัสนี้ใน Farmeez Go หรือพิมพ์รหัสด้านล่าง", // 
+  pairNewCode: "รหัสจับคู่ใหม่", // 
+  pairMe: "ฉัน", // 
+  pairFingerprint: "ลายนิ้วมือใบรับรองของ Hub (ใช้เทียบเมื่อพิมพ์ที่อยู่เอง)", // 
+  pairCodeOr: "หรือพิมพ์รหัสนี้ในแอป", // 
+  pairExpires: "รหัสหมดอายุ", // 
+  revoke: "เพิกถอน", // 
+  paired: "จับคู่แล้ว", // 
+  phone: "โทรศัพท์", // 
+  // 
+  conflicts: "ความขัดแย้งการซิงค์", // 
+  noConflicts: "ไม่มีความขัดแย้งที่ยังไม่แก้", // 
+  resolveKeepServer: "ใช้ข้อมูลเซิร์ฟเวอร์", // 
+  resolveUseClient: "ใช้ข้อมูลโทรศัพท์", // 
+  conflictField: "ช่องข้อมูล", // 
+  clientValue: "ค่าจากโทรศัพท์", // 
+  serverValue: "ค่าจากเซิร์ฟเวอร์", // 
+  freeSpace: "พื้นที่ว่าง", // 
+  backupMount: "ตำแหน่งที่เก็บข้อมูลสำรอง", // 
+  backupStale: "ข้อมูลสำรองล่าสุดเก่ากว่า 48 ชั่วโมง", // 
+  lastSeen: "เห็นล่าสุด", // 
   setupTitle: "ตั้งค่าฟาร์มของคุณ",
   setupIntro: "สร้างบัญชีเจ้าของ แล้วค่อยเพิ่มคนงานภายหลัง",
   displayName: "ชื่อของคุณ",
   create: "สร้าง",
   error: "เกิดข้อผิดพลาด",
   offlineBanner: "ออฟไลน์: แสดงข้อมูลที่บันทึกไว้",
-  noContactHub: "ติดต่อ Hub ไม่ได้ ตรวจว่าไฟและ Wi-Fi ทำงานอยู่ แล้วลองอีกครั้ง", // TH-REVIEW
-  hubProblem: "Hub ทำงานนั้นไม่สำเร็จ ลองอีกครั้ง", // TH-REVIEW
+  noContactHub: "ติดต่อ Hub ไม่ได้ ตรวจว่าไฟและ Wi-Fi ทำงานอยู่ แล้วลองอีกครั้ง", // 
+  hubProblem: "Hub ทำงานนั้นไม่สำเร็จ ลองอีกครั้ง", // 
   saved: "บันทึกแล้ว",
   logTypes: {
     activity: "งาน",
@@ -1436,7 +1480,7 @@ const th: Dict = {
     land: "ที่ดิน",
     water: "แหล่งน้ำ",
     group: "กลุ่ม",
-    inventory: "สินค้าคงคลัง", // TH-REVIEW
+    inventory: "สินค้าคงคลัง", // 
   },
   // ---- helper A: work symbols and calendar views ----
   workKinds: {
@@ -1469,7 +1513,7 @@ const th: Dict = {
   moreWork: "รายการ",
   workThisDay: "งานของวันนี้",
   nothingThisDay: "ไม่มีงานวันนี้",
-  openDay: "เปิดดูวันนี้", // TH-REVIEW
+  openDay: "เปิดดูวันนี้", // 
   c2Summary: "สรุป",
   c2Health: "สุขภาพ",
   c2Documents: "เอกสาร",
@@ -1639,7 +1683,7 @@ const th: Dict = {
   window90d: "3 เดือนข้างหน้า",
   forecastNeed: "อีก {window} ต้องใช้เงิน {amount}",
   forecastShort: "อีก {window} ขาดเงิน {amount}",
-  forecastFirstShort: "จะขาดเงิน {amount} วันที่ {date}", // TH-REVIEW
+  forecastFirstShort: "จะขาดเงิน {amount} วันที่ {date}", // 
   forecastNoCosts: "อีก {window} ยังไม่มีค่าใช้จ่ายที่วางแผนไว้",
   forecastNoPlans: "อีก {window} ยังไม่มีแผน",
   forecastAfter: "เงินคงเหลือหลังตามแผน: {amount}",
@@ -1672,24 +1716,24 @@ const th: Dict = {
   sameAsAvg: "เท่าเดิมกับเฉลี่ย 6 เดือน",
   groupName: "กลุ่มงาน (ไม่บังคับ)",
   groupNamePlaceholder: "เช่น ปศุสัตว์, บ่อปลา, นาข้าว",
-  ownerUsername: "ชื่อผู้ใช้เจ้าของ", // TH-REVIEW
-  ownerPassword: "รหัสผ่านเจ้าของ", // TH-REVIEW
-  checkingRestore: "กำลังตรวจไฟล์สำรอง…", // TH-REVIEW
-  typeRestoreConfirm: "พิมพ์ RESTORE เพื่อยืนยัน", // TH-REVIEW
-  typeRollbackConfirm: "พิมพ์ ROLLBACK เพื่อยืนยัน", // TH-REVIEW
-  typeAcceptConfirm: "พิมพ์ ACCEPT เพื่อยืนยัน", // TH-REVIEW
-  restoreActivated: "สำเนาที่กู้คืนใช้งานอยู่แล้ว โหลด Hub ใหม่และเข้าสู่ระบบอีกครั้งหากถูกถาม", // TH-REVIEW
-  restoreRolledBack: "ย้อนกลับไปใช้สำเนาเดิมของ Hub แล้ว", // TH-REVIEW
-  restoreAccepted: "ยอมรับสำเนาที่กู้คืนแล้ว ลบสำเนาเดิมออกแล้ว", // TH-REVIEW
-  reloadHub: "โหลด Hub ใหม่", // TH-REVIEW
+  ownerUsername: "ชื่อผู้ใช้เจ้าของ", // 
+  ownerPassword: "รหัสผ่านเจ้าของ", // 
+  checkingRestore: "กำลังตรวจไฟล์สำรอง…", // 
+  typeRestoreConfirm: "พิมพ์ RESTORE เพื่อยืนยัน", // 
+  typeRollbackConfirm: "พิมพ์ ROLLBACK เพื่อยืนยัน", // 
+  typeAcceptConfirm: "พิมพ์ ACCEPT เพื่อยืนยัน", // 
+  restoreActivated: "สำเนาที่กู้คืนใช้งานอยู่แล้ว โหลด Hub ใหม่และเข้าสู่ระบบอีกครั้งหากถูกถาม", // 
+  restoreRolledBack: "ย้อนกลับไปใช้สำเนาเดิมของ Hub แล้ว", // 
+  restoreAccepted: "ยอมรับสำเนาที่กู้คืนแล้ว ลบสำเนาเดิมออกแล้ว", // 
+  reloadHub: "โหลด Hub ใหม่", // 
   // d22 m3
-  tasksUnavailable: "โหลดรายการงานไม่สำเร็จ", // TH-REVIEW
-  plannedNotDone: "วางแผนไว้ {date} ยังไม่ปิดงาน", // TH-REVIEW
-  backupChecking: "กำลังตรวจสอบข้อมูลสำรอง…", // TH-REVIEW
-  backupUnknown: "ไม่ทราบสถานะข้อมูลสำรอง", // TH-REVIEW
+  tasksUnavailable: "โหลดรายการงานไม่สำเร็จ", // 
+  plannedNotDone: "วางแผนไว้ {date} ยังไม่ปิดงาน", // 
+  backupChecking: "กำลังตรวจสอบข้อมูลสำรอง…", // 
+  backupUnknown: "ไม่ทราบสถานะข้อมูลสำรอง", // 
   // d22 m2
-  mapOutlineArea: "ประมาณ {area} (จากขอบเขตที่วาด)", // TH-REVIEW
-  mapTypedArea: "พิมพ์ไว้ {area}", // TH-REVIEW
+  mapOutlineArea: "ประมาณ {area} (จากขอบเขตที่วาด)", // 
+  mapTypedArea: "พิมพ์ไว้ {area}", // 
   // d22 m4
   pestsTitle: "ศัตรูพืชและโรค",
   pestsDraft: "ฉบับร่าง ยังไม่ได้ตรวจโดยผู้เชี่ยวชาญ",
@@ -1702,113 +1746,113 @@ const th: Dict = {
   pestFirstSteps: "ทำก่อน (ไม่ใช้สารเคมี)",
   pestAskHelp: "ขอความช่วยเหลือ",
   pestSources: "แหล่งข้อมูล",
-  // Crop plan (W21)
-  cropPlan: "แผนเพาะปลูก", // TH-REVIEW
-  cropPlanDue: "วันครบกำหนด", // TH-REVIEW
-  cropPlanNoName: "พิมพ์ชื่อพืชหรือแปลงก่อน", // TH-REVIEW
-  cropPlanRepeatHalf: "การทำซ้ำต้องมีทั้งจำนวนวันและวันสุดท้าย", // TH-REVIEW
-  cropPlanRepeatLow: "ทำซ้ำได้อย่างน้อยทุก 2 วัน เพราะทำซ้ำทุก 1 วันจะได้งานเดิมซ้ำ", // TH-REVIEW
-  cropPlanRepeatOrder: "วันสุดท้ายของการทำซ้ำต้องไม่ก่อนวันของงาน", // TH-REVIEW
-  cropPlanCheckFailed: "ฮับไม่รับข้อมูลนี้:", // TH-REVIEW
-  cropPlanOneJob: "1 งาน", // TH-REVIEW
-  cropPlanFinished: "จบแผนแล้ว มี {n} งานที่ยังค้างอยู่ตามเดิม", // TH-REVIEW
-  cropPlanFinishedOne: "จบแผนแล้ว มี 1 งานที่ยังค้างอยู่ตามเดิม", // TH-REVIEW
-  cropPlanStopped: "หยุดแผนแล้ว งานในอนาคตที่ยังไม่เริ่มถูกลบ", // TH-REVIEW
-  cropPlanDayRange: "เลขวันต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 365", // TH-REVIEW
-  cropPlanRepeatRange: "ค่าการทำซ้ำต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 365", // TH-REVIEW
-  cropPlanManyActive: "มีมากกว่าหนึ่งแผนที่กำลังทำ แต่ละแผนแสดงด้านบน", // TH-REVIEW
-  cropPlanWhat: "ปลูกอะไร ที่ไหน", // TH-REVIEW
-  cropPlanJobs: "งานและเลขวัน", // TH-REVIEW
-  cropPlanDates: "ตรวจสอบวัน", // TH-REVIEW
-  cropPlanCropName: "ชื่อพืชหรือแปลง", // TH-REVIEW
-  cropPlanArea: "พื้นที่ (ไม่บังคับ)", // TH-REVIEW
-  cropPlanItem: "รายการ (ไม่บังคับ)", // TH-REVIEW
-  cropPlanStart: "วันเริ่ม", // TH-REVIEW
-  cropPlanJobTitle: "งาน", // TH-REVIEW
-  cropPlanJobType: "ประเภทงาน", // TH-REVIEW
-  cropPlanDay: "เลขวัน", // TH-REVIEW
-  cropPlanRepeatEvery: "ทำซ้ำทุก (วัน)", // TH-REVIEW
-  cropPlanRepeatUntil: "ทำซ้ำถึงเลขวัน", // TH-REVIEW
-  cropPlanAddLine: "เพิ่มงานอีก", // TH-REVIEW
-  cropPlanJobCount: "{n} งาน", // TH-REVIEW
-  cropPlanNoJobs: "เพิ่มอย่างน้อยหนึ่งงานที่มีชื่อและเลขวัน", // TH-REVIEW
-  cropPlanConfirm: "สร้างแผนนี้", // TH-REVIEW
-  cropPlanActive: "แผนที่กำลังทำ", // TH-REVIEW
-  cropPlanNextJob: "งานถัดไป", // TH-REVIEW
-  cropPlanJobsDone: "ทำแล้ว {done} จาก {total} งาน", // TH-REVIEW
-  cropPlanNoOpenJobs: "ไม่มีงานค้าง", // TH-REVIEW
-  cropPlanFinish: "จบแผน", // TH-REVIEW
-  cropPlanFinishAsk: "จบแผนนี้หรือไม่ งานที่ยังค้างจะอยู่ต่อตามเดิม", // TH-REVIEW
-  cropPlanStop: "หยุดแผน", // TH-REVIEW
-  cropPlanStopAsk: "หยุดแผนนี้หรือไม่ งานในอนาคตที่ยังไม่เริ่มจะถูกลบ งานที่ทำแล้วหรือเลยวันจะอยู่ต่อ", // TH-REVIEW
-  cropPlanEmpty: "ยังไม่มีแผนเพาะปลูก สร้างแผนแล้วงานจะไปโผล่ในรายการงาน", // TH-REVIEW
-  cropPlanStartNew: "สร้างแผนเพาะปลูก", // TH-REVIEW
-  cropPlanSecond: "ทำได้ทีละแผน", // TH-REVIEW
-  cropPlanBack: "ย้อนกลับ", // TH-REVIEW
-  cropPlanNext: "ถัดไป", // TH-REVIEW
-  cropPlanStep: "ขั้นที่ {n} จาก 3", // TH-REVIEW
-  cropPlanDateHint: "วันที่ {n} คือ {date}", // TH-REVIEW
-  cropPlanManagers: "เฉพาะเจ้าของหรือผู้จัดการสร้างแผนเพาะปลูกได้", // TH-REVIEW
-  // First run wizard (W28a)
-  firstRunLanguage: "ภาษา", // TH-REVIEW
-  firstRunLanguageHint: "เลือกภาษาสำหรับฟาร์มของคุณ เปลี่ยนได้ภายหลังในตั้งค่า", // TH-REVIEW
-  firstRunFarm: "ชื่อฟาร์มและบัญชีของคุณ", // TH-REVIEW
-  firstRunFarmPlaceholder: "เช่น ฟาร์มทอง", // TH-REVIEW
-  firstRunWhat: "คุณเลี้ยงอะไร", // TH-REVIEW
-  firstRunWhatHint: "เลือกสายพันธุ์ที่คุณเลี้ยง เปลี่ยนได้ภายหลังในตั้งค่า", // TH-REVIEW
-  firstRunWhatError: "โหลดรายการสายพันธุ์ไม่ได้", // TH-REVIEW
-  firstRunPeople: "คน", // TH-REVIEW
-  firstRunPeopleHint: "เพิ่มคนงานและผู้จัดการตอนนี้ หรือภายหลังในตั้งค่า", // TH-REVIEW
-  firstRunBackup: "ที่เก็บสำรองข้อมูล", // TH-REVIEW
-  firstRunBackupHint: "โฟลเดอร์ภายในตำแหน่งเก็บข้อมูลสำรอง เช่น farmeez", // TH-REVIEW
-  firstRunBackupInvalid: "ใช้ชื่อโฟลเดอร์ภายในตำแหน่งเก็บข้อมูลสำรอง เช่น farmeez", // TH-REVIEW
-  firstRunPhone: "เชื่อมโทรศัพท์", // TH-REVIEW
-  firstRunPhoneHint: "หลังจากนี้จะแสดงรหัสจับคู่สำหรับแอป Farmeez Go หรือดูได้อีกครั้งในตั้งค่า", // TH-REVIEW
-  firstRunPhoneQRNote: "รหัสหมดอายุใน 10 นาที เปิดแอปกดจับคู่", // TH-REVIEW
-  firstRunExample: "ฟาร์มตัวอย่าง", // TH-REVIEW
-  firstRunExampleHint: "ฟาร์มตัวอย่างเล็ก ๆ พร้อมสัตว์ พืช วัสดุ และงาน เพื่อให้ทุกหน้ามีอะไรให้ดู", // TH-REVIEW
-  addExampleFarm: "เพิ่มฟาร์มตัวอย่าง", // TH-REVIEW
-  exampleFarmAdded: "เพิ่มฟาร์มตัวอย่างแล้ว", // TH-REVIEW
-  exampleFarmNote: "มีป้ายว่าเป็นข้อมูลตัวอย่าง ลบได้ปุ่มเดียวในตั้งค่า โดยไม่กระทบข้อมูลจริง", // TH-REVIEW
-  exampleFarm: "ฟาร์มตัวอย่าง", // TH-REVIEW
-  exampleFarmRemove: "ลบฟาร์มตัวอย่าง", // TH-REVIEW
-  exampleFarmRemoved: "ลบฟาร์มตัวอย่างแล้ว ข้อมูลจริงไม่ถูกแตะต้อง", // TH-REVIEW
-  firstRunDone: "พร้อมแล้ว", // TH-REVIEW
-  firstRunDoneHint: "ตั้งค่าฟาร์มเสร็จแล้ว กด เริ่มต้น เพื่อเปิดใช้งาน", // TH-REVIEW
-  firstRunFixLater: "บางขั้นตอนต้องแก้ไขในตั้งค่า:", // TH-REVIEW
-  firstRunRequired: "กรอกช่องที่มีเครื่องหมายจำเป็นให้ครบ", // TH-REVIEW
-  firstRunUsernameInvalid: "ชื่อผู้ใช้: 2 ถึง 64 ตัว อักษร ตัวเลข จุด ขีด หรือขีดล่าง", // TH-REVIEW
-  firstRunAlreadySetUp: "ฮับนี้ตั้งค่าแล้ว เข้าสู่ระบบด้วยบัญชีเจ้าของ", // TH-REVIEW
-  firstRunSignIn: "ไปหน้าเข้าสู่ระบบ", // TH-REVIEW
-  firstRunSkip: "ข้ามขั้นตอนนี้", // TH-REVIEW
-  firstRunSkipHint: "ทำได้ภายหลังในตั้งค่า", // TH-REVIEW
-  firstRunNext: "ถัดไป", // TH-REVIEW
-  firstRunBack: "ย้อนกลับ", // TH-REVIEW
-  firstRunStart: "เริ่มต้น", // TH-REVIEW
-  firstRunCreating: "กำลังสร้าง...", // TH-REVIEW
-  skipped: "ข้ามแล้ว", // TH-REVIEW
-  usesPin: "เข้าสู่ระบบด้วย PIN", // TH-REVIEW
-  roleManager: "ผู้จัดการ", // TH-REVIEW
-  roleWorker: "คนงาน", // TH-REVIEW
-  backupPath: "โฟลเดอร์สำรองข้อมูล", // TH-REVIEW
-  generateQR: "สร้าง QR", // TH-REVIEW
-  backupLockPassword: "รหัสผ่านสำรองข้อมูล (ไม่บังคับ)", // TH-REVIEW
-  backupLockWarning: "ถ้าไม่มีรหัสผ่านนี้ ไม่มีใครเปิดไฟล์สำรองได้ แม้แต่เราเอง", // TH-REVIEW
-  backupLockedHint: "ไฟล์สำรองที่ล็อกไว้ต้องใช้รหัสผ่านก่อนกู้คืน", // TH-REVIEW
-  backupLocked: "ล็อกด้วยรหัสผ่าน", // TH-REVIEW
-  recoverySheet: "ใบช่วยกู้คืน", // TH-REVIEW
-  recoverySheetWhat: "เปิดหน้าที่พิมพ์ได้ ซึ่งมีรายการไฟล์สำรอง คำเตือนเรื่องรหัสผ่าน และวิธีกู้คืน โดยไม่แสดงรหัสผ่าน", // TH-REVIEW
-  recoverySheetPrint: "เปิดใบช่วยกู้คืนสำหรับพิมพ์", // TH-REVIEW
-  sensorLogins: "ชื่อผู้ใช้เซนเซอร์", // TH-REVIEW
-  sensorLoginsHint: "เซนเซอร์แต่ละตัวมีชื่อผู้ใช้ MQTT ของตัวเองได้ สร้างในหน้าเซนเซอร์ ใช้ส่งค่าของเซนเซอร์นั้นได้อย่างเดียว", // TH-REVIEW
-  sensorLoginsWarning: "สร้างชื่อผู้ใช้ใหม่แล้ว รหัสผ่านเดิมของเซนเซอร์นั้นจะหยุดใช้ทันที จากนั้นใส่ชื่อผู้ใช้ใหม่ที่เซนเซอร์", // TH-REVIEW
-  sensorLoginsOpen: "เปิดหน้าเซนเซอร์", // TH-REVIEW
-  help: "ช่วยเหลือ", // TH-REVIEW
-  helpIntro: "คู่มือสั้น ๆ สำหรับงานฟาร์ม 10 อย่าง เปิดได้โดยไม่ต้องใช้อินเทอร์เน็ต", // TH-REVIEW
-  helpAllJobs: "หน้าช่วยเหลือทั้งหมด", // TH-REVIEW
-  helpOpenScreen: "เปิดหน้านี้", // TH-REVIEW
-  helpNotFound: "ไม่พบหน้าช่วยเหลือ", // TH-REVIEW
-  helpSteps: "ขั้นตอน", // TH-REVIEW
+  // Crop plan
+  cropPlan: "แผนเพาะปลูก", // 
+  cropPlanDue: "วันครบกำหนด", // 
+  cropPlanNoName: "พิมพ์ชื่อพืชหรือแปลงก่อน", // 
+  cropPlanRepeatHalf: "การทำซ้ำต้องมีทั้งจำนวนวันและวันสุดท้าย", // 
+  cropPlanRepeatLow: "ทำซ้ำได้อย่างน้อยทุก 2 วัน เพราะทำซ้ำทุก 1 วันจะได้งานเดิมซ้ำ", // 
+  cropPlanRepeatOrder: "วันสุดท้ายของการทำซ้ำต้องไม่ก่อนวันของงาน", // 
+  cropPlanCheckFailed: "ฮับไม่รับข้อมูลนี้:", // 
+  cropPlanOneJob: "1 งาน", // 
+  cropPlanFinished: "จบแผนแล้ว มี {n} งานที่ยังค้างอยู่ตามเดิม", // 
+  cropPlanFinishedOne: "จบแผนแล้ว มี 1 งานที่ยังค้างอยู่ตามเดิม", // 
+  cropPlanStopped: "หยุดแผนแล้ว งานในอนาคตที่ยังไม่เริ่มถูกลบ", // 
+  cropPlanDayRange: "เลขวันต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 365", // 
+  cropPlanRepeatRange: "ค่าการทำซ้ำต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 365", // 
+  cropPlanManyActive: "มีมากกว่าหนึ่งแผนที่กำลังทำ แต่ละแผนแสดงด้านบน", // 
+  cropPlanWhat: "ปลูกอะไร ที่ไหน", // 
+  cropPlanJobs: "งานและเลขวัน", // 
+  cropPlanDates: "ตรวจสอบวัน", // 
+  cropPlanCropName: "ชื่อพืชหรือแปลง", // 
+  cropPlanArea: "พื้นที่ (ไม่บังคับ)", // 
+  cropPlanItem: "รายการ (ไม่บังคับ)", // 
+  cropPlanStart: "วันเริ่ม", // 
+  cropPlanJobTitle: "งาน", // 
+  cropPlanJobType: "ประเภทงาน", // 
+  cropPlanDay: "เลขวัน", // 
+  cropPlanRepeatEvery: "ทำซ้ำทุก (วัน)", // 
+  cropPlanRepeatUntil: "ทำซ้ำถึงเลขวัน", // 
+  cropPlanAddLine: "เพิ่มงานอีก", // 
+  cropPlanJobCount: "{n} งาน", // 
+  cropPlanNoJobs: "เพิ่มอย่างน้อยหนึ่งงานที่มีชื่อและเลขวัน", // 
+  cropPlanConfirm: "สร้างแผนนี้", // 
+  cropPlanActive: "แผนที่กำลังทำ", // 
+  cropPlanNextJob: "งานถัดไป", // 
+  cropPlanJobsDone: "ทำแล้ว {done} จาก {total} งาน", // 
+  cropPlanNoOpenJobs: "ไม่มีงานค้าง", // 
+  cropPlanFinish: "จบแผน", // 
+  cropPlanFinishAsk: "จบแผนนี้หรือไม่ งานที่ยังค้างจะอยู่ต่อตามเดิม", // 
+  cropPlanStop: "หยุดแผน", // 
+  cropPlanStopAsk: "หยุดแผนนี้หรือไม่ งานในอนาคตที่ยังไม่เริ่มจะถูกลบ งานที่ทำแล้วหรือเลยวันจะอยู่ต่อ", // 
+  cropPlanEmpty: "ยังไม่มีแผนเพาะปลูก สร้างแผนแล้วงานจะไปโผล่ในรายการงาน", // 
+  cropPlanStartNew: "สร้างแผนเพาะปลูก", // 
+  cropPlanSecond: "ทำได้ทีละแผน", // 
+  cropPlanBack: "ย้อนกลับ", // 
+  cropPlanNext: "ถัดไป", // 
+  cropPlanStep: "ขั้นที่ {n} จาก 3", // 
+  cropPlanDateHint: "วันที่ {n} คือ {date}", // 
+  cropPlanManagers: "เฉพาะเจ้าของหรือผู้จัดการสร้างแผนเพาะปลูกได้", // 
+  // First run wizard
+  firstRunLanguage: "ภาษา", // 
+  firstRunLanguageHint: "เลือกภาษาสำหรับฟาร์มของคุณ เปลี่ยนได้ภายหลังในตั้งค่า", // 
+  firstRunFarm: "ชื่อฟาร์มและบัญชีของคุณ", // 
+  firstRunFarmPlaceholder: "เช่น ฟาร์มทอง", // 
+  firstRunWhat: "คุณเลี้ยงอะไร", // 
+  firstRunWhatHint: "เลือกสายพันธุ์ที่คุณเลี้ยง เปลี่ยนได้ภายหลังในตั้งค่า", // 
+  firstRunWhatError: "โหลดรายการสายพันธุ์ไม่ได้", // 
+  firstRunPeople: "คน", // 
+  firstRunPeopleHint: "เพิ่มคนงานและผู้จัดการตอนนี้ หรือภายหลังในตั้งค่า", // 
+  firstRunBackup: "ที่เก็บสำรองข้อมูล", // 
+  firstRunBackupHint: "โฟลเดอร์ภายในตำแหน่งเก็บข้อมูลสำรอง เช่น farmeez", // 
+  firstRunBackupInvalid: "ใช้ชื่อโฟลเดอร์ภายในตำแหน่งเก็บข้อมูลสำรอง เช่น farmeez", // 
+  firstRunPhone: "เชื่อมโทรศัพท์", // 
+  firstRunPhoneHint: "หลังจากนี้จะแสดงรหัสจับคู่สำหรับแอป Farmeez Go หรือดูได้อีกครั้งในตั้งค่า", // 
+  firstRunPhoneQRNote: "รหัสหมดอายุใน 10 นาที เปิดแอปกดจับคู่", // 
+  firstRunExample: "ฟาร์มตัวอย่าง", // 
+  firstRunExampleHint: "ฟาร์มตัวอย่างเล็ก ๆ พร้อมสัตว์ พืช วัสดุ และงาน เพื่อให้ทุกหน้ามีอะไรให้ดู", // 
+  addExampleFarm: "เพิ่มฟาร์มตัวอย่าง", // 
+  exampleFarmAdded: "เพิ่มฟาร์มตัวอย่างแล้ว", // 
+  exampleFarmNote: "มีป้ายว่าเป็นข้อมูลตัวอย่าง ลบได้ปุ่มเดียวในตั้งค่า โดยไม่กระทบข้อมูลจริง", // 
+  exampleFarm: "ฟาร์มตัวอย่าง", // 
+  exampleFarmRemove: "ลบฟาร์มตัวอย่าง", // 
+  exampleFarmRemoved: "ลบฟาร์มตัวอย่างแล้ว ข้อมูลจริงไม่ถูกแตะต้อง", // 
+  firstRunDone: "พร้อมแล้ว", // 
+  firstRunDoneHint: "ตั้งค่าฟาร์มเสร็จแล้ว กด เริ่มต้น เพื่อเปิดใช้งาน", // 
+  firstRunFixLater: "บางขั้นตอนต้องแก้ไขในตั้งค่า:", // 
+  firstRunRequired: "กรอกช่องที่มีเครื่องหมายจำเป็นให้ครบ", // 
+  firstRunUsernameInvalid: "ชื่อผู้ใช้: 2 ถึง 64 ตัว อักษร ตัวเลข จุด ขีด หรือขีดล่าง", // 
+  firstRunAlreadySetUp: "ฮับนี้ตั้งค่าแล้ว เข้าสู่ระบบด้วยบัญชีเจ้าของ", // 
+  firstRunSignIn: "ไปหน้าเข้าสู่ระบบ", // 
+  firstRunSkip: "ข้ามขั้นตอนนี้", // 
+  firstRunSkipHint: "ทำได้ภายหลังในตั้งค่า", // 
+  firstRunNext: "ถัดไป", // 
+  firstRunBack: "ย้อนกลับ", // 
+  firstRunStart: "เริ่มต้น", // 
+  firstRunCreating: "กำลังสร้าง...", // 
+  skipped: "ข้ามแล้ว", // 
+  usesPin: "เข้าสู่ระบบด้วย PIN", // 
+  roleManager: "ผู้จัดการ", // 
+  roleWorker: "คนงาน", // 
+  backupPath: "โฟลเดอร์สำรองข้อมูล", // 
+  generateQR: "สร้าง QR", // 
+  backupLockPassword: "รหัสผ่านสำรองข้อมูล (ไม่บังคับ)", // 
+  backupLockWarning: "ถ้าไม่มีรหัสผ่านนี้ ไม่มีใครเปิดไฟล์สำรองได้ แม้แต่เราเอง", // 
+  backupLockedHint: "ไฟล์สำรองที่ล็อกไว้ต้องใช้รหัสผ่านก่อนกู้คืน", // 
+  backupLocked: "ล็อกด้วยรหัสผ่าน", // 
+  recoverySheet: "ใบช่วยกู้คืน", // 
+  recoverySheetWhat: "เปิดหน้าที่พิมพ์ได้ ซึ่งมีรายการไฟล์สำรอง คำเตือนเรื่องรหัสผ่าน และวิธีกู้คืน โดยไม่แสดงรหัสผ่าน", // 
+  recoverySheetPrint: "เปิดใบช่วยกู้คืนสำหรับพิมพ์", // 
+  sensorLogins: "ชื่อผู้ใช้เซนเซอร์", // 
+  sensorLoginsHint: "เซนเซอร์แต่ละตัวมีชื่อผู้ใช้ MQTT ของตัวเองได้ สร้างในหน้าเซนเซอร์ ใช้ส่งค่าของเซนเซอร์นั้นได้อย่างเดียว", // 
+  sensorLoginsWarning: "สร้างชื่อผู้ใช้ใหม่แล้ว รหัสผ่านเดิมของเซนเซอร์นั้นจะหยุดใช้ทันที จากนั้นใส่ชื่อผู้ใช้ใหม่ที่เซนเซอร์", // 
+  sensorLoginsOpen: "เปิดหน้าเซนเซอร์", // 
+  help: "ช่วยเหลือ", // 
+  helpIntro: "คู่มือสั้น ๆ สำหรับงานฟาร์ม 10 อย่าง เปิดได้โดยไม่ต้องใช้อินเทอร์เน็ต", // 
+  helpAllJobs: "หน้าช่วยเหลือทั้งหมด", // 
+  helpOpenScreen: "เปิดหน้านี้", // 
+  helpNotFound: "ไม่พบหน้าช่วยเหลือ", // 
+  helpSteps: "ขั้นตอน", // 
 };
 
 export const dictionaries = { en, th };

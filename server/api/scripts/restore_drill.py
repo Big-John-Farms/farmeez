@@ -1,4 +1,4 @@
-"""Two-phase browser-restore drill against a disposable database (M2.3/A4).
+"""Two-phase browser-restore drill against a disposable database.
 
 Run with DATABASE_URL, DATA_DIR and BACKUP_DIR pointing at a disposable stack
 (see tools/restore-drill.sh). Verifies prepare -> activate -> rollback and a
@@ -136,7 +136,7 @@ async def main() -> dict:
         farm = await settings_store.get(session, "farm_name")
     check(farm == "Drill Farm", "accepted restore stays active")
 
-    # Phase 3: password-locked backup (H42) -> refused wrong password -> prepare/activate/accept.
+    # Phase 3: password-locked backup -> refused wrong password -> prepare/activate/accept.
     locked_password = "drill-locked-password-123"
     before_locked = await archive.db_snapshot()
     async with SessionLocal() as session:

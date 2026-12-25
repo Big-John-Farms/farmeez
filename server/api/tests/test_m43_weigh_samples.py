@@ -1,4 +1,4 @@
-"""M4.3/I15: weighing samples with average, units and trend history."""
+"""weighing samples with average, units and trend history."""
 
 import uuid
 from decimal import Decimal

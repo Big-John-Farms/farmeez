@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Asset, CashEntry, Category, Log, Sale
 from app.services import settings_store, texts
-from app.services import treatment_holds as holds
+from app.services import money_gate
 from app.services.farm_day import farm_day, farm_today
 from app.services.money_format import format_money
 
@@ -553,7 +553,7 @@ async def sync_log_cash(session: AsyncSession, log: Log) -> CashEntry | None:
         await session.execute(select(Sale.id).where(Sale.log_id == log.id))
     ).first()
     if existing_sale is not None:
-        # The Sale owns this money now (B2.3): never post or rewrite cash from the
+        # The Sale owns this money now: never post or rewrite cash from the
         # old log again. The sale's payment keeps the one linked cash entry.
         entry = (
             await session.execute(
@@ -561,9 +561,9 @@ async def sync_log_cash(session: AsyncSession, log: Log) -> CashEntry | None:
             )
         ).scalars().first()
         return entry
-    if await holds.sale_log_block_reason(session, log):
-        # A sale record made during a treatment hold is kept as evidence, but
-        # its money is quarantined until a person reviews the hold.
+    if await money_gate.waits(session, log):
+        # The record is kept; its money waits until a person decides.
+        await session.commit()
         return None
     details = log.details or {}
     amount = dec(details.get("amount_thb"))
@@ -678,7 +678,7 @@ async def reconcile_cash(session: AsyncSession) -> int:
     now = datetime.now(UTC)
     for entry in stale:
         # Only remove the stale entry when a replacement log in its chain
-        # actually has a live cash entry (H51b/D3): if the latest replacement
+        # actually has a live cash entry: if the latest replacement
         # has no amount, the original entry stays (nothing superseded it in
         # money terms). Follow the whole chain: A->B->C where B never posted
         # must still remove A when C has a live entry.

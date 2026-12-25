@@ -1,22 +1,22 @@
-"""sync schema (WP-H2)
+"""sync schema (WP)
 
 Revision ID: 0002_sync
 Revises: 25d15f1d8bc1
 Create Date: 2026-12-17 00:00:00.000000
 
 Design notes:
-- `sync_state` is a single-row table. The `farmeez_bump_rev()` trigger runs
+`sync_state` is a single-row table. The `farmeez_bump_rev` trigger runs
   BEFORE INSERT OR UPDATE on each synced table, locks that row while updating
-  it, and copies the new rev and `now()` (updated_at) into the row. The row
+  it, and copies the new rev and `now` (updated_at) into the row. The row
   lock is held until commit, so rev order equals commit order.
-- Backfill only assigns revs to existing rows. The backfill runs with the
-  trigger's `NEW.updated_at := now()` line absent, so existing `assets.updated_at`
+Backfill only assigns revs to existing rows. The backfill runs with the
+  trigger's `NEW.updated_at:= now` line absent, so existing `assets.updated_at`
   values are kept; the updated_at columns added to the other synced tables get
   their server default at ALTER time and are also left alone. The full trigger
   function is installed after the backfill.
-- Join tables (log_assets, log_photos, asset_photos) have no rev. Changes to
+Join tables (log_assets, log_photos, asset_photos) have no rev. Changes to
   them touch the parent row in the same transaction (services.sync.touch).
-- Downgrade drops triggers, function, new tables, indexes and new columns in
+Downgrade drops triggers, function, new tables, indexes and new columns in
   reverse order; existing farm data in the original columns is untouched.
 """
 

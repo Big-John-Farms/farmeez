@@ -1,4 +1,4 @@
-// W28a first run wizard: steps, skips, write order, and both languages.
+// first run wizard: steps, skips, write order, and both languages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

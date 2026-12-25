@@ -1,4 +1,4 @@
-"""WP-H2: sync schema migration, rev triggers and join-table touch."""
+"""WP-: sync schema migration, rev triggers and join-table touch."""
 
 import asyncio
 import os
@@ -142,7 +142,7 @@ async def test_migration_upgrade_downgrade_upgrade_with_sample_rows():
         await conn.close()
 
         # Downgrade to the initial revision (undoes 0003_ui_prefs and 0002_sync);
-        # written explicitly so later revisions do not break this H2 check.
+        # written explicitly so later revisions do not break this check.
         _run_alembic(db_url, "downgrade", "25d15f1d8bc1")
 
         conn = await asyncpg.connect(dsn)

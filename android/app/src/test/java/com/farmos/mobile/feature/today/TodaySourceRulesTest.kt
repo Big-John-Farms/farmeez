@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G21 source rules: "Order: alarm, late, to do, done; counts last" (the alarm layer is the
+ * source rules: "Order: alarm, late, to do, done; counts last" (the alarm layer is the
  * global AlarmHost, so the source rules cover the checklist order and the counts-last move),
  * the task "Record feed" flow (task row -> task "Record feed" -> Save in the prefilled
  * FEED flow), and the clipped-card rule: no fixed-height card on Today.

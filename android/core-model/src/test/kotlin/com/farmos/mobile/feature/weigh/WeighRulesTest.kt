@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G23 proof (SRP A2.3): 5 animals and 25 kg give a 5 kg average, previous samples give the
+ * proof: 5 animals and 25 kg give a 5 kg average, previous samples give the
  * growth line, and missing or zero count/weight are refused the same way the Hub refuses them.
  */
 class WeighRulesTest {

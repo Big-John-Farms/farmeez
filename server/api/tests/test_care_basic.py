@@ -1,4 +1,4 @@
-"""C3/C4 core API: read-only basic care list and the two item-page switches."""
+"""core API: read-only basic care list and the two item-page switches."""
 
 
 async def test_care_species_requires_sign_in(client):

@@ -1,7 +1,7 @@
-"""Core sync mappers (M2.5).
+"""Core sync mappers.
 
 Task assignment/reminders and the simple cash book were extension sync
-mappers before M2.5; core registers them additively for every build.
+mappers before; core registers them additively for every build.
 """
 
 import uuid
@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation
 from sqlalchemy import select
 
 from app.models import Asset, CashEntry, Category, Log, Photo, User
-from . import sync_holds_weigh
+from . import money_gate, sync_holds_weigh
 from .sync_holds_weigh import TreatmentHoldSyncMapper, WeighSampleSyncMapper
 from .sync_map import datetime_to_ms, ms_to_datetime
 
@@ -142,8 +142,15 @@ class CashEntrySyncMapper:
                     out[key] = ref
             return out
 
+        async def _refuse_waiting(log_id) -> None:
+            # Money tied to a record that waits for the owner would go around that check.
+            linked = await session.get(Log, log_id) if log_id is not None else None
+            if linked is not None and await money_gate.waits(session, linked):
+                raise ValueError("this record waits in Please check on the Hub")
+
         if row is None:
             values = await _prep(data)
+            await _refuse_waiting(values.get("logId"))
             if "day" not in values or "direction" not in values or "amount" not in values:
                 raise ValueError("cash_entry op needs day, direction and amount")
             row = CashEntry(
@@ -162,6 +169,7 @@ class CashEntrySyncMapper:
             session.add(row)
         else:
             prepared = await _prep({k: data[k] for k in changed if k in data})
+            await _refuse_waiting(prepared.get("logId"))
             attr = {"photoId": "photo_id", "logId": "log_id", "assetId": "asset_id"}
             for key, value in prepared.items():
                 setattr(row, attr.get(key, key), value)
@@ -186,7 +194,7 @@ CORE_MAPPERS = [
 
 
 async def worker_core_authorized(session, user, op) -> bool:
-    """Worker push rules for core entities (same policy as before M2.5)."""
+    """Worker push rules for core entities (same policy as before)."""
     if getattr(user, "role", None) != "worker":
         return False
     entity = op.get("entity")

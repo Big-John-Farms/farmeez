@@ -474,9 +474,11 @@ def hub_asset_to_go(hub: dict) -> dict:
     hub_type = hub.get("type")
     details = hub.get("details") or {}
     go_type = details.get("go_type") or ASSET_TYPE_FROM_HUB.get(hub_type, str(hub_type).upper())
-    archived = hub.get("status") == "archived"
+    # An item sold on the Hub has ended on the phone too; "healthy" would let the
+    # phone sell it again.
+    archived = hub.get("status") in ("archived", "sold")
     if archived:
-        end_reason = hub.get("end_reason") or "ARCHIVED"
+        end_reason = "SOLD" if hub.get("status") == "sold" else hub.get("end_reason") or "ARCHIVED"
         status = end_reason if end_reason in ARCHIVED_STATUSES else "ARCHIVED"
     else:
         condition = hub.get("condition")

@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 // through the TaskFieldsEntry hook; the values they choose are passed to
 // save(). When editing, the existing task's stored values are exposed as the
 // initial selection so a plain edit preserves them untouched.
-// SRP A3.3: SavedStateHandle keys for the task form.
+// SavedStateHandle keys for the task form.
 private const val KEY_TASK_TITLE = "task_form_title"
 private const val KEY_TASK_DESC = "task_form_description"
 private const val KEY_TASK_ASSET = "task_form_asset"
@@ -50,7 +50,7 @@ class AddTaskViewModel @Inject constructor(
     // build56 — the Add-Task header switches to Edit Task when preloaded.
     val editingTitleRes: Int get() = if (isEditing) com.farmos.mobile.R.string.task_edit else com.farmos.mobile.R.string.task_add
 
-    // SRP A3.3: typed fields live in SavedStateHandle so turning the device keeps them.
+    // typed fields live in SavedStateHandle so turning the device keeps them.
     private val _title = SavedFormField(savedStateHandle, KEY_TASK_TITLE, "")
     val title: StateFlow<String> = _title.flow
     private val _description = SavedFormField(savedStateHandle, KEY_TASK_DESC, "")
@@ -72,13 +72,13 @@ class AddTaskViewModel @Inject constructor(
     )
     val dueDate: StateFlow<Long> = _dueDate.flow
 
-    // G39: track whether the farmer has typed a due date, so loadForEdit() never overwrites it.
+    // track whether the farmer has typed a due date, so loadForEdit never overwrites it.
     private val _dueDateUserSet = MutableStateFlow(
         savedStateHandle.get<Boolean>(KEY_TASK_DUE_USER_SET) ?: false
     )
     val dueDateUserSet: StateFlow<Boolean> = _dueDateUserSet.asStateFlow()
 
-    // G42: the same guard for the other form fields, so a stored task that
+    // the same guard for the other form fields, so a stored task that
     // finishes loading never overwrites edits the farmer already made.
     private val _titleUserSet = MutableStateFlow(
         savedStateHandle.get<Boolean>(KEY_TASK_TITLE_USER_SET) ?: false
@@ -156,7 +156,7 @@ class AddTaskViewModel @Inject constructor(
     // build56 — prefill every field when editing an existing task.
     private fun loadForEdit() {
         val id = taskId ?: return
-        // G42: capture the initial contributed-field selection before the load
+        // capture the initial contributed-field selection before the load
         // suspends. If the farmer changes a field while the task is loading,
         // the loaded value must not replace that edit.
         val initialAssignedId = extensionSelection.assignedId
@@ -164,7 +164,7 @@ class AddTaskViewModel @Inject constructor(
         val initialReminderAt = extensionSelection.reminderAt
         viewModelScope.launch {
             val task = taskRepository.getByIdOnce(id) ?: return@launch
-            // G42: never overwrite a field the farmer already edited.
+            // never overwrite a field the farmer already edited.
             if (!_titleUserSet.value) {
                 _title.value = task.title
             }
@@ -179,7 +179,7 @@ class AddTaskViewModel @Inject constructor(
                 _priority.value = task.priority
                 savedStateHandle[KEY_TASK_PRIORITY] = task.priority.name
             }
-            // G39: never overwrite a due date the farmer typed while the stored task loads.
+            // never overwrite a due date the farmer typed while the stored task loads.
             if (!_dueDateUserSet.value) {
                 _dueDate.value = task.dueDate ?: System.currentTimeMillis()
             }

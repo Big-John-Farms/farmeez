@@ -156,7 +156,7 @@ async def test_two_simultaneous_posts_with_the_same_id(client, owner):
 
 
 async def test_kg_purchase_of_a_bag_unit_item_buys_bags_once(client, owner):
-    """H5b: a kg purchase of a bag-unit item converts to bags and pays money once."""
+    """a kg purchase of a bag-unit item converts to bags and pays money once."""
     from decimal import Decimal
 
     r = await client.post("/api/assets", headers=owner, json={

@@ -35,7 +35,7 @@ fun ScreenPlaceholder(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Brand emblem (WP-T1): also the splash/placeholder face of the app.
+        // Brand emblem (WP): also the splash/placeholder face of the app.
         Image(
             painter = painterResource(R.drawable.farmeez_emblem),
             contentDescription = null,

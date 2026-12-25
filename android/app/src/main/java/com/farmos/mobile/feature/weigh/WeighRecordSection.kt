@@ -59,7 +59,7 @@ private fun formatDay(iso: String): String {
 }
 
 /**
- * G23 record-screen section: number of animals + total weight -> live average per animal,
+ * record-screen section: number of animals + total weight -> live average per animal,
  * and a growth line built from the item's earlier samples. Works fully offline.
  */
 @Composable
@@ -221,7 +221,7 @@ private fun WeighGrowthChart(samples: List<WeighSample>, modifier: Modifier = Mo
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(110.dp)  // R5 fixed presentational size
+            .height(110.dp)  // 
             .padding(vertical = 4.dp)
     ) {
         val left = 10.dp.toPx()

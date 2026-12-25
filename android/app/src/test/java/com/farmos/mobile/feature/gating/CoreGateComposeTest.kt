@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * M2.5 gating: the app itself owns helpers, reminders/task
+ * gating: the app itself owns helpers, reminders/task
  * assignment and simple money. Core sources name no extension classes or
  * routes; owner/manager screens stay away from helpers (worker PIN role).
  */
@@ -54,8 +54,8 @@ class CoreGateComposeTest {
         assertTrue(moneyAllowed("owner"))
         assertTrue(moneyAllowed("manager"))
         assertTrue(!moneyAllowed("worker"))
-        assertTrue(!moneyAllowed(null)) // fail closed until role is loaded
-        assertTrue(!moneyAllowed("")) // paired legacy row without a role
+        assertTrue(!moneyAllowed(null)) // 
+        assertTrue(!moneyAllowed("")) // 
     }
 
     @Test

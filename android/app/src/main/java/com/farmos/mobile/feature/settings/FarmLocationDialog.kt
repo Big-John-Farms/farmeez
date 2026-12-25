@@ -54,7 +54,7 @@ internal fun FarmLocationDialog(
     val initialCenter = remember(savedLat, savedLng) {
         if (savedLat != null && savedLng != null) MapCenter(savedLat, savedLng) else DEFAULT_MAP_CENTER
     }
-    // SRP A3.3: typed/pasted coordinates and the map center survive turning the device.
+    // typed/pasted coordinates and the map center survive turning the device.
     var previewLat by rememberSaveable { mutableStateOf(initialCenter.lat) }
     var previewLng by rememberSaveable { mutableStateOf(initialCenter.lng) }
     val previewCenter = MapCenter(previewLat, previewLng)
@@ -111,7 +111,7 @@ internal fun FarmLocationDialog(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(190.dp)  // R5 fixed presentational size
+                        .height(190.dp)  // 
                         .clip(RoundedCornerShape(12.dp))
                 ) {
                     SatelliteMap(

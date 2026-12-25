@@ -1,4 +1,4 @@
-"""WP-H4: sync push, pull, conflicts, photo idempotency and mapping fixtures."""
+"""WP-: sync push, pull, conflicts, photo idempotency and mapping fixtures."""
 
 import hashlib
 import io
@@ -925,7 +925,7 @@ async def test_console_task_delete_is_soft_and_reaches_phone(client, owner):
 
 
 async def test_console_log_with_asset_reaches_phone(client, owner):
-    """F1/F2: a console record created with an asset must carry primary_asset_id
+    """a console record created with an asset must carry primary_asset_id
     so paired phones receive it (activity assetId) instead of silently skipping it."""
     r = await client.post("/api/assets", json={"type": "animal", "name": "Sync test cow"}, headers=owner)
     assert r.status_code == 201, r.text
@@ -948,7 +948,7 @@ async def test_console_log_with_asset_reaches_phone(client, owner):
 
 
 async def test_activity_mapping_falls_back_to_related_asset():
-    """F1/F2: historical console logs saved with primary_asset_id NULL must still map
+    """historical console logs saved with primary_asset_id NULL must still map
     to a Go activity assetId via their first related asset."""
     related = str(uuid.uuid4())
     activity = sync_map.hub_activity_to_go(
@@ -1012,7 +1012,7 @@ async def test_old_phone_minimal_payloads_apply(client, owner):
 
 async def test_new_phone_unknown_fields_are_ignored(client, owner):
     """A newer phone build sends fields an older Hub does not know. The old Hub
-    must ignore them (H45: new phone with old Hub) instead of refusing the batch."""
+    must ignore them (new phone with old Hub) instead of refusing the batch."""
     device = await _device(client, owner, "New phone")
     asset_id = str(uuid.uuid4())
     data = {

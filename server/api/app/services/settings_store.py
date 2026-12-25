@@ -28,13 +28,13 @@ DEFAULTS: dict[str, Any] = {
     "care_card_enabled": True,
     "tree_finder_enabled": True,
     "work_by_person": True,  # the single switch for the By person work view
-    # TV board (M3.3).
+    # TV board.
     "board_screens": ["farm", "power", "animals", "cameras", "work", "crops"],
     "board_seconds": 20,
     "board_hide_names": False,
     "board_night_dim": True,
     "board_sound": False,
-    # M2.5 reminders and simple cash book.
+    # reminders and simple cash book.
     "reminder_minutes_before": 30,
     "cash_opening_balance": 0,
 }

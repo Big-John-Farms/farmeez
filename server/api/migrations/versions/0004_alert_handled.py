@@ -1,4 +1,4 @@
-"""alerts can be handled like a task (Hub feedback round 1, B1)
+"""alerts can be handled like a task (Hub feedback round 1)
 
 Revision ID: 0004_alert_handled
 Revises: 0003_ui_prefs

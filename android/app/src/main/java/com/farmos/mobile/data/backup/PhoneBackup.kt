@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
-// A2.7 (G31) phone-only backup. The farmer picks a folder with the Android folder picker
+// phone-only backup. The farmer picks a folder with the Android folder picker
 // (ACTION_OPEN_DOCUMENT_TREE); the app keeps that permission and remembers the folder, writes
 // one backup ZIP there a week, reminds after 7 days without one, and restores on another phone
 // from a file in that folder. No network is needed and nothing leaves the phone.

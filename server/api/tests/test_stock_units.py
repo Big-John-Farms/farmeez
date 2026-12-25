@@ -1,4 +1,4 @@
-"""H5: stock numbers with units - one base unit, legacy prices in their written unit, no fake zeros."""
+"""stock numbers with units - one base unit, legacy prices in their written unit, no fake zeros."""
 
 import uuid
 from datetime import date
@@ -58,7 +58,7 @@ def test_plain_same_unit_totals_are_unchanged():
 
 
 def test_legacy_bag_move_with_no_bag_size_is_excluded_not_an_error():
-    # Review P1: on main the old row was left out of the total; it must not raise now.
+    # Review: on main the old row was left out of the total; it must not raise now.
     asset = _asset("kg")
     moves = [_move(asset, 2, "bag"), _move(asset, 3, "kg")]
     included, excluded, _label = stock.counted_moves(asset, moves)
@@ -69,7 +69,7 @@ def test_legacy_bag_move_with_no_bag_size_is_excluded_not_an_error():
 
 
 def test_kg_purchase_of_a_bag_unit_item_converts_to_bags():
-    """H5b: a bag-unit item bought by weight becomes bags, not a refusal."""
+    """a bag-unit item bought by weight becomes bags, not a refusal."""
     asset = _asset("bag", bag_size=25)
     assert stock.convert_to_base(asset, Decimal("50"), "kg") == Decimal("2.000")
     moves = [_move(asset, Decimal("50"), "kg"), _move(asset, 1, "bag")]
@@ -92,7 +92,7 @@ def test_kg_to_bag_rounds_to_the_item_step():
 
 
 def test_kg_purchase_of_a_bag_item_without_bag_weight_is_refused():
-    """No bag weight means no honest bag number: the refusal stays (H5b)."""
+    """No bag weight means no honest bag number: the refusal stays."""
     import pytest
 
     asset = _asset("bag")

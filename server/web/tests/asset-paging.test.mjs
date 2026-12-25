@@ -1,4 +1,4 @@
-// W29-BF: big farms have more than the API's 1000-row page. Asset pickers and
+// big farms have more than the API's 1000-row page. Asset pickers and
 // lookups walk every page, and the server orders pages by a stable key.
 import { test } from "node:test";
 import assert from "node:assert/strict";

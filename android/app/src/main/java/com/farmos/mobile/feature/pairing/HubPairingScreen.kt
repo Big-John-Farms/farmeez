@@ -68,7 +68,7 @@ fun HubPairingScreen(
             Image(
                 painter = painterResource(R.drawable.farmeez_wordmark),
                 contentDescription = stringResource(R.string.hub_pairing_title),
-                modifier = Modifier.height(28.dp)  // R5 fixed presentational size
+                modifier = Modifier.height(28.dp)  // 
             )
         }
         when (val s = state) {
@@ -245,7 +245,7 @@ private fun SignInStep(
     onPassword: (String) -> Unit,
     onSubmit: (Map<String, String>) -> Unit
 ) {
-    // SRP A3.3: contributed sign-in fields survive turning the device.
+    // contributed sign-in fields survive turning the device.
     var extra by rememberSaveable(
         state.hubUrl,
         stateSaver = listSaver<Map<String, String>, String>(

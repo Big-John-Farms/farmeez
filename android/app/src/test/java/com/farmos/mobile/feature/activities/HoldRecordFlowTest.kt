@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.farmos.mobile.R
 import com.farmos.mobile.data.ActivityPickerPreferences
 import com.farmos.mobile.data.domain.ActivityLifecycleUseCase
 import com.farmos.mobile.data.domain.RecordHarvestUseCase
@@ -16,6 +17,7 @@ import com.farmos.mobile.data.local.entity.AnimalDetailsEntity
 import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.AssetStatus
 import com.farmos.mobile.data.local.entity.AssetType
+import com.farmos.mobile.data.local.entity.InventoryDetailsEntity
 import com.farmos.mobile.data.local.entity.TreatmentHoldEntity
 import com.farmos.mobile.data.media.PhotoStorageManager
 import com.farmos.mobile.data.repository.ActivityRepository
@@ -46,7 +48,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G22 proof on the record screen: the days typed from the label store the hold, the field is
+ * proof on the record screen: the days typed from the label store the hold, the field is
  * never filled in, a sale or slaughter during a hold is always warned (also offline), and a
  * retried save stores one hold.
  */
@@ -58,6 +60,7 @@ class HoldRecordFlowTest {
     private lateinit var context: Context
     private lateinit var db: FarmDatabase
     private lateinit var holdRepository: TreatmentHoldRepository
+    private lateinit var undoManager: RecordUndoManager
     private lateinit var vm: QuickLogViewModel
 
     private val animal = AssetEntity(
@@ -72,6 +75,7 @@ class HoldRecordFlowTest {
             .allowMainThreadQueries()
             .build()
         holdRepository = TreatmentHoldRepository(db, NoopSyncRecorder)
+        undoManager = RecordUndoManager(db.activityDao(), db.photoDao(), PhotoStorageManager(context), db)
         runBlocking {
             db.assetDao().insert(animal)
             db.animalDetailsDao().insert(AnimalDetailsEntity(animal.id, species = "Bos", isGroup = false))
@@ -105,7 +109,7 @@ class HoldRecordFlowTest {
             inventoryDetailsDao = invDao,
             animalDetailsDao = db.animalDetailsDao(),
             pickerPrefs = ActivityPickerPreferences(context),
-            undoManager = RecordUndoManager(db.activityDao(), db.photoDao(), PhotoStorageManager(context), db),
+            undoManager = undoManager,
             treatmentHoldRepository = holdRepository,
             weighSampleRepository = com.farmos.mobile.data.weigh.WeighSampleRepository(db, NoopSyncRecorder),
             assetRepository = assetRepo,
@@ -201,6 +205,16 @@ class HoldRecordFlowTest {
         // Record anyway keeps the incident record but does not mark the animal sold.
         val after = db.assetDao().getByIdOnce(animal.id)!!
         assertEquals(AssetStatus.HEALTHY, after.status)
+        assertEquals(R.string.record_saved_hold_review, vm.saveNoticeRes.value)
+        assertEquals(
+            "Saved for the owner to check. The animal is not sold and no money was added.",
+            context.getString(vm.saveNoticeRes.value!!)
+        )
+        assertEquals(
+            "Today's undo bar shows the same message, not a plain Saved",
+            R.string.record_saved_hold_review,
+            undoManager.undo.value?.messageRes
+        )
     }
 
     @Test
@@ -237,6 +251,33 @@ class HoldRecordFlowTest {
     }
 
     @Test
+    fun recordAnywayKeepsTheSuppliesThatWereUsed() = runBlocking {
+        insertHold()
+        val feed = AssetEntity(
+            id = "feed-1", type = AssetType.INVENTORY_ITEM, name = "Feed", status = AssetStatus.HEALTHY
+        )
+        db.assetDao().insert(feed)
+        db.inventoryDetailsDao().insert(InventoryDetailsEntity(assetId = feed.id, category = "feed", quantity = 10.0, unit = "kg"))
+        vm.setType(ActivityType.SALE)
+        vm.setAssetId(animal.id)
+        vm.setAmountText("1")
+        vm.setSaleMoneyText("100")
+        vm.addInventoryRow()
+        val row = vm.inventoryRows.value.single().id
+        vm.setInventoryRowAsset(row, feed.id)
+        vm.setInventoryRowUnit(row, "kg")
+        vm.setInventoryRowQuantity(row, "2")
+        vm.save(null)
+        waitFor { vm.holdWarning.value != null }
+        vm.recordAnyway(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertFalse(vm.saveFailed.value)
+        // The supplies are gone, but the animal still waits for the owner.
+        assertEquals(8.0, db.inventoryDetailsDao().getById(feed.id)!!.quantity, 0.001)
+        assertEquals(AssetStatus.HEALTHY, db.assetDao().getByIdOnce(animal.id)!!.status)
+    }
+
+    @Test
     fun aSaleWithoutAHoldIsNotWarned() = runBlocking {
         vm.setType(ActivityType.SALE)
         vm.setAssetId(animal.id)
@@ -246,6 +287,7 @@ class HoldRecordFlowTest {
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertFalse(vm.saveFailed.value)
         assertNull(vm.holdWarning.value)
+        assertNull("a normal completed sale has no owner-review notice", vm.saveNoticeRes.value)
     }
 
     @Test
@@ -281,7 +323,7 @@ class HoldRecordFlowTest {
         vm.setHoldReason("Wound")
         vm.setHoldDays("7")
         vm.setHoldSource("Product label")
-        vm.setHoldProduct("x".repeat(129)) // too long: the Hub would refuse it
+        vm.setHoldProduct("x".repeat(129)) // 
         vm.save(null)
         waitFor { vm.saveFailed.value }
         assertTrue(db.activityDao().getAllOnce().isEmpty())

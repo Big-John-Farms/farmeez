@@ -1,4 +1,4 @@
-"""Overview counts independent of capped list endpoints (A8/A9).
+"""Overview counts independent of capped list endpoints.
 
 The Overview page still fetches small lists for its rows, but totals come from
 these database counts so large task/asset sets never show partial numbers.

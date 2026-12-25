@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G23 proof (SRP A2.3): 5 animals and 25 kg give a 5 kg average, previous samples give the
+ * proof: 5 animals and 25 kg give a 5 kg average, previous samples give the
  * growth line, offline saves queue one weigh_sample op, missing/zero count or weight is
  * refused, and the Hub weigh_sample record is applied back.
  */

@@ -1,4 +1,4 @@
-"""H47h P3 hardening: backup filename backslashes, SECRET_KEY default, throttle cleanup."""
+"""hardening: backup filename backslashes, SECRET_KEY default, throttle cleanup."""
 
 import uuid
 from datetime import UTC, datetime, timedelta

@@ -22,7 +22,7 @@ class PinnedTrustTest {
         HeldCertificate.Builder()
             .commonName(host)
             .addSubjectAlternativeName(host)
-            // A13/R6: MockWebServer may hand out 127.0.0.1 on some hosts (Windows).
+            // MockWebServer may hand out 127.0.0.1 on some hosts (Windows).
             .apply { if (host == "localhost") addSubjectAlternativeName("127.0.0.1") }
             .signedBy(root)
             .build()

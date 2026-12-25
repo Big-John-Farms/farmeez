@@ -17,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -113,7 +116,7 @@ import timber.log.Timber
 /** Root composable: Scaffold + bottom navigation + NavHost for the full route set (docs/03 §4–§5). */
 @Composable
 fun FarmApp() {
-    // L2 G1: extension contributions (empty without extensions).
+    // extension contributions (empty without extensions).
     val extensionHost: ExtensionHostViewModel = hiltViewModel()
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -126,6 +129,8 @@ fun FarmApp() {
     // falls back to the route hierarchy (e.g. pushed QuickLog) elsewhere.
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { TAB_PAGE_COUNT })
+    val snackbarHostState = androidx.compose.runtime.remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     // Tab-aware navigation used by DashboardScreen/QuickActionsScreen/ActionTiles: tab targets
     // animate the pager (when TabHost is current) or land on TabHost at that page; everything
@@ -159,6 +164,7 @@ fun FarmApp() {
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showsBottomBar(currentDestination)) {
                 FarmBottomBar(navController, pagerState, currentDestination)
@@ -174,7 +180,7 @@ fun FarmApp() {
         ) {
             composable<Screen.Splash> {
                 LaunchedEffect(Unit) {
-                    delay(400) // brief branding pause; DB-init check lands here in a later phase
+                    delay(400) // 
                     navController.navigate(Screen.TabHost(PAGE_TODAY)) {
                         popUpTo(Screen.Splash) { inclusive = true }
                     }
@@ -296,8 +302,12 @@ fun FarmApp() {
                         viewModel = recordViewModel,
                         activityType = type,
                         onBack = { navController.popBackStack() },
+                        onSavedNotice = {
+                            // Saved work lands on Today's checklist, whose undo bar shows the
+                            // exact saved-for-the-owner sentence when the record waits.
+                            navController.goToTab(Screen.TabHost(PAGE_TODAY))
+                        },
                         onSaved = {
-                            // Saved work lands back on Today's checklist where it was recorded.
                             navController.goToTab(Screen.TabHost(PAGE_TODAY))
                         },
                         onAddPhoto = { navController.navigate(Screen.Camera(returnTo = "record")) }
@@ -331,6 +341,12 @@ fun FarmApp() {
                     viewModel = quickLogViewModel,
                     onBack = leaveQuickLog,
                     onSaved = leaveQuickLog,
+                    onSavedNotice = { noticeRes ->
+                        if (noticeRes != null) {
+                            scope.launch { snackbarHostState.showSnackbar(context.getString(noticeRes)) }
+                        }
+                        leaveQuickLog()
+                    },
                     onAddPhoto = { navController.navigate(Screen.Camera(returnTo = "quicklog")) },
                     onManageInventory = {
                         navController.navigate(Screen.AssetList(AssetType.INVENTORY_ITEM)) { launchSingleTop = true }
@@ -541,7 +557,7 @@ fun FarmApp() {
                     onEdit = { navController.navigate(Screen.AddTask(taskId = taskId)) { launchSingleTop = true } },
                     infoEntries = extensionHost.taskInfoEntries.toList(),
                     completionEntries = extensionHost.completionEntries.toList(),
-                    // G21: "Record feed" on a task opens the prefilled record flow for its
+                    // "Record feed" on a task opens the prefilled record flow for its
                     // asset, carrying the task id so saving the feed closes that task.
                     onRecordFeed = { assetId, taskId ->
                         navController.navigate(
@@ -670,7 +686,7 @@ fun FarmApp() {
                 )
             }
 
-            // L2 G1: extension navigation destinations (string routes).
+            // extension navigation destinations (string routes).
             extensionHost.navEntries.forEach { entry ->
                 composable(entry.route) {
                     entry.Content(

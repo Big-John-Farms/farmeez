@@ -15,7 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** G8/G24/G25: sale/purchase AMOUNT rows in THB become Hub log cash details. */
+/** sale/purchase AMOUNT rows in THB become Hub log cash details. */
 class MoneyEnricherTest {
 
     private fun qty(measure: String, value: Double, unit: String) = buildJsonObject {
@@ -49,7 +49,7 @@ class MoneyEnricherTest {
 
     @Test
     fun saleQuantityWithoutMoneyRowNeverBecomesMoney() = runBlocking {
-        // Pre-G24 SALE rows carried the head count in AMOUNT; that is not money.
+        // Pre- SALE rows carried the head count in AMOUNT; that is not money.
         val headCount = MoneyEnricher.enrich("log", payload("SALE", qty("AMOUNT", 2.0, "heads")))
         assertFalse("head count must not become amount_thb" in headCount)
         val quantityOnly = MoneyEnricher.enrich("log", payload("SALE", qty("QUANTITY", 2.0, "heads")))
@@ -62,7 +62,7 @@ class MoneyEnricherTest {
         val details = out["details"]!!.jsonObject
         assertEquals("300.00", details["amount_thb"]!!.jsonPrimitive.content)
         assertEquals("out", details["cash_direction"]!!.jsonPrimitive.content)
-        // G25: the Hub must never read the money amount as a stock quantity.
+        // the Hub must never read the money amount as a stock quantity.
         assertTrue((out["quantities"] as JsonArray).isEmpty())
     }
 

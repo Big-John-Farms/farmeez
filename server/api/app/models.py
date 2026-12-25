@@ -204,11 +204,11 @@ class Schedule(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     generated_until: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    # H16/hidden from the lists, never physically removed.
+    # hidden from the lists, never physically removed.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
-# ── Money (M2.5) ─────────────────────────────────────────────────────────────
+# ── Money ─────────────────────────────────────────────────────────────
 
 
 class Category(Base):
@@ -314,7 +314,7 @@ class Device(Base):
 
 
 class SensorLogin(Base):
-    """One MQTT login per sensor (H41/T7).
+    """One MQTT login per sensor.
 
     Stores only the mosquitto_passwd-compatible hash; the plain password is
     shown once when the login is made. The serial is the primary key, so a new
@@ -455,7 +455,7 @@ class PairCode(Base):
 
 
 class LoginThrottle(Base):
-    """Persistent sign-in/pairing throttle row (T3)."""
+    """Persistent sign-in/pairing throttle row."""
 
     __tablename__ = "login_throttle"
 
@@ -491,7 +491,7 @@ class SyncConflict(Base):
     resolution: Mapped[str | None] = mapped_column(String(16))
 
 
-# ── Safety basics (B1.1/S1) ──────────
+# ── Safety basics ──────────
 
 class StockMove(Base):
     __tablename__ = "stock_moves"
@@ -503,7 +503,7 @@ class StockMove(Base):
     reason: Mapped[str] = mapped_column(String(64), default="adjustment")
     log_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("logs.id", ondelete="SET NULL"))
     day: Mapped[date] = mapped_column(Date)
-    unit_cost: Mapped[float | None] = mapped_column(Numeric(12, 4))  # per item base unit (M4.2)
+    unit_cost: Mapped[float | None] = mapped_column(Numeric(12, 4))  # per item base unit
     total_cost: Mapped[float | None] = mapped_column(Numeric(14, 2))  # cost added/consumed on this move
     receipt_photo_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("photos.id", ondelete="SET NULL"))
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -514,7 +514,7 @@ class StockMove(Base):
 
 
 class WeighSample(Base):
-    """M4.3/I15: weighed sample (count + total -> average) with unit and trend."""
+    """weighed sample (count + total -> average) with unit and trend."""
 
     __tablename__ = "weigh_samples"
 
@@ -528,7 +528,7 @@ class WeighSample(Base):
     note: Mapped[str | None] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    # H15: the sync columns (core migration 0014), so a phone can pull and push these rows.
+    # the sync columns (core migration 0014), so a phone can pull and push these rows.
     rev: Mapped[int] = mapped_column(BigInteger, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -546,7 +546,7 @@ class WeighSample(Base):
 
 
 class HarvestCredit(Base):
-    """M5.1/I16: harvest units with event provenance; partial sales draw down."""
+    """harvest units with event provenance; partial sales draw down."""
 
     __tablename__ = "harvest_credits"
 
@@ -558,7 +558,7 @@ class HarvestCredit(Base):
     quantity: Mapped[float] = mapped_column(Numeric(14, 3))
     day: Mapped[date] = mapped_column(Date)
     note: Mapped[str | None] = mapped_column(Text)
-    # C1/B2.1: every item linked to the source record, kept so a hold on any of
+    # every item linked to the source record, kept so a hold on any of
     # them (now or added later with an earlier treated_on) can be checked.
     source_asset_ids: Mapped[list] = mapped_column(JSONB, default=list)
     disposition: Mapped[str | None] = mapped_column(String(16))
@@ -586,7 +586,7 @@ class HarvestCredit(Base):
 
 
 class Sale(Base):
-    """M5.1/Job 6: a sale of units from one harvest credit (customer/receipt)."""
+    """a sale of units from one harvest credit (customer/receipt)."""
 
     __tablename__ = "sales"
 
@@ -620,7 +620,7 @@ class Sale(Base):
 
 
 class TreatmentHold(Base):
-    """M4.1/B1: a documented treatment withholding on an animal/batch.
+    """a documented treatment withholding on an animal/batch.
 
     Multiple holds on the same asset stay separate. release_date and
     release_source must come from the product label / vet instruction; a hold
@@ -648,7 +648,7 @@ class TreatmentHold(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # H15: the sync columns (core migration 0014).
+    # the sync columns (core migration 0014).
     rev: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
     __table_args__ = (

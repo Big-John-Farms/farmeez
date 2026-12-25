@@ -4,7 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** SRP A3.3: tablet two-panel widths, portrait and landscape. */
+/** tablet two-panel widths, portrait and landscape. */
 class WindowLayoutTest {
 
     @Test

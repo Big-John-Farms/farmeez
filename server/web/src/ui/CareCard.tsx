@@ -1,4 +1,4 @@
-// C3: one short card per matched species. Facts are the care text's own lines.
+// one short card per matched species. Facts are the care text's own lines.
 import { useT } from "../lib/i18n";
 import type { CareLine, CareLineKey, SpeciesCare } from "../lib/care";
 import { Icon } from "./icons";

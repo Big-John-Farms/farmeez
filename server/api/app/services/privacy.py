@@ -1,4 +1,4 @@
-"""Role privacy helpers (M1C F5/A12).
+"""Role privacy helpers.
 
 Workers (any signed-in role that is not a manager/owner) never receive money,
 buyer or contact fields from logs, items, search, sync, live events or receipt

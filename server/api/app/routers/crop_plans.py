@@ -1,4 +1,4 @@
-"""Crop plan API (H21): preview the dates, confirm once, finish or stop.
+"""Crop plan API: preview the dates, confirm once, finish or stop.
 
 Every route is for the owner and a role that may manage. Workers meet the
 plan's jobs as ordinary tasks on their phones.

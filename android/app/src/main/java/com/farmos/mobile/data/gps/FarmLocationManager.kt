@@ -14,7 +14,7 @@ import kotlin.coroutines.resume
 // Android's own LocationManager (NOT a lastLocation cache read — a cache read returns
 // stale/null on cold start and never triggers the GPS HAL on the emulator). No Google Play
 // services. BOTH enabled providers are requested (GPS and network) so a Wi-Fi/cell fix indoors
-// is available; the FIRST fix is not taken at face value (G11 review P1): a fix better than
+// is available; the FIRST fix is not taken at face value (review): a fix better than
 // ACCURATE_METERS wins at once, a coarse one (a cell fix) is only accepted after a short grace
 // for a better fix, and the most accurate fix seen is the one returned. Returns null when no
 // provider is on, on any failure, or on timeout; callers must surface "GPS unavailable — retry
@@ -26,7 +26,7 @@ class FarmLocationManager(context: Context) {
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val handler = Handler(Looper.getMainLooper())
 
-    @SuppressLint("MissingPermission") // caller MUST have already requested ACCESS_FINE_LOCATION via the runtime permission launcher
+    @SuppressLint("MissingPermission") // 
     suspend fun getCurrentLocation(): GpsLocationResult? = suspendCancellableCoroutine { cont ->
         val providers = listOfNotNull(
             LocationManager.GPS_PROVIDER.takeIf { locationManager.isProviderEnabled(it) },
@@ -46,7 +46,7 @@ class FarmLocationManager(context: Context) {
         fun asResult(loc: Location?): GpsLocationResult? =
             loc?.let { GpsLocationResult(it.latitude, it.longitude, it.accuracy) }
 
-        // G11 review P2: guard the resume, so the listener, the grace and the timeout can never
+        // review: guard the resume, so the listener, the grace and the timeout can never
         // each resume the continuation (IllegalStateException: already resumed).
         fun finish(result: GpsLocationResult?) {
             if (finished) return
@@ -79,7 +79,7 @@ class FarmLocationManager(context: Context) {
                 else -> Unit
             }
         }
-        val tick = Runnable { finish(asResult(best)) } // backstop: the best fix, or null
+        val tick = Runnable { finish(asResult(best)) } // 
         listener = first
         timeout = tick
 
@@ -91,7 +91,7 @@ class FarmLocationManager(context: Context) {
         } catch (_: SecurityException) {
             finish(null)
         } catch (_: IllegalArgumentException) {
-            // G11 review P2: a provider disabled between the check and the call, or a bad
+            // review: a provider disabled between the check and the call, or a bad
             // provider name. Resume null instead of crashing a caller that does not wrap.
             finish(null)
         }
@@ -106,8 +106,8 @@ class FarmLocationManager(context: Context) {
     }
 
     private companion object {
-        const val TIMEOUT_MS = 15_000L   // backstop when no provider gives any fix
-        const val GRACE_MS = 2_500L      // short wait for a better fix after a coarse one
-        const val ACCURATE_METERS = 100f // a fix this good wins at once; coarser waits the grace
+        const val TIMEOUT_MS = 15_000L   // 
+        const val GRACE_MS = 2_500L      // 
+        const val ACCURATE_METERS = 100f // 
     }
 }

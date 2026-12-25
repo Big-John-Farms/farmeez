@@ -32,7 +32,8 @@ function useNav(capabilities: string[], owner = false) {
     { to: "/tasks", label: s.tasks, icon: "work", group: "work" },
     { to: "/logs", label: s.history, icon: "history", group: "work" },
     ...(owner || user?.role === "manager"
-      ? [{ to: "/crop-plan", label: s.cropPlan, icon: "plant", group: "work" as const }]
+      ? [{ to: "/crop-plan", label: s.cropPlan, icon: "plant", group: "work" as const },
+         { to: "/please-check", label: s.pleaseCheck, icon: "money", group: "work" as const }]
       : []),
     { to: "/map", label: s.map, icon: "map", group: "places" },
     { to: "/places", label: s.placesEquipment, icon: "land", group: "places" },

@@ -1,4 +1,4 @@
-"""WP-H6 admin API: backup target/status, restore check and paired device listing."""
+"""WP- admin API: backup target/status, restore check and paired device listing."""
 
 import uuid
 

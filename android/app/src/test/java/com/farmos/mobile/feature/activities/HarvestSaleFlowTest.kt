@@ -59,7 +59,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G24 proof: harvest credits stock, a simple sale takes stock out and carries the
+ * proof: harvest credits stock, a simple sale takes stock out and carries the
  * money once with the Hub's satang, and selling more than is on hand asks first
  * and never goes below zero.
  */

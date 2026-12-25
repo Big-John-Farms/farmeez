@@ -1,4 +1,4 @@
-"""Gate 1C F1 alarms (A1-A3, B4): only newer readings may change alarm state,
+"""Gate 1C alarms: only newer readings may change alarm state,
 hand close needs a manager plus a reading back in range, turning a limit off
 closes its alarm with a reason, and the TV "I am going" press is saved."""
 
@@ -75,7 +75,7 @@ async def test_old_and_repeated_readings_change_nothing(client, owner):
 
 
 async def test_manager_cannot_close_while_bad_but_can_when_back_in_range(client, owner):
-    # The worker half of A2 lives in the ext suite (workers are an ext role).
+    # The worker half of lives in the ext suite (workers are an ext role).
     serial = "M1CA2"
     alert = await _bad_alert(client, owner, serial)
     # A manager is refused while the reading is still bad...

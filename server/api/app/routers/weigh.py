@@ -1,4 +1,4 @@
-"""Weighing samples (M4.3/I15): count + total -> average, units and trend history."""
+"""Weighing samples: count + total -> average, units and trend history."""
 
 import uuid
 from datetime import date

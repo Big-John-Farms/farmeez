@@ -27,6 +27,7 @@ from app.schemas import (
 )
 from app.services import idempotency
 from app.services import money as money_svc
+from app.services import money_gate
 from app.services import treatment_holds as holds_svc
 from app.services.csv_export import csv_bytes
 from app.services.scheduler import local_today
@@ -236,7 +237,10 @@ async def restore_entry(entry_id: uuid.UUID, actor: Manager) -> CashEntry:
         entry = await session.get(CashEntry, entry_id)
         if not entry or entry.deleted_at is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such removed cash entry")
+        await money_gate.assert_can_restore(session, entry)
         before = {"deleted_at": entry.deleted_at.isoformat()}
+        for hook in hooks.cash_entry_restore:
+            await hook(session, entry, actor)
         entry.deleted_at = None
         await session.flush()
         await _record_change(
@@ -254,9 +258,13 @@ async def cash_from_log(log_id: uuid.UUID, actor: Manager) -> CashEntry:
         log = await session.get(Log, log_id)
         if not log or log.deleted_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no such log")
-        blocked = await holds_svc.sale_log_block_reason(session, log)
-        if blocked:
-            raise HTTPException(status.HTTP_409_CONFLICT, blocked)
+        waiting = await money_gate.waits(session, log)
+        if waiting:
+            await session.commit()
+            blocked = await holds_svc.log_block_reason(session, log) if waiting == money_gate.HELD else None
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, blocked or "this record waits in Please check; approve or reject it there"
+            )
         existing = (
             await session.execute(
                 select(CashEntry).where(CashEntry.log_id == log.id).order_by(CashEntry.rev.desc())

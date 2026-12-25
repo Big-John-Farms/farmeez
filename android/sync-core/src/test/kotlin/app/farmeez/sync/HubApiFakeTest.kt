@@ -16,7 +16,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /**
- * G40: tests for HubApi interface — a fake implementation exercises all methods,
+ * tests for HubApi interface — a fake implementation exercises all methods,
  * including the default implementations (hubGet/hubSend/hubUploadFile/hubGetBytes
  * throw UnsupportedOperationException by default).
  */

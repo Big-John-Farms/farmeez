@@ -1,4 +1,4 @@
-"""A person may state that a harvest was collected after a hold release (B2.1/S2)
+"""A person may state that a harvest was collected after a hold release
 
 Revision ID: 0010_harvest_hold_ack
 Revises: 0009_free_safety_basics

@@ -1,17 +1,17 @@
-"""Treatment holds and weighing samples can sync (H15)
+"""Treatment holds and weighing samples can sync
 
 Revision ID: 0014_hold_weigh_sync
 Revises: 0016_sensor_passwords
 Create Date: 2026-12-23
 
 Both tables are core tables, so their sync columns live in a core migration:
-rev, updated_at and deleted_at plus the farmeez_bump_rev() trigger every
+rev, updated_at and deleted_at plus the farmeez_bump_rev trigger every
 synced table uses. Purely additive; a downgrade never drops data.
 
 Existing holds and weighing samples predate sync. They are given distinct
 increasing revs in the same transaction as the column is added, so a phone
 whose cursor is already past 0 receives them on its next pull. The column has
-no server default: inserts get their rev from farmeez_bump_rev() like every
+no server default: inserts get their rev from farmeez_bump_rev like every
 other synced table.
 """
 from typing import Sequence, Union

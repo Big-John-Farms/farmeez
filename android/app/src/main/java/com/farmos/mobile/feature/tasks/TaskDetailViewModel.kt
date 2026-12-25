@@ -48,7 +48,7 @@ class TaskDetailViewModel @Inject constructor(
                 .onStart { _uiState.value = TaskDetailUiState.Loading }
                 .catch { e -> _uiState.value = TaskDetailUiState.Error(e.message ?: "Unknown error") }
                 .collect { state ->
-                    // G21: the asset's type rides along so the screen can offer "Record
+                    // the asset's type rides along so the screen can offer "Record
                     // feed" only when the asset can actually be fed (an animal).
                     _uiState.value = if (state is TaskDetailUiState.Success) {
                         val assetType = state.task.assetId
@@ -79,7 +79,7 @@ class TaskDetailViewModel @Inject constructor(
 }
 
 /**
- * SRP A3.3: the task detail shown in the tablet two-panel layout. The list selects a
+ * the task detail shown in the tablet two-panel layout. The list selects a
  * task id instead of pushing a route, so the list and detail stay visible together.
  */
 @HiltViewModel

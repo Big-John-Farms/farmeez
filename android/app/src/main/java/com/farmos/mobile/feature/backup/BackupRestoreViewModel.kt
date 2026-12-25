@@ -43,7 +43,7 @@ class BackupRestoreViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<BackupUiState>(BackupUiState.Loading)
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
 
-    // A2.7 (G31) — the farmer's own folder: remembered folder, files in it, last backup there.
+    // the farmer's own folder: remembered folder, files in it, last backup there.
     private val _phoneBackup = MutableStateFlow(PhoneBackupUi())
     val phoneBackup: StateFlow<PhoneBackupUi> = _phoneBackup.asStateFlow()
 
@@ -308,7 +308,7 @@ sealed interface BackupEvent {
     data class PhoneRestoreReady(val entry: BackupEntry) : BackupEvent
 }
 
-/** A2.7 (G31) — the farmer's folder on the Backup & Restore screen. */
+/** the farmer's folder on the Backup & Restore screen. */
 data class PhoneBackupUi(
     val folderName: String? = null,
     val files: List<FolderBackupFile> = emptyList(),

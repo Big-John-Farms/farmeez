@@ -1,4 +1,4 @@
-"""The one CSV writer for every export (M1C F4/A13).
+"""The one CSV writer for every export.
 
 A cell beginning with a spreadsheet formula trigger (=, +, -, @, tab, CR) is
 prefixed with a single quote so it stays plain text instead of executing.

@@ -50,7 +50,7 @@ class ActivityLifecycleUseCase @Inject constructor(
                 else -> Unit
             }
         } catch (e: Exception) {
-            // A5: callers that wrap activity + stock + lifecycle in one transaction pass
+            // callers that wrap activity + stock + lifecycle in one transaction pass
             // throwOnError=true so the whole business event rolls back together. Legacy
             // direct callers keep logging without crashing.
             Timber.e(e, "activity side-effect failed type=%s asset=%s", type, assetId)

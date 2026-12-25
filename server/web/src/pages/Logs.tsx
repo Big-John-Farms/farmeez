@@ -8,7 +8,7 @@ import { Card, EmptyState, PageHeader } from "../ui";
 import { CURRENCY_CODE, formatMoney } from "../lib/money";
 import { fmtQty, unitLabel } from "../lib/values";
 
-// Same physical units as the Go Record flow (B1): one unit per work type, no amount
+// Same physical units as the Go Record flow: one unit per work type, no amount
 // for check/fix/note/plant-style entries.
 const UNIT_BY_TYPE: Record<string, string | null> = {
   feeding: "kg",

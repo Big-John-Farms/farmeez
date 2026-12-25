@@ -1,7 +1,7 @@
-"""Persistent sign-in/pairing throttle stored in PostgreSQL (T3).
+"""Persistent sign-in/pairing throttle stored in PostgreSQL.
 
 Locks survive Hub restarts and are shared by API workers. After FREE_TRIES
-wrong answers each further try waits 1, 2, 4 ... up to MAX_LOCK_S minutes.
+wrong answers each further try waits 1, 2, 4... up to MAX_LOCK_S minutes.
 A correct sign-in clears the key.
 """
 
@@ -19,7 +19,7 @@ from ..models import LoginThrottle
 FREE_TRIES = 5
 MAX_LOCK_S = 3600
 # Throttle rows with no activity for this long (and no active lock) are junk
-# from random usernames; they are pruned on the next recorded failure (H47 P3-7).
+# from random usernames; they are pruned on the next recorded failure.
 PRUNE_AFTER_DAYS = 1
 
 

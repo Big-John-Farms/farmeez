@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G38: tests for AppDateFormats, the most-used core-model helper without a test (23 call sites).
+ * tests for AppDateFormats, the most-used core-model helper without a test (23 call sites).
  * The chronology is pinned to ISO so the YEAR always renders as CE (2026) even under a Thai
  * locale, where java.time would otherwise default to ThaiBuddhist (2569).
  */

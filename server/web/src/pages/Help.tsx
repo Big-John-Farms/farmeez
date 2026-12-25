@@ -1,4 +1,4 @@
-// W43: offline help pages, one for each of the ten farm jobs.
+// offline help pages, one for each of the ten farm jobs.
 // No Hub calls and no network requests: the text is bundled here and the
 // pictures are local files under web/public/help/, so the pages open offline.
 import { Link, useParams } from "react-router";

@@ -6,9 +6,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 /**
- * G23 (SRP A2.3): pure rules for weighing a batch of animals. Number of animals and total
+ * pure rules for weighing a batch of animals. Number of animals and total
  * weight give the average; previous samples give the growth line. The same limits and
- * rounding as the Hub's weigh_sample contract (H15): weights fit Numeric(14,3), 3 decimals,
+ * rounding as the Hub's weigh_sample contract: weights fit Numeric(14,3), 3 decimals,
  * ROUND_HALF_UP, sample count is a positive 32-bit int, unit and day are required.
  */
 enum class WeighError {

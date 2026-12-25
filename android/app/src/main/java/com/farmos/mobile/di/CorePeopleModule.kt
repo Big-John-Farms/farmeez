@@ -33,7 +33,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 
-/** M2.5 core registrations: helpers, task reminders/assignment and person fields. */
+/** core registrations: helpers, task reminders/assignment and person fields. */
 @Module
 @InstallIn(SingletonComponent::class)
 object CorePeopleModule {

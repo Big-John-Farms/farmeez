@@ -21,7 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * M2.5 helpers sync:
+ * helpers sync:
  * - PIN pairing field (helpers sign in with a 6-digit PIN; Hub core authenticates it).
  * - Outbox payload enrichment resolving a local assignee link to the Hub user id.
  * - Task-list filter for a paired helper account: own + unassigned tasks.

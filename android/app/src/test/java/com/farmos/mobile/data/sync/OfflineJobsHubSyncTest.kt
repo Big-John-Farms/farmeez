@@ -94,7 +94,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * G34 proof (plan section A2/Gate A2, ten jobs 1, 2, 3, 4, 6 and 7):
+ * proof (plan section /Gate, ten jobs 1, 2, 3, 4, 6 and 7):
  * record each job with airplane mode on (network disabled in the sync backend, so the
  * outbox keeps the operation and no Hub call runs), then sync the real Go stack
  * (Room -> RoomSyncBackend -> SyncEngine -> KtorHubApi with pinned TLS) to a throwaway
@@ -329,7 +329,7 @@ class OfflineJobsHubSyncTest {
         assertEquals(98.0, hubStock(feedId).toDouble(), 0.0)
         assertEqualsDecimal(98.0, hubFieldQuantity(feedId))
         val moves = hubMoves(feedId)
-        assertEquals(2, moves.size) // opening 100 + one -2 change
+        assertEquals(2, moves.size) // 
         assertEquals(0, BigDecimal("98").compareTo(moves.fold(BigDecimal.ZERO) { acc, m -> acc + m.str("delta")!!.toBigDecimal() }))
 
         // 0 doubled: re-push the same ops; stock, usage and moves stay the same.
@@ -616,7 +616,7 @@ class OfflineJobsHubSyncTest {
         assertEqualsDecimal(60.0, hubFieldQuantity(feedId))
         assertEquals(60.0, db.inventoryDetailsDao().getById(feedId)!!.quantity, 0.0)
         val moves = hubMoves(feedId)
-        assertEquals(2, moves.size) // opening 10 + one +50 restock, no stock from baht
+        assertEquals(2, moves.size) // 
         assertEquals(0, BigDecimal("60").compareTo(moves.fold(BigDecimal.ZERO) { acc, m -> acc + m.str("delta")!!.toBigDecimal() }))
 
         val firstEntry = cashFromLog(purchase.id)

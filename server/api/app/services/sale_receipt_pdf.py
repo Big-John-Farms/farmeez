@@ -130,7 +130,7 @@ def _table_row(
 
 
 def render_receipt(data: dict) -> bytes:
-    """Render the receipt data dict to PDF bytes (A5)."""
+    """Render the receipt data dict to PDF bytes."""
     L = data["labels"]
     pdf = _new_pdf()
     pdf.add_page()

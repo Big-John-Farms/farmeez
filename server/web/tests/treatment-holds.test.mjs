@@ -1,4 +1,4 @@
-// Treatment holds UI (M4.1/B1): the item holds section, the /holds page and
+// Treatment holds UI: the item holds section, the /holds page and
 // the safe-release flow. Static checks only: the strings and wiring that keep
 // worker controls hidden and never invent a release date.
 import { test } from "node:test";

@@ -1,4 +1,4 @@
-"""M2.5 basics: helpers with PIN, repeats/reminders,
+"""basics: helpers with PIN, repeats/reminders,
 simple money and profit all work with no extension package installed."""
 
 import asyncio
@@ -38,7 +38,7 @@ async def _helper(client, owner, pin="246810"):
 
 async def test_helper_pin_login_users_and_pairing(client, owner):
     helper = await _helper(client, owner)
-    names = (await client.get("/api/auth/users")).json()
+    names = (await client.get("/api/auth/users", headers=owner)).json()
     row = next(n for n in names if n["username"] == helper["username"])
     assert row["login_flags"] == {"has_pin": True, "uses_pin": True}
     me = (await client.get("/api/auth/me", headers=helper["headers"])).json()
@@ -54,8 +54,10 @@ async def test_helper_pin_login_users_and_pairing(client, owner):
     )).status_code == 403
     assert (await client.get("/api/money/overview", headers=helper["headers"])).status_code == 403
 
-    # Own PIN can be changed; owner/manager PINs are refused.
-    r = await client.patch("/api/auth/me", headers=helper["headers"], json={"pin": "654321"})
+    # Own PIN can be changed with the current PIN; owner/manager PINs are refused.
+    r = await client.patch(
+        "/api/auth/me", headers=helper["headers"], json={"pin": "654321", "current_pin": helper["pin"]}
+    )
     assert r.status_code == 200 and r.json()["login_flags"]["has_pin"] is True
     assert (await client.post("/api/auth/login", json={"username": helper["username"], "pin": helper["pin"]})).status_code == 401
     r = await client.post("/api/auth/login", json={"username": helper["username"], "pin": "654321"})

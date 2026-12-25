@@ -1,4 +1,4 @@
-"""B2.3: old sale records convert to one Sale linked to the cash entry that exists."""
+"""old sale records convert to one Sale linked to the cash entry that exists."""
 
 import uuid
 from decimal import Decimal

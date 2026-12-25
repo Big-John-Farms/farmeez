@@ -11,6 +11,7 @@ import {
   LazyCropPlan,
   LazyHelp,
   LazyHolds,
+  LazyPleaseCheck,
   LazyItemDetail,
   LazyItemNew,
   LazyItems,
@@ -72,6 +73,7 @@ export function Console({
           <Route path="/settings" element={<LazySettings />} />
           <Route path="/conflicts" element={<LazyConflicts />} />
           <Route path="/holds" element={<LazyHolds />} />
+          <Route path="/please-check" element={<LazyPleaseCheck />} />
           <Route path="/stock" element={<LazyStock />} />
           <Route path="/sales" element={<LazySales />} />
           <Route path="/money" element={<LazyMoney />} />

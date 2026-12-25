@@ -25,7 +25,7 @@ TEXT = {
     "above": {"en": "above", "th": "สูงกว่า"},
     "offline": {"en": "{serial} stopped reporting", "th": "{serial} หยุดส่งข้อมูล"},
     "test": {"en": "Notifications are working.", "th": "การแจ้งเตือนใช้งานได้แล้ว"},
-    # M2.5 reminders / tasks / simple money
+    # reminders / tasks / simple money
     "new_task": {"en": "New task", "th": "งานใหม่"},
     "due_at": {"en": "Due {when}", "th": "ครบกำหนด {when}"},
     "today": {"en": "today", "th": "วันนี้"},
@@ -49,7 +49,7 @@ def point_name(point: str, lang: str) -> str:
     return POINT_NAMES.get(point, {}).get(lang) or POINT_NAMES.get(point, {}).get("en") or point
 
 
-# First thing to check for each sensor type (F1/B4), plus a safe general step.
+# First thing to check for each sensor type, plus a safe general step.
 FIRST_STEPS = {
     "do_mg_l": {"en": "Go now. Make sure the aerator is running and bubbling. Stop feeding.",
                 "th": "ไปดูทันที ตรวจเครื่องเติมอากาศว่าทำงานและมีฟองขึ้น หยุดให้อาหาร"},  # TH-REVIEW

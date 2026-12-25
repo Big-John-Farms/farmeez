@@ -1,5 +1,5 @@
 // One item's page: picture and key facts together, warnings on top, the next
-// job, tabs and history. Split out of Items.tsx (W23) so the list file stays
+// job, tabs and history. Split out of Items.tsx so the list file stays
 // readable; the first move changed no behavior.
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
@@ -61,7 +61,7 @@ export const DETAIL_LABEL_ALIAS: Record<string, string> = {
 export function flattenDetails(details: Record<string, unknown>): [string, unknown][] {
   const out: [string, unknown][] = [];
   for (const [k, v] of Object.entries(details ?? {})) {
-    if (k === "go_type" || k === "polygonJson") continue;  // internal / drawn on the map
+    if (k === "go_type" || k === "polygonJson") continue;  // 
     if (v && typeof v === "object" && !Array.isArray(v)) {
       for (const [k2, v2] of Object.entries(v as Record<string, unknown>)) out.push([k2, v2]);
     } else if (v !== null && v !== undefined) {
@@ -71,7 +71,7 @@ export function flattenDetails(details: Record<string, unknown>): [string, unkno
   return out.filter(([k, v]) => typeof v !== "object" && k !== "polygonJson" && k !== "area_unit");
 }
 
-// C2 helpers: words, units and human dates for the two-column facts list and key numbers.
+// helpers: words, units and human dates for the two-column facts list and key numbers.
 function humanKey(k: string) {
   return k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -244,7 +244,7 @@ export function ItemDetail() {
   const extSections = Object.values(EXT_MODULES)
     .flatMap((m) => m.itemSections ?? [])
     .filter((x) => !x.capability || capabilities.includes(x.capability));
-  // Holds and weighing (B1.1/S1).
+  // Holds and weighing.
   const coreSections = [
     { key: "holds", label: { en: "Treatment holds", th: "เว้นระยะยา" }, render: (id: string) => <ItemHolds assetId={id} /> },
     { key: "weigh", label: { en: "Weighing", th: "ชั่งน้ำหนัก" }, render: (id: string) => <ItemWeigh assetId={id} /> },

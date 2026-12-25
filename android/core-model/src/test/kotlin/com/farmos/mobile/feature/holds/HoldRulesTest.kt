@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * G22 proof (SRP A2.2): the days typed from the label become the release date, an unknown
+ * proof: the days typed from the label become the release date, an unknown
  * date stays unknown, a phone never shortens or releases a hold, and the longer of two
  * dates always wins.
  */

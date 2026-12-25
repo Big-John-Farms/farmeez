@@ -3,7 +3,7 @@ package com.farmos.mobile.feature.holds
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-/** One hold row as the Hub sends it on pull (H15 treatment_hold payload). */
+/** One hold row as the Hub sends it on pull (treatment_hold payload). */
 data class HubHoldRow(
     val id: String,
     val assetId: String,
@@ -14,7 +14,7 @@ data class HubHoldRow(
 )
 
 /**
- * G22 (SRP A2.2): the pure rules for treatment holds, shared by the phone screens and sync.
+ * the pure rules for treatment holds, shared by the phone screens and sync.
  * A phone may create a hold and make the release date later, never shorter, released or
  * deleted, and an unknown release date stays unknown. The Hub keeps the same rules.
  */

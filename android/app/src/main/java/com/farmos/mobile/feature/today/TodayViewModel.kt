@@ -54,7 +54,7 @@ class TodayViewModel @Inject constructor(
     val prefs: StateFlow<UserPrefs> = prefsRepository.prefs
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserPrefs())
 
-    /** HC2: the "Connect to Farmeez Hub" card can be put away until the next launch. */
+    /** the "Connect to Farmeez Hub" card can be put away until the next launch. */
     fun dismissHubCard() {
         viewModelScope.launch { prefsRepository.setHubCardDismissed(true) }
     }
@@ -153,7 +153,7 @@ class TodayViewModel @Inject constructor(
 
     val recordUndo: StateFlow<RecordUndoManager.PendingUndo?> = recordUndoManager.undo
 
-    /** B6: Undo the just-recorded activity (deletes activity, quantities and photos). */
+    /** Undo the just-recorded activity (deletes activity, quantities and photos). */
     fun undoRecord() = recordUndoManager.undo()
 
     fun todayLabel(): Long = startOfDay

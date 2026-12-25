@@ -1,4 +1,4 @@
-// First run wizard (W28a): language, farm name and owner account, what you farm,
+// First run wizard: language, farm name and owner account, what you farm,
 // people, backup place, connect a phone. Every step except the owner account can
 // be skipped and is found again in Settings: species and backup folder are Hub
 // settings, people are Hub accounts. Nothing is written to the Hub until the last

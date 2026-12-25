@@ -143,7 +143,7 @@ class MoneyViewModel @Inject constructor(
             withContext(Dispatchers.IO) {
                 val obj = api().hubGet("/api/money/overview").jsonObject
                 val week = obj["this_week"]?.jsonObject
-                // Cache the Hub's opening balance so offline cash on hand includes it too (N1).
+                // Cache the Hub's opening balance so offline cash on hand includes it too.
                 obj["opening_balance"]?.jsonPrimitive?.contentOrNull
                     ?.toBigDecimalOrNull()
                     ?.let { syncKvDao.put(SyncKvEntity(KEY_OPENING_BALANCE, it.toPlainString())) }
@@ -156,7 +156,7 @@ class MoneyViewModel @Inject constructor(
         }.getOrNull()
         if (online != null) return online
 
-        // Offline: exact decimal arithmetic, opening balance + cached rows. D4:
+        // Offline: exact decimal arithmetic, opening balance + cached rows.
         // like the Hub, only booked rows dated up to today count; future rows are
         // the plan and stay out of cash on hand and week-to-date totals.
         val entries = store.listJson(CashRowStore.ENTITY_CASH)
@@ -304,7 +304,7 @@ object MoneyEnricher : PayloadEnricher {
         val type = payload["activityType"]?.jsonPrimitive?.contentOrNull ?: return payload
         if (type != "SALE" && type != "PURCHASE") return payload
         val quantities = payload["quantities"] as? JsonArray ?: return payload
-        // G24: only an AMOUNT row in THB is money. A sale quantity/head count
+        // only an AMOUNT row in THB is money. A sale quantity/head count
         // lives in its own QUANTITY row with the stock unit, never in THB.
         val amountIndex = quantities.indexOfFirst {
             val row = it as? JsonObject ?: return@indexOfFirst false
@@ -323,7 +323,7 @@ object MoneyEnricher : PayloadEnricher {
                 "cash_direction" to JsonPrimitive(if (type == "SALE") "in" else "out")
             )
         )
-        // G25: a purchase amount is the money paid, not stock. Leave it out of the
+        // a purchase amount is the money paid, not stock. Leave it out of the
         // quantity list so the Hub never turns baht into a stock move; the stock
         // itself arrives from the inventory item. A sale keeps its quantity row
         // and its money row; the Hub's sale log hook does not move stock from it.
@@ -415,7 +415,7 @@ fun MoneyScreen(
     var tick by remember { mutableIntStateOf(0) }
     var loadFailed by remember { mutableStateOf(false) }
 
-    // SRP A3.3: typed money form values survive turning the device.
+    // typed money form values survive turning the device.
     var direction by rememberSaveable { mutableStateOf("in") }
     var amountText by rememberSaveable { mutableStateOf("") }
     var categoryCode by rememberSaveable { mutableStateOf("other") }

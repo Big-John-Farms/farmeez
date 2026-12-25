@@ -1,4 +1,4 @@
-// H41 sensor login UI: manager action on the Sensors page, one-time password
+// sensor login UI: manager action on the Sensors page, one-time password
 // display, API types and bilingual labels. Static checks only.
 import { test } from "node:test";
 import assert from "node:assert/strict";

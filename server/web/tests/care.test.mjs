@@ -1,4 +1,4 @@
-// C3: basic care card lines and species matching (run with node --experimental-strip-types --test).
+// basic care card lines and species matching (run with node --experimental-strip-types --test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

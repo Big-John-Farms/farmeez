@@ -1,4 +1,4 @@
-"""B4 core pieces: printable work record CSV and the optional farm logo setting."""
+"""core pieces: printable work record CSV and the optional farm logo setting."""
 
 import io
 import os

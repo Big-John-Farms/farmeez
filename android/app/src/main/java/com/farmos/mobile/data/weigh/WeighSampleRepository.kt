@@ -30,7 +30,7 @@ sealed interface WeighSaveResult {
 }
 
 /**
- * G23: offline-first weighing samples. Samples live in the existing generic sync row store
+ * offline-first weighing samples. Samples live in the existing generic sync row store
  * under the weigh_sample entity (the same additive pattern core cash uses), so no database
  * migration is needed. The row and its outbox op share one Room transaction; a retry of the
  * same draft stores one sample and one op.

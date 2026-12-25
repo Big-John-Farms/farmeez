@@ -224,7 +224,7 @@ class NotificationCheckWorker @AssistedInject constructor(
         )
     }
 
-    // A2.7 (G31) — 7-day reminder for the folder backup the farmer set up. Silent when no
+    // 7-day reminder for the folder backup the farmer set up. Silent when no
     // folder was chosen (nothing was promised) and whenever a file is younger than a week.
     private suspend fun checkPhoneBackupReminder(now: Long) {
         val prefs = prefsRepository.prefs.first()

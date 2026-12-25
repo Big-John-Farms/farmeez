@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** M2.5 core cash offline store, row handler and idempotent bill upload. */
+/** core cash offline store, row handler and idempotent bill upload. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CashOfflineCoreTest {
@@ -178,7 +178,7 @@ class CashOfflineCoreTest {
     @Test
     fun offlineOverviewWeekTotalsOnlyCountThisWeek() = runBlocking {
         val today = LocalDate.now()
-        val lastMonth = today.minusMonths(1) // always outside the current Monday..Sunday week
+        val lastMonth = today.minusMonths(1) // 
         suspend fun add(id: String, day: LocalDate, direction: String, amount: String) {
             store.record(CashRowStore.ENTITY_CASH, id, buildJsonObject {
                 put("day", JsonPrimitive(day.toString()))

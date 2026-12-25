@@ -224,7 +224,7 @@ fun AddFieldScreen(
                 onTapPlace = viewModel::setCenterFromMap,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)  // R5 fixed presentational size
+                    .height(200.dp)  // 
             )
 
             var drawingBoundary by remember { mutableStateOf(false) }
@@ -377,7 +377,7 @@ private fun CoordField(
     onCommit: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // SRP A3.3: typed coordinates survive turning the device.
+    // typed coordinates survive turning the device.
     var text by rememberSaveable { mutableStateOf(external?.let(::formatCoord) ?: "") }
     var touched by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(external) {

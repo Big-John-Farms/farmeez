@@ -1,4 +1,4 @@
-"""H42 password-locked backups (SRP B4.2) proof tests.
+"""password-locked backups proof tests.
 
 Peak memory is not measured here: chunking is checked structurally (multiple
 1 MiB frames) and with a multi-MB round trip.

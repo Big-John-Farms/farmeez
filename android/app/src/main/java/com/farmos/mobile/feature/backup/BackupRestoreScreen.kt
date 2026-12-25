@@ -88,7 +88,7 @@ fun BackupRestoreScreen(
         pendingSave = null
         if (uri != null && entry != null) viewModel.saveCopy(entry, uri)
     }
-    // A2.7 (G31) — the Android folder picker; the app keeps this permission for good.
+    // the Android folder picker; the app keeps this permission for good.
     val chooseFolderLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri -> if (uri != null) viewModel.chooseFolder(uri) }
@@ -356,7 +356,7 @@ private fun BackupContent(
             }
         }
 
-        // A2.7 (G31) — the farmer's own folder (SD card or USB drive): remembered, weekly file,
+        // the farmer's own folder (SD card or USB drive): remembered, weekly file,
         // restore from it on another phone.
         item { D5SectionHeader(stringResource(R.string.phone_backup_section)) }
         item {

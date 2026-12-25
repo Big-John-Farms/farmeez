@@ -95,7 +95,7 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
     onNavigate: (Screen) -> Unit = {},
     onOpenTask: (String) -> Unit = {},
-    // Extension contributions (WP-G1): rendered after the core quick-actions row.
+    // Extension contributions (WP): rendered after the core quick-actions row.
     dashboardCards: List<app.farmeez.model.DashboardCard> = emptyList(),
     onNavigateRoute: (String) -> Unit = {}
 ) {
@@ -243,7 +243,7 @@ private fun DashboardContent(
             SectionHeader(title = stringResource(R.string.section_quick_actions))
             HomeQuickActionsRow(onNavigate)
         }
-        // L2 G1: extension dashboard cards.
+        // extension dashboard cards.
         dashboardCards.forEach { card ->
             item { card.Content(onNavigateRoute) }
         }

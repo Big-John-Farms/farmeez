@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 // Step 19 E2E: proves the one link the emulator camera cannot (black frames on every backend
 // due to missing opengl32sw + broken window compositing). The bitmap QRGenerator produces for
 // labels is fed through the same ZXing decode QrCodeAnalyzer uses for camera frames
-// (docs/04 §5), just with a bitmap source. G11: ZXing core replaces ML Kit, so no Google
+// (docs/04 §5), just with a bitmap source. ZXing core replaces ML Kit, so no Google
 // Play services is needed to run this.
 @RunWith(AndroidJUnit4::class)
 class QrDecodeInstrumentedTest {

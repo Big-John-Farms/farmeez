@@ -20,7 +20,7 @@ def label_url(base_url: str, code: str) -> str:
 
 
 def labels_pdf(items: list[dict], base_url: str, farm_name: str) -> bytes:
-    """A4 sheet, 3 columns x 8 rows (70 x 37 mm labels). items: {code, name, name_th}."""
+    """sheet, 3 columns x 8 rows (70 x 37 mm labels). items: {code, name, name_th}."""
     pdf = FPDF(unit="mm", format="A4")
     pdf.set_auto_page_break(False)
     pdf.set_margins(0, 0)

@@ -1,4 +1,4 @@
-// F6 page walker: 0 bare person names (B5), 0 English values on Thai pages (B6),
+// page walker: 0 bare person names, 0 English values on Thai pages,
 // 0 raw codes / ISO dates / UUIDs on screen. Runs when HUB_URL and CHROME_PATH are set.
 import { test } from "node:test";
 import assert from "node:assert/strict";

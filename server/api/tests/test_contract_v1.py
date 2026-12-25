@@ -1,4 +1,4 @@
-"""R1: freeze the phone-Hub contract version 1 from the code.
+"""freeze the phone-Hub contract version 1 from the code.
 
 Written from the 2026-12-23 code.
 This test fails on any change to a wire field, entity, action, endpoint, limit,

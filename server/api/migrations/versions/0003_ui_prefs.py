@@ -1,4 +1,4 @@
-"""per-user display preferences (WP-T1)
+"""per-user display preferences (WP)
 
 Revision ID: 0003_ui_prefs
 Revises: 0002_sync

@@ -29,6 +29,7 @@ STATUS = ("status-ok", "status-warn", "status-overdue", "status-water", "status-
 # Plan 5b rule 2 says 12% status mixed into bg, but at 12% teak/light
 # status-ok on its soft chip is 4.34:1 (< 4.5:1). 8% passes all 8
 # combinations (worst 4.56:1) without touching the normative token values.
+# Deviation recorded in WP- HANDOFF for Claude's audit (decision S-6).
 SOFT_MIX = 0.08
 # Money chart bars (in = blue, out = orange): the same pair for every theme, one pair per mode.
 # They must stay readable (3:1, graphic objects) on bg and surface of all 12 combinations.

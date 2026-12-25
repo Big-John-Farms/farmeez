@@ -1,4 +1,4 @@
-// W21 crop plan: the pure rules (dates, progress, next job) and the page wiring.
+// crop plan: the pure rules (dates, progress, next job) and the page wiring.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -33,15 +33,15 @@ const job = (day, due_date, task_id = `t${day}`) => ({ title: `Job ${day}`, type
 test("dueDate: day 0 is the start day and days add across month and year ends", () => {
   assert.equal(dueDate("2026-12-23", 0), "2026-12-23");
   assert.equal(dueDate("2026-12-23", 9), "2027-01-01");
-  assert.equal(dueDate("2026-02-27", 2), "2026-03-01"); // 2026 is not a leap year
-  assert.equal(dueDate("2028-02-27", 2), "2028-02-29"); // 2028 is
-  assert.equal(dueDate("2026-12-23", -5), "2026-12-23"); // never before the start
-  assert.equal(dueDate("2026-12-23", 2.9), "2026-12-25"); // whole days only
+  assert.equal(dueDate("2026-02-27", 2), "2026-03-01"); // 
+  assert.equal(dueDate("2028-02-27", 2), "2028-02-29"); // 
+  assert.equal(dueDate("2026-12-23", -5), "2026-12-23"); // 
+  assert.equal(dueDate("2026-12-23", 2.9), "2026-12-25"); // 
 });
 
 test("countJobs counts repeats the same way the Hub expands them", () => {
   assert.equal(countJobs([{ day: 0 }]), 1);
-  assert.equal(countJobs([{ day: 3, repeat_every: 7, repeat_until: 24 }]), 4); // 3, 10, 17, 24
+  assert.equal(countJobs([{ day: 3, repeat_every: 7, repeat_until: 24 }]), 4); // 
   assert.equal(countJobs([{ day: 3, repeat_every: 7, repeat_until: 3 }]), 1);
   assert.equal(countJobs([{ day: 0 }, { day: 5, repeat_every: 2, repeat_until: 5 }]), 2);
   // A half pair is one job; the page refuses to send it.
@@ -63,8 +63,8 @@ test("jobState: pending is open, done is done, a task in neither list is removed
   assert.equal(jobState(j, { a: "pending" }), "open");
   assert.equal(jobState(j, { a: "done" }), "done");
   assert.equal(jobState(j, { a: "cancelled" }), "removed");
-  assert.equal(jobState(j, {}, true), "removed"); // deleted on the Hub
-  assert.equal(jobState(j, {}, false), "unknown"); // lists not loaded yet
+  assert.equal(jobState(j, {}, true), "removed"); // 
+  assert.equal(jobState(j, {}, false), "unknown"); // 
 });
 
 test("nextJob picks the earliest open job, ties by day, and skips done and removed jobs", () => {

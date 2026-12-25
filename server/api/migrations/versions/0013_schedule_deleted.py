@@ -1,4 +1,4 @@
-"""A schedule can be marked hidden without losing its rows (H16/D11)
+"""A schedule can be marked hidden without losing its rows
 
 Revision ID: 0013_schedule_deleted
 Revises: 0012_sale_cash_entry
