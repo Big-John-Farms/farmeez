@@ -9,6 +9,7 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 const api = read("src/lib/api.ts");
 const main = read("src/main.tsx");
 const board = read("src/pages/Board.tsx");
+const settings = read("src/pages/Settings.tsx");
 
 test("live events use authenticated fetch instead of EventSource token URLs", () => {
   assert.ok(api.includes("export function subscribeEvents("), "helper exported");
@@ -19,4 +20,10 @@ test("live events use authenticated fetch instead of EventSource token URLs", ()
   assert.doesNotMatch(main, /EventSource/);
   assert.doesNotMatch(board, /EventSource/);
   assert.doesNotMatch(main + board, /\/api\/events\?t=/);
+});
+
+test("board TV links carry the code in the fragment, not the query", () => {
+  assert.ok(settings.includes("/board#t="), "Settings builds a fragment link");
+  assert.doesNotMatch(settings, /\/board\?t=/);
+  assert.ok(board.includes("window.location.hash"), "Board reads the fragment code");
 });
