@@ -116,10 +116,11 @@ async def test_login() -> TokenOut:
 
 
 @router.get("/auth/users", response_model=list[LoginUserOut])
-async def login_users(_: CurrentUser) -> list[LoginUserOut]:
-    """Names of people who can sign in, for signed-in screens only.
+async def login_users() -> list[LoginUserOut]:
+    """Names for the sign-in screen, so a helper taps a name and enters a PIN.
 
-    Before sign-in nobody can list names; the sign-in form asks for the username.
+    Public on purpose, by the owner's choice: typing a username is harder for helpers,
+    and wrong PIN tries are slowed down.
     """
     roles = hooks.allowed_roles()
     async with SessionLocal() as session:

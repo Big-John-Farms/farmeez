@@ -260,7 +260,6 @@ const en = {
   password: "Password",
   pin: "PIN",
   enterPin: "Enter your PIN",
-  pinOrPassword: "PIN or password",
   whoAreYou: "Who are you?",
   ownerLogin: "Sign in with password",
   back: "Back",
@@ -997,26 +996,26 @@ const th: Dict = {
   holdToday: "{name}: ถึงวันที่กำหนดวันนี้ กรุณาตรวจ", // TH-REVIEW
   holdNoDate: "{name}: ยังห้ามขายและไม่มีวันสิ้นสุด กรุณาตรวจ", // TH-REVIEW
   checkHold: "ตรวจการห้ามขาย", // TH-REVIEW
-  pleaseCheck: "โปรดตรวจสอบ", // 
-  pleaseCheckCount: "มี {n} รายการรอการตัดสินใจ", // 
-  pleaseCheckWhy: "เงินจะยังไม่ถูกนับจนกว่าคุณจะตัดสินใจ", // 
-  reviewIntro: "รายการเหล่านี้ถูกเก็บไว้ แต่เงินจะยังไม่ถูกนับจนกว่าคุณจะตัดสินใจ", // 
-  reviewNone: "ไม่มีรายการที่ต้องตรวจสอบ", // 
-  reviewManagersOnly: "เฉพาะเจ้าของหรือผู้จัดการเท่านั้นที่เปิดหน้านี้ได้", // 
-  reviewHeld: "ยังไม่พ้นระยะเว้นยาตอนที่บันทึกรายการนี้", // 
-  reviewHelper: "ผู้ช่วยเป็นคนบันทึกเงินรายการนี้", // 
-  reviewAlreadySold: "สัตว์ตัวนี้มีการขายแล้ว อนุมัติเฉพาะเมื่อต้องการใช้รายการนี้แทน", // 
-  reviewSecond: "รายการเดียวกันถูกแก้ไขสองครั้ง ให้อนุมัติรายการที่ถูกต้อง", // 
-  reviewOwnerEdited: "มีการแก้ยอดเงินบน Hub แล้ว อนุมัติเฉพาะเมื่อยอดใหม่นี้ถูกต้อง", // 
-  reviewCountsNow: "ยอดที่นับอยู่ตอนนี้: {amount}", // 
-  reviewRecordedBy: "บันทึกโดย {name}", // 
-  reviewUnknownPerson: "ไม่ทราบชื่อ", // 
-  reviewMoneyIn: "เงินเข้า", // 
-  reviewMoneyOut: "เงินออก", // 
-  reviewApprove: "อนุมัติ", // 
-  reviewReject: "ไม่นับเงิน", // 
-  reviewApproved: "อนุมัติแล้ว นับเงินรายการนี้แล้ว", // 
-  reviewRejected: "เก็บรายการไว้โดยไม่นับเงิน", // 
+  pleaseCheck: "โปรดตรวจสอบ", // TH-REVIEW
+  pleaseCheckCount: "มี {n} รายการรอการตัดสินใจ", // TH-REVIEW
+  pleaseCheckWhy: "เงินจะยังไม่ถูกนับจนกว่าคุณจะตัดสินใจ", // TH-REVIEW
+  reviewIntro: "รายการเหล่านี้ถูกเก็บไว้ แต่เงินจะยังไม่ถูกนับจนกว่าคุณจะตัดสินใจ", // TH-REVIEW
+  reviewNone: "ไม่มีรายการที่ต้องตรวจสอบ", // TH-REVIEW
+  reviewManagersOnly: "เฉพาะเจ้าของหรือผู้จัดการเท่านั้นที่เปิดหน้านี้ได้", // TH-REVIEW
+  reviewHeld: "ยังไม่พ้นระยะเว้นยาตอนที่บันทึกรายการนี้", // TH-REVIEW
+  reviewHelper: "ผู้ช่วยเป็นคนบันทึกเงินรายการนี้", // TH-REVIEW
+  reviewAlreadySold: "สัตว์ตัวนี้มีการขายแล้ว อนุมัติเฉพาะเมื่อต้องการใช้รายการนี้แทน", // TH-REVIEW
+  reviewSecond: "รายการเดียวกันถูกแก้ไขสองครั้ง ให้อนุมัติรายการที่ถูกต้อง", // TH-REVIEW
+  reviewOwnerEdited: "มีการแก้ยอดเงินบน Hub แล้ว อนุมัติเฉพาะเมื่อยอดใหม่นี้ถูกต้อง", // TH-REVIEW
+  reviewCountsNow: "ยอดที่นับอยู่ตอนนี้: {amount}", // TH-REVIEW
+  reviewRecordedBy: "บันทึกโดย {name}", // TH-REVIEW
+  reviewUnknownPerson: "ไม่ทราบชื่อ", // TH-REVIEW
+  reviewMoneyIn: "เงินเข้า", // TH-REVIEW
+  reviewMoneyOut: "เงินออก", // TH-REVIEW
+  reviewApprove: "อนุมัติ", // TH-REVIEW
+  reviewReject: "ไม่นับเงิน", // TH-REVIEW
+  reviewApproved: "อนุมัติแล้ว นับเงินรายการนี้แล้ว", // TH-REVIEW
+  reviewRejected: "เก็บรายการไว้โดยไม่นับเงิน", // TH-REVIEW
   phoneQuiet: "{name}: ไม่ได้รับข้อมูลจากมือถือ {days} วัน", // TH-REVIEW
   phoneNeverSeen: "{name}: เชื่อมมือถือแล้ว ยังไม่ได้รับข้อมูล", // TH-REVIEW
   seePhones: "ดูมือถือที่เชื่อมไว้", // TH-REVIEW
@@ -1175,7 +1174,7 @@ const th: Dict = {
   phoneOff: "ยกเลิกการเชื่อมต่อ", phoneOffSure: "แตะอีกครั้งเพื่อยกเลิก", phoneStep1: "เปิด Farmeez Go บนโทรศัพท์", phoneStep2: "สแกนรหัสนี้ เท่านี้ก็เสร็จ", phoneBrowser: "ใช้เว็บเบราว์เซอร์แทน", doneThisWeek: "เสร็จสัปดาห์นี้", // TH-REVIEW
   toChoose: "เลือกว่าจะเก็บข้อมูลใด", toChooseHint: "มีสองคนแก้รายการเดียวกันตอนที่โทรศัพท์ไม่มีสัญญาณ", chooseNow: "เลือกตอนนี้", // TH-REVIEW
   dataBackup: "ข้อมูลและการสำรอง", backupSettings: "ตั้งค่าการสำรอง", noBackupYet: "ยังไม่มีข้อมูลสำรอง", backupGood: "ข้อมูลของคุณปลอดภัย", backupFailed: "สำรองข้อมูลครั้งล่าสุดไม่สำเร็จ", backupEvery: "ทุกวันเวลา {h}", downloadOne: "ดาวน์โหลดทีละรายการ (CSV)", // TH-REVIEW
-  extensionUpgradeFailed: "โปรแกรมเสริมบางตัวเริ่มทำงานหรืออัปเดตไม่สำเร็จ ข้อมูลฟาร์มยังปลอดภัย ให้รีสตาร์ท Hub หรือขอความช่วยเหลือ", // 
+  extensionUpgradeFailed: "โปรแกรมเสริมบางตัวเริ่มทำงานหรืออัปเดตไม่สำเร็จ ข้อมูลฟาร์มยังปลอดภัย ให้รีสตาร์ท Hub หรือขอความช่วยเหลือ", // TH-REVIEW
   restore: "กู้คืน", restoreFrom: "ย้อนกลับไปที่", restoreHint: "ทั้งฟาร์มจะกลับไปเป็นวันก่อนหน้า ระบบจะเก็บข้อมูลปัจจุบันไว้ก่อน จึงย้อนกลับได้", restoreNext: "ตรวจข้อมูลสำรองนี้", // TH-REVIEW
   restoreNotSafe: "ข้อมูลสำรองนี้ไม่ผ่านการตรวจ ไม่มีอะไรเปลี่ยนแปลง", restoreReady: "ข้อมูลสำรองใช้ได้ จะย้อนกลับไปที่ {day} ไหม งานที่บันทึกหลังจากนั้นจะไม่อยู่", restoredTo: "ฟาร์มกลับไปเป็น {day} แล้ว", keepOrUndo: "ดูให้ทั่วก่อน แล้วเลือกเก็บไว้หรือย้อนกลับ", keepRestore: "เก็บไว้", undoRestore: "ย้อนกลับ", // TH-REVIEW
   tomorrow: "พรุ่งนี้", dragHint: "ลากงานไปวันอื่นได้ บนโทรศัพท์ให้กดค้างก่อน", sameTime: "เวลาเดิม", moreJobs: "อีก {n}", // TH-REVIEW
@@ -1188,7 +1187,6 @@ const th: Dict = {
   password: "รหัสผ่าน",
   pin: "PIN",
   enterPin: "ใส่ PIN ของคุณ",
-  pinOrPassword: "PIN หรือรหัสผ่าน", // TH-REVIEW
   whoAreYou: "คุณคือใคร?",
   ownerLogin: "เข้าสู่ระบบด้วยรหัสผ่าน",
   back: "กลับ",

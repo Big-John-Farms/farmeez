@@ -38,7 +38,7 @@ async def _helper(client, owner, pin="246810"):
 
 async def test_helper_pin_login_users_and_pairing(client, owner):
     helper = await _helper(client, owner)
-    names = (await client.get("/api/auth/users", headers=owner)).json()
+    names = (await client.get("/api/auth/users")).json()
     row = next(n for n in names if n["username"] == helper["username"])
     assert row["login_flags"] == {"has_pin": True, "uses_pin": True}
     me = (await client.get("/api/auth/me", headers=helper["headers"])).json()

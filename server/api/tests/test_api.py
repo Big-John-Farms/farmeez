@@ -34,9 +34,7 @@ async def test_core_owner_login_and_free_routes(client, owner):
     assert (await client.post("/api/auth/login", json={"username": "farmowner", "password": "wrongpassword"})).status_code == 401
     r = await client.post("/api/auth/login", json={"username": "farmowner", "password": "longpassword"})
     assert r.status_code == 200 and r.json()["user"]["role"] == "owner"
-    # names are hidden before sign-in; signed-in users still get the list.
-    assert (await client.get("/api/auth/users")).status_code == 401
-    login_users = (await client.get("/api/auth/users", headers=owner)).json()
+    login_users = (await client.get("/api/auth/users")).json()
     # Other tests may have made helpers in this shared database; the owner must be there.
     assert next(u for u in login_users if u["username"] == "farmowner") == {
         "username": "farmowner", "display_name": "Somchai", "nickname": None, "short_name": "Somchai",

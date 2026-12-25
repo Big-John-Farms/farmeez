@@ -25,7 +25,7 @@ CORE_ROUTE_ROLES: list[tuple[str, str, tuple[str, ...], str]] = [
     ("GET", "/api/setup/species", PUBLIC, "core species list for the first-run wizard"),
     ("POST", "/api/setup", PUBLIC, "first-run owner creation"),
     ("POST", "/api/auth/test-login", PUBLIC, "test hubs only; 404 when disabled"),
-    ("GET", "/api/auth/users", ANY_USER, "names of people who can sign in (signed-in only)"),
+    ("GET", "/api/auth/users", PUBLIC, "names for sign-in screen"),
     ("POST", "/api/auth/login", PUBLIC, "username + password/PIN"),
     ("GET", "/api/auth/me", ANY_USER, "own profile"),
     ("PATCH", "/api/auth/me", ANY_USER, "own language/theme/name/password (current password for changes)"),
