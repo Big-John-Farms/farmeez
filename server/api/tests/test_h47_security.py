@@ -63,7 +63,7 @@ async def test_upload_rejects_wrong_types_and_ignores_hostile_filenames(client, 
     after = {p for p in data_dir.rglob("*")}
     for p in after - before:
         if p.is_file():
-            rel = str(p.relative_to(data_dir))
+            rel = p.relative_to(data_dir).as_posix()
             assert rel.startswith(("photos/", "branding/")) and p.name.endswith((".jpg", ".png")), rel
             assert "evil" not in rel and "passwd" not in rel
     assert not (data_dir.parent / "evil.jpg").exists()

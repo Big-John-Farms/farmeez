@@ -619,6 +619,34 @@ async def sync_log_cash(session: AsyncSession, log: Log) -> CashEntry | None:
     return entry
 
 
+async def _chain_has_live_cash(session: AsyncSession, log_id) -> bool:
+    seen: set = set()
+    frontier = [log_id]
+    while frontier:
+        current = frontier.pop(0)
+        if current in seen:
+            continue
+        seen.add(current)
+        replacement_ids = (
+            await session.execute(
+                select(Log.id).where(Log.supersedes_id == current)
+            )
+        ).scalars().all()
+        for rid in replacement_ids:
+            has_entry = (
+                await session.execute(
+                    select(CashEntry.id).where(
+                        CashEntry.log_id == rid,
+                        CashEntry.deleted_at.is_(None),
+                    )
+                )
+            ).first()
+            if has_entry is not None:
+                return True
+            frontier.append(rid)
+    return False
+
+
 async def reconcile_cash(session: AsyncSession) -> int:
     """Create/update cash entries for logs carrying an amount, once each."""
     logs = (
@@ -649,27 +677,13 @@ async def reconcile_cash(session: AsyncSession) -> int:
     )).scalars().all()
     now = datetime.now(UTC)
     for entry in stale:
-        # Only remove the stale entry when its replacement log actually has
-        # a live cash entry (H51b): if the replacement has no amount, the
-        # original entry stays (nothing superseded it in money terms).
+        # Only remove the stale entry when a replacement log in its chain
+        # actually has a live cash entry (H51b/D3): if the latest replacement
+        # has no amount, the original entry stays (nothing superseded it in
+        # money terms). Follow the whole chain: A->B->C where B never posted
+        # must still remove A when C has a live entry.
         log = await session.get(Log, entry.log_id)
-        keep = False
-        if log is not None:
-            replacement = (
-                await session.execute(select(Log).where(Log.supersedes_id == log.id))
-            ).scalar_one_or_none()
-            if replacement is not None:
-                has_replacement = (
-                    await session.execute(
-                        select(CashEntry.id).where(
-                            CashEntry.log_id == replacement.id,
-                            CashEntry.deleted_at.is_(None),
-                        )
-                    )
-                ).first()
-                if has_replacement is not None:
-                    keep = True
-        if keep:
+        if log is not None and await _chain_has_live_cash(session, log.id):
             entry.deleted_at = now
     if stale:
         await session.commit()

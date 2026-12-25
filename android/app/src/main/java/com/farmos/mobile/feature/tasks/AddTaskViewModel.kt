@@ -31,6 +31,10 @@ private const val KEY_TASK_ASSET = "task_form_asset"
 private const val KEY_TASK_PRIORITY = "task_form_priority"
 private const val KEY_TASK_DUE = "task_form_due"
 private const val KEY_TASK_DUE_USER_SET = "task_form_due_user_set"
+private const val KEY_TASK_TITLE_USER_SET = "task_form_title_user_set"
+private const val KEY_TASK_DESC_USER_SET = "task_form_desc_user_set"
+private const val KEY_TASK_ASSET_USER_SET = "task_form_asset_user_set"
+private const val KEY_TASK_PRIORITY_USER_SET = "task_form_priority_user_set"
 private const val KEY_TASK_LOADED = "task_form_loaded"
 
 @HiltViewModel
@@ -74,6 +78,25 @@ class AddTaskViewModel @Inject constructor(
     )
     val dueDateUserSet: StateFlow<Boolean> = _dueDateUserSet.asStateFlow()
 
+    // G42: the same guard for the other form fields, so a stored task that
+    // finishes loading never overwrites edits the farmer already made.
+    private val _titleUserSet = MutableStateFlow(
+        savedStateHandle.get<Boolean>(KEY_TASK_TITLE_USER_SET) ?: false
+    )
+    val titleUserSet: StateFlow<Boolean> = _titleUserSet.asStateFlow()
+    private val _descriptionUserSet = MutableStateFlow(
+        savedStateHandle.get<Boolean>(KEY_TASK_DESC_USER_SET) ?: false
+    )
+    val descriptionUserSet: StateFlow<Boolean> = _descriptionUserSet.asStateFlow()
+    private val _assetIdUserSet = MutableStateFlow(
+        savedStateHandle.get<Boolean>(KEY_TASK_ASSET_USER_SET) ?: false
+    )
+    val assetIdUserSet: StateFlow<Boolean> = _assetIdUserSet.asStateFlow()
+    private val _priorityUserSet = MutableStateFlow(
+        savedStateHandle.get<Boolean>(KEY_TASK_PRIORITY_USER_SET) ?: false
+    )
+    val priorityUserSet: StateFlow<Boolean> = _priorityUserSet.asStateFlow()
+
     // Selection holder for contributed fields (assignment/reminder). Lives in
     // the view model so it survives navigation to the extension's own screens
     // and back; seeded from the edited task's stored values in loadForEdit().
@@ -93,15 +116,27 @@ class AddTaskViewModel @Inject constructor(
         }
     }
 
-    fun setTitle(value: String) { _title.value = value }
-    fun setDescription(value: String) { _description.value = value }
+    fun setTitle(value: String) {
+        _title.value = value
+        _titleUserSet.value = true
+        savedStateHandle[KEY_TASK_TITLE_USER_SET] = true
+    }
+    fun setDescription(value: String) {
+        _description.value = value
+        _descriptionUserSet.value = true
+        savedStateHandle[KEY_TASK_DESC_USER_SET] = true
+    }
     fun setAssetId(value: String?) {
         _assetId.value = value
+        _assetIdUserSet.value = true
         savedStateHandle[KEY_TASK_ASSET] = value.orEmpty()
+        savedStateHandle[KEY_TASK_ASSET_USER_SET] = true
     }
     fun setPriority(value: TaskPriority) {
         _priority.value = value
+        _priorityUserSet.value = true
         savedStateHandle[KEY_TASK_PRIORITY] = value.name
+        savedStateHandle[KEY_TASK_PRIORITY_USER_SET] = true
     }
     fun setDueDate(value: Long) {
         _dueDate.value = value
@@ -121,19 +156,42 @@ class AddTaskViewModel @Inject constructor(
     // build56 — prefill every field when editing an existing task.
     private fun loadForEdit() {
         val id = taskId ?: return
+        // G42: capture the initial contributed-field selection before the load
+        // suspends. If the farmer changes a field while the task is loading,
+        // the loaded value must not replace that edit.
+        val initialAssignedId = extensionSelection.assignedId
+        val initialReminderOn = extensionSelection.reminderOn
+        val initialReminderAt = extensionSelection.reminderAt
         viewModelScope.launch {
             val task = taskRepository.getByIdOnce(id) ?: return@launch
-            _title.value = task.title
-            _description.value = task.description.orEmpty()
-            setAssetId(task.assetId)
-            setPriority(task.priority)
+            // G42: never overwrite a field the farmer already edited.
+            if (!_titleUserSet.value) {
+                _title.value = task.title
+            }
+            if (!_descriptionUserSet.value) {
+                _description.value = task.description.orEmpty()
+            }
+            if (!_assetIdUserSet.value) {
+                _assetId.value = task.assetId
+                savedStateHandle[KEY_TASK_ASSET] = task.assetId.orEmpty()
+            }
+            if (!_priorityUserSet.value) {
+                _priority.value = task.priority
+                savedStateHandle[KEY_TASK_PRIORITY] = task.priority.name
+            }
             // G39: never overwrite a due date the farmer typed while the stored task loads.
             if (!_dueDateUserSet.value) {
                 _dueDate.value = task.dueDate ?: System.currentTimeMillis()
             }
-            extensionSelection.assignedId = task.assignedWorkerId
-            extensionSelection.reminderOn = task.reminderDate != null
-            extensionSelection.reminderAt = task.reminderDate ?: System.currentTimeMillis()
+            if (extensionSelection.assignedId == initialAssignedId) {
+                extensionSelection.assignedId = task.assignedWorkerId
+            }
+            if (extensionSelection.reminderOn == initialReminderOn) {
+                extensionSelection.reminderOn = task.reminderDate != null
+            }
+            if (extensionSelection.reminderAt == initialReminderAt) {
+                extensionSelection.reminderAt = task.reminderDate ?: System.currentTimeMillis()
+            }
             savedStateHandle[KEY_TASK_LOADED] = true
         }
     }

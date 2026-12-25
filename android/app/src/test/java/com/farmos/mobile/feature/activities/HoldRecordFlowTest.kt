@@ -198,6 +198,42 @@ class HoldRecordFlowTest {
         waitFor { vm.saved.value || vm.saveFailed.value }
         assertFalse(vm.saveFailed.value)
         assertEquals(1, db.activityDao().getAllOnce().size)
+        // Record anyway keeps the incident record but does not mark the animal sold.
+        val after = db.assetDao().getByIdOnce(animal.id)!!
+        assertEquals(AssetStatus.HEALTHY, after.status)
+    }
+
+    @Test
+    fun recordAnywayOnAGroupHoldDoesNotReduceTheGroupCount() = runBlocking {
+        val group = AssetEntity(
+            id = "group-1", type = AssetType.ANIMAL, name = "Goat group", status = AssetStatus.HEALTHY
+        )
+        db.assetDao().insert(group)
+        db.animalDetailsDao().insert(
+            AnimalDetailsEntity(group.id, species = "Capra", isGroup = true, groupCount = 5)
+        )
+        db.treatmentHoldDao().upsert(
+            TreatmentHoldEntity(
+                id = "hub-hold-group", assetId = group.id, productName = "Oxytetracycline",
+                reason = "Wound", outputType = "meat", treatedOn = "2026-12-20",
+                releaseDate = "2099-01-01", releaseSource = "Product label",
+                releasedAt = null, rev = 3
+            )
+        )
+        waitFor { vm.assets.value.any { it.id == group.id } }
+        vm.setType(ActivityType.SALE)
+        vm.setAssetId(group.id)
+        vm.setAmountText("2")
+        vm.setSaleMoneyText("200")
+        vm.save(null)
+        waitFor { vm.holdWarning.value != null }
+        vm.recordAnyway(null)
+        waitFor { vm.saved.value || vm.saveFailed.value }
+        assertFalse(vm.saveFailed.value)
+        assertEquals(1, db.activityDao().getAllOnce().count { it.assetId == group.id })
+        val afterDetails = db.animalDetailsDao().getById(group.id)!!
+        assertEquals(5, afterDetails.groupCount)
+        assertEquals(AssetStatus.HEALTHY, db.assetDao().getByIdOnce(group.id)!!.status)
     }
 
     @Test

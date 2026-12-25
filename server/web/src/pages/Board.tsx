@@ -148,10 +148,12 @@ export function Board() {
   const mapFittedRef = useRef(false);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // A TV link carries its read-only code in the address: /board?t=...
+  // A TV link carries its read-only code in the fragment (/board#t=...) so
+  // the code is not sent in HTTP requests or server logs; old ?t= links still work.
   useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
     const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get("t");
+    const fromUrl = hash.get("t") || params.get("t");
     if (fromUrl) {
       setToken(fromUrl);
       window.history.replaceState({}, "", "/board");

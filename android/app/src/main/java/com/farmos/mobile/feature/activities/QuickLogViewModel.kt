@@ -596,13 +596,19 @@ class QuickLogViewModel @Inject constructor(
         val activityId = draftActivityId ?: UUID.randomUUID().toString().also { draftActivityId = it }
         viewModelScope.launch {
             try {
-                // G22: a sale, harvest or slaughter is warned while an unreleased hold exists.
+                // G22/a sale, harvest or slaughter is warned while a hold exists.
                 // The holds are on the phone, so this works with no signal and with no Hub.
-                if (holdWatched(type) && !holdWarningOk) {
+                // "Record anyway" keeps an incident record but defers the final local
+                // stock/animal lifecycle changes until the hold is reviewed/allowed.
+                var holdRecordOnly = false
+                if (holdWatched(type)) {
                     val gate = HoldGateRules.gate(treatmentHoldRepository.blockingForAsset(assetId))
                     if (gate != null) {
-                        _holdWarning.value = gate
-                        return@launch
+                        if (!holdWarningOk) {
+                            _holdWarning.value = gate
+                            return@launch
+                        }
+                        holdRecordOnly = true
                     }
                 }
                 // G22: validate the hold draft before any write; the hold and the record
@@ -824,11 +830,11 @@ class QuickLogViewModel @Inject constructor(
                     storeActivityUseCase(
                         activity = activity,
                         quantities = quantities,
-                        inventoryUsed = inventoryUsed,
+                        inventoryUsed = if (holdRecordOnly) emptyList() else inventoryUsed,
                         relatedAssets = listOf(ActivityRelatedAssetEntity(activityId = activity.id, assetId = assetId))
                     )
                     // docs/02 §5 — credit the yield into the chosen stock item (unit-exact).
-                    if (type == ActivityType.HARVEST && harvestTargetId != null && quantities.isNotEmpty()) {
+                    if (type == ActivityType.HARVEST && harvestTargetId != null && quantities.isNotEmpty() && !holdRecordOnly) {
                         recordHarvestUseCase(
                             harvestedToInventoryId = harvestTargetId,
                             quantities = quantities
@@ -836,23 +842,27 @@ class QuickLogViewModel @Inject constructor(
                     }
                     // build61 — BREEDING/BIRTH/SPOILAGE/SALE lifecycle side effects
                     // (gestation-based expected birth, birth date, stock deduction, SOLD status).
-                    activityLifecycleUseCase(
-                        type = type,
-                        assetId = assetId,
-                        quantity = when (type) {
-                            ActivityType.SPOILAGE -> _amountText.value.toDoubleOrNull()
-                            ActivityType.SALE -> saleQuantity
-                            else -> null
-                        },
-                        quantityUnit = when (type) {
-                            ActivityType.SPOILAGE -> _amountUnit.value
-                            ActivityType.SALE -> saleUnit
-                            else -> null
-                        },
-                        activityDateMs = activityDate,
-                        allowOversell = allowOversell,
-                        throwOnError = true
-                    )
+                    // a held sale recorded as an incident must not reduce stock or mark
+                    // an animal/group SOLD locally; keep the record for Hub review instead.
+                    if (!holdRecordOnly) {
+                        activityLifecycleUseCase(
+                            type = type,
+                            assetId = assetId,
+                            quantity = when (type) {
+                                ActivityType.SPOILAGE -> _amountText.value.toDoubleOrNull()
+                                ActivityType.SALE -> saleQuantity
+                                else -> null
+                            },
+                            quantityUnit = when (type) {
+                                ActivityType.SPOILAGE -> _amountUnit.value
+                                ActivityType.SALE -> saleUnit
+                                else -> null
+                            },
+                            activityDateMs = activityDate,
+                            allowOversell = allowOversell,
+                            throwOnError = true
+                        )
+                    }
                     // G21: saving a feed started from a task closes that task in the same
                     // transaction as the record.
                     closeOriginatingTask(personId)

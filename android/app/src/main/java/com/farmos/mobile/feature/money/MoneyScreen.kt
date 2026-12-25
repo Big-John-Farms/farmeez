@@ -156,9 +156,13 @@ class MoneyViewModel @Inject constructor(
         }.getOrNull()
         if (online != null) return online
 
-        // Offline: exact decimal arithmetic, opening balance + cached rows; week totals
-        // count Monday..Sunday this week only.
+        // Offline: exact decimal arithmetic, opening balance + cached rows. D4:
+        // like the Hub, only booked rows dated up to today count; future rows are
+        // the plan and stay out of cash on hand and week-to-date totals.
         val entries = store.listJson(CashRowStore.ENTITY_CASH)
+        fun dayOf(row: JsonObject): LocalDate? = runCatching {
+            LocalDate.parse(row["day"]?.jsonPrimitive?.contentOrNull.orEmpty().take(10))
+        }.getOrNull()
         fun sum(rows: List<JsonObject>, direction: String): BigDecimal =
             rows.filter { it["direction"]?.jsonPrimitive?.contentOrNull == direction }
                 .fold(BigDecimal.ZERO) { acc, row ->
@@ -167,14 +171,12 @@ class MoneyViewModel @Inject constructor(
         val opening = syncKvDao.get(KEY_OPENING_BALANCE)?.toBigDecimalOrNull() ?: BigDecimal.ZERO
         val today = LocalDate.now()
         val monday = today.with(java.time.DayOfWeek.MONDAY)
-        val sunday = monday.plusDays(6)
-        val thisWeek = entries.filter { row ->
-            runCatching {
-                val day = LocalDate.parse(row["day"]?.jsonPrimitive?.contentOrNull.orEmpty().take(10))
-                !day.isBefore(monday) && !day.isAfter(sunday)
-            }.getOrDefault(false)
+        val booked = entries.filter { row -> dayOf(row)?.let { !it.isAfter(today) } == true }
+        val thisWeek = booked.filter { row ->
+            val day = dayOf(row) ?: return@filter false
+            !day.isBefore(monday) && !day.isAfter(today)
         }
-        val cashOnHand = opening + sum(entries, "in") - sum(entries, "out")
+        val cashOnHand = opening + sum(booked, "in") - sum(booked, "out")
         return MoneyOverview(
             cashOnHand.toDouble(),
             sum(thisWeek, "in").toDouble(),

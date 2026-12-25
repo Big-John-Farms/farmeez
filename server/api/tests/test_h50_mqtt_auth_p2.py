@@ -9,9 +9,12 @@ Covers:
 
 import os
 import stat
+import shutil
 import subprocess
 import time
 from pathlib import Path
+
+import pytest
 
 from sqlalchemy import select
 
@@ -27,6 +30,7 @@ async def _reading(client, serial: str) -> None:
     assert r.status_code == 201, r.text
 
 
+@pytest.mark.skipif(shutil.which("sh") is None, reason="POSIX shell is required for entrypoint test")
 def test_entrypoint_rebuilds_fragments_and_exits_with_mosquitto_status(tmp_path):
     """Repeatable proof of entrypoint rebuild + reload + exit-status behavior.
 
@@ -64,7 +68,7 @@ def test_entrypoint_rebuilds_fragments_and_exits_with_mosquitto_status(tmp_path)
         p.chmod(p.stat().st_mode | stat.S_IEXEC)
 
     env = os.environ.copy()
-    env["PATH"] = f"{bin_dir}:{env.get('PATH','')}"
+    env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH','')}"
     env["MQTT_API_PASSWORD"] = "api-secret"
     env["MQTT_DEVICE_PASSWORD"] = "dev-secret"
     env["MQTT_CONF_DIR"] = str(conf_dir)
@@ -115,6 +119,7 @@ def test_entrypoint_rebuilds_fragments_and_exits_with_mosquitto_status(tmp_path)
             proc.communicate(timeout=5)
 
 
+@pytest.mark.skipif(shutil.which("sh") is None, reason="POSIX shell is required for entrypoint test")
 def test_entrypoint_propagates_mosquitto_crash_status(tmp_path):
     """Entrypoint must not mask a mosquitto crash exit status."""
     conf_dir = tmp_path / "config"
@@ -138,7 +143,7 @@ def test_entrypoint_propagates_mosquitto_crash_status(tmp_path):
         p.chmod(p.stat().st_mode | stat.S_IEXEC)
 
     env = os.environ.copy()
-    env["PATH"] = f"{bin_dir}:{env.get('PATH','')}"
+    env["PATH"] = f"{bin_dir}{os.pathsep}{env.get('PATH','')}"
     env["MQTT_API_PASSWORD"] = "api-secret"
     env["MQTT_DEVICE_PASSWORD"] = "dev-secret"
     env["MQTT_CONF_DIR"] = str(conf_dir)

@@ -3,7 +3,7 @@
 // until a manager releases it with a review note; the UI never invents a date.
 import { useState } from "react";
 import { Link } from "react-router";
-import { api, today } from "../lib/api";
+import { api, fetchAllAssets, today } from "../lib/api";
 import { fmtDate, fmtDateTime, isManager, newId, useLoad, useUser } from "../lib/app";
 import {
   Card, CheckField, Chip, DataTable, DateField, KpiTile, PageHeader, SelectField, TextField, type DtColumn,
@@ -45,8 +45,6 @@ function outputWord(code: string, dict: Record<string, string>): string {
   const key = OUTPUT_WORDS[(code || "").trim().toLowerCase()];
   return key ? dict[key] : dict.outputOther;
 }
-
-type AssetOpt = { id: string; name: string; name_th?: string | null; code: string; type: string };
 
 const H: Record<"en" | "th", Record<string, string>> = {
   en: {
@@ -503,7 +501,7 @@ export function HoldsPage() {
     [showHistory],
     [],
   );
-  const assets = useLoad(() => api<AssetOpt[]>("/api/assets?limit=500"), [], []);
+  const assets = useLoad(() => fetchAllAssets(), [], []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>();
   const [msg, setMsg] = useState<string>();

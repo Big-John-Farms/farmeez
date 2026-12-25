@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { api, today } from "../lib/api";
+import { api, fetchAllAssets, today } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { fmtDate, itemName, newId, Photo, PhotoInput, useLoad } from "../lib/app";
 import { formatMoney } from "../lib/money";
@@ -98,7 +98,6 @@ const S: Record<"en" | "th", Record<string, string>> = {
     value: "มูลค่า", // TH-REVIEW
   },
 };
-type AssetRow = { id: string; name: string; name_th?: string | null; code: string; type: string; details?: Record<string, unknown> };
 
 interface StockLevel {
   item_asset_id: string; unit: string; quantity: number; field_quantity: number | null;
@@ -165,10 +164,10 @@ export function StockPage() {
   const { s } = useT();
   const levels = useLoad(() => api<StockLevel[]>("/api/stock/levels"), [], []);
   const moves = useLoad(() => api<StockMove[]>("/api/stock/moves"), [], []);
-  const assets = useLoad(() => api<AssetRow[]>("/api/assets?limit=1000&type=inventory"), [], ["asset"]);
-  const allAssets = useLoad(() => api<AssetRow[]>("/api/assets?limit=1000"), [], ["asset"]);
+  const assets = useLoad(() => fetchAllAssets({ type: "inventory" }), [], ["asset"]);
+  const allAssets = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const cats = useLoad(() => api<{ code: string; name_en: string; name_th: string }[]>("/api/cash-categories"), [], []);
-  const placesLoad = useLoad(() => api<AssetRow[]>("/api/assets?limit=1000&type=structure,land,water"), [], ["asset"]);
+  const placesLoad = useLoad(() => fetchAllAssets({ type: "structure,land,water" }), [], ["asset"]);
   const [open, setOpen] = useState(false);
   const [moveId, setMoveId] = useState(() => newId());
   const [f, setF] = useState({ item_asset_id: "", delta: "", unit: "kg", reason: "adjustment", day: today(), bag_size: "", total_cost: "", cash_category: "other" });

@@ -175,7 +175,7 @@ function BoardLink() {
         setBusy(true); setErr(undefined); setCopied(false);
         try {
           const r = await api<{ token: string }>("/api/board/token", { body: {} });
-          setLink(`${window.location.origin}/board?t=${encodeURIComponent(r.token)}`);
+          setLink(`${window.location.origin}/board#t=${encodeURIComponent(r.token)}`);
           tvs.reload();
         } catch (x) { setErr((x as Error).message); }
         setBusy(false);

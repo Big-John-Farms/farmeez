@@ -186,9 +186,10 @@ async def test_free_money_profit_cash_count_undo_and_csv(client, owner):
             "day": today, "direction": "out", "amount": "100", "category": "feed", "enterprise": pond,
         })).json()
         ov = (await client.get("/api/money/overview", headers=owner)).json()
-        assert Decimal(str(ov["cash_on_hand"])) == base + Decimal("400")
+        expected_after = base + Decimal("400")
+        assert Decimal(str(ov["cash_on_hand"])) == expected_after
         assert float(ov["this_week"]["in"]) >= 500 and float(ov["this_week"]["out"]) >= 100
-        expected_prefix = "Cash on hand: " if base + Decimal("400") >= 0 else "Cash on hand is low: "
+        expected_prefix = "Cash on hand: " if expected_after >= 0 else "Cash on hand is low: "
         assert ov["insight"]["en"].startswith(expected_prefix)
         rows = (await client.get(f"/api/money/profit?group_by=enterprise", headers=owner)).json()
         mine = next(r for r in rows if r["key"] == pond)
@@ -197,7 +198,6 @@ async def test_free_money_profit_cash_count_undo_and_csv(client, owner):
         # Cash count adjusts once; same count again is refused. Earlier tests
         # share this database, so keep the target non-negative and derive the
         # expected difference from the inherited book.
-        expected_after = base + Decimal("400")
         counted = expected_after + Decimal("50")
         if counted < 0:
             counted = Decimal("0")

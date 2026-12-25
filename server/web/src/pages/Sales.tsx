@@ -2,7 +2,7 @@
 // A harvest credit is the produce a sale draws from. A sale is money received
 // and shows on the money page. An extension may add columns and cards.
 import { Fragment, useState } from "react";
-import { api, openPdf, today } from "../lib/api";
+import { api, fetchAllAssets, openPdf, today } from "../lib/api";
 import { fmtDate, isManager, itemName, newId, Photo, PhotoInput, useLoad, useUser } from "../lib/app";
 import { formatMoney } from "../lib/money";
 import { fmtQty, unitLabel } from "../lib/values";
@@ -28,7 +28,6 @@ interface Harvest {
   day: string; note: string | null; created_at?: string | null;
 }
 
-type AssetOpt = { id: string; name: string; name_th?: string | null; code: string; type: string };
 interface Cat { code: string; name_en: string; name_th: string }
 
 const S: Record<"en" | "th", Record<string, string>> = {
@@ -135,7 +134,7 @@ function SalesAdmin() {
   const t = S[lang];
   const harvests = useLoad(() => api<Harvest[]>("/api/harvests"), [], []);
   const sales = useLoad(() => api<Sale[]>("/api/sales"), [], []);
-  const assets = useLoad(() => api<AssetOpt[]>("/api/assets?limit=1000"), [], ["asset"]);
+  const assets = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const categories = useLoad(() => api<Cat[]>("/api/cash-categories"), [], []);
 
   const [harvestOpen, setHarvestOpen] = useState(false);

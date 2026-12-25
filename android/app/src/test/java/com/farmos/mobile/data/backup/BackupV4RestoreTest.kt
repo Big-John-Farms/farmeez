@@ -19,7 +19,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
+import org.junit.Assume
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -27,6 +29,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class BackupV4RestoreTest {
+    @Before
+    fun requireSupportedHost() {
+        // D8: MigrationTestHelper needs a host SQLite path; the release gate runs on Linux.
+        Assume.assumeFalse(
+            "Room migration fixture requires a POSIX host path",
+            System.getProperty("os.name").orEmpty().startsWith("Windows")
+        )
+    }
+
     @get:Rule
     val helper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),

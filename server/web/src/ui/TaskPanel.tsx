@@ -1,7 +1,7 @@
 // One job, all its fields, in a side panel: managers edit or delete (with Undo), workers read and finish.
 import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { api, type Asset, type Log, type Schedule } from "../lib/api";
+import { api, fetchAllAssets, type Asset, type Log, type Schedule } from "../lib/api";
 import { areaName, emitLive, fmtDate, fmtDateTime, isManager, itemName, personName, Photo, useAreas, useLoad, useUser, useUsers } from "../lib/app";
 import { useT, type Strings } from "../lib/i18n";
 import { Icon, SidePanel } from ".";
@@ -42,7 +42,7 @@ export function TaskPanel({ task, onClose, onFinish }: { task: Log; onClose: () 
   const areas = useAreas();
   const users = useUsers();
   const shared = users.length > 1; // choosing a person needs more than one
-  const assets = useLoad(() => (manager && pending ? api<Asset[]>("/api/assets?limit=1000") : Promise.resolve([] as Asset[])), [], []);
+  const assets = useLoad(() => (manager && pending ? fetchAllAssets() : Promise.resolve([] as Asset[])), [], []);
   const [f, setF] = useState({
     title: task.title, type: task.type, date: task.due_date ?? "", time: task.due_time?.slice(0, 5) ?? "",
     assignee: task.assignee_id ?? "", area: task.area_id ?? "", notes: task.notes ?? "",
@@ -189,7 +189,7 @@ export function SchedulePanel({ schedule, onClose }: { schedule: Schedule; onClo
   const areas = useAreas();
   const users = useUsers();
   const shared = users.length > 1; // choosing a person needs more than one
-  const assets = useLoad(() => api<Asset[]>("/api/assets?limit=1000"), [], []);
+  const assets = useLoad(() => fetchAllAssets(), [], []);
   const [f, setF] = useState({
     title: schedule.title, log_type: schedule.log_type, repeat: schedule.repeat,
     interval: String(schedule.interval), start_date: schedule.start_date,

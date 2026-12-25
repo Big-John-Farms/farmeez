@@ -87,15 +87,19 @@ async def test_backup_missing_share_is_refused_not_created_locally(client, owner
 
 
 async def test_backup_full_or_read_only_share_gives_clear_sentence(client, owner, monkeypatch, tmp_path):
-    # Fake pg_dump so the test runs on machines without postgresql-client.
-    bindir = tmp_path / "bin"
-    bindir.mkdir()
-    pg_dump = bindir / "pg_dump"
-    pg_dump.write_text(
-        "#!/bin/sh\nout=\nfor a in \"$@\"; do case \"$a\" in --file=*) out=\"${a#--file=}\";; esac; done\nprintf 'PGDMP' > \"$out\"\n"
-    )
-    pg_dump.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{bindir}:{os.environ.get('PATH', '')}")
+    # Portable fake pg_dump: no shell script or PATH assumptions on Windows.
+    class _FakeProc:
+        returncode = 0
+        async def communicate(self):
+            return b"", b""
+
+    async def _fake_exec(*args, **kwargs):
+        for a in args:
+            if isinstance(a, str) and a.startswith("--file="):
+                Path(a[len("--file="):]).write_bytes(b"PGDMP")
+        return _FakeProc()
+
+    monkeypatch.setattr(backups.asyncio, "create_subprocess_exec", _fake_exec)
 
     cases = [
         (OSError(errno.ENOSPC, "No space left on device"), BACKUP_DISK_FULL),

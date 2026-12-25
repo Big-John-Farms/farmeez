@@ -9,6 +9,7 @@ import com.farmos.mobile.data.local.entity.AssetEntity
 import com.farmos.mobile.data.local.entity.AssetType
 import com.farmos.mobile.data.local.entity.TaskEntity
 import com.farmos.mobile.data.local.entity.TaskStatus
+import com.farmos.mobile.data.local.entity.WorkerEntity
 import com.farmos.mobile.data.repository.AssetRepository
 import com.farmos.mobile.data.repository.TaskRepository
 import com.farmos.mobile.data.sync.NoopSyncRecorder
@@ -112,6 +113,121 @@ class AddTaskViewModelTest {
         // loadForEdit() should prefill from the stored task.
         assertEquals(storedDue, vm.dueDate.value)
         assertEquals(false, vm.dueDateUserSet.value)
+    }
+
+    /**
+     * G42 regression: typing a title or description while loadForEdit() is still
+     * fetching the stored task must not be overwritten by the stored values.
+     */
+    @Test
+    fun loadForEditDoesNotOverwriteTypedTitleAndDescription() = runBlocking {
+        val task = TaskEntity(
+            id = "task-g42-1",
+            title = "Stored title",
+            description = "Stored description",
+            status = TaskStatus.OPEN
+        )
+        db.taskDao().insert(task)
+
+        vm = AddTaskViewModel(
+            taskRepository = TaskRepository(db.taskDao(), db, NoopSyncRecorder),
+            savedStateHandle = SavedStateHandle(mapOf("taskId" to task.id)),
+            assetRepository = AssetRepository(db.assetDao(), db, NoopSyncRecorder)
+        )
+
+        // Farmer edits while the stored task is loading.
+        vm.setTitle("Typed title")
+        vm.setDescription("Typed description")
+        runOnIdle()
+
+        assertEquals("Typed title", vm.title.value)
+        assertEquals("Typed description", vm.description.value)
+        assertEquals(true, vm.titleUserSet.value)
+        assertEquals(true, vm.descriptionUserSet.value)
+    }
+
+    @Test
+    fun loadForEditPrefillsTitleAndDescriptionWhenUntyped() = runBlocking {
+        val task = TaskEntity(
+            id = "task-g42-2",
+            title = "Stored title",
+            description = "Stored description",
+            status = TaskStatus.OPEN
+        )
+        db.taskDao().insert(task)
+
+        vm = AddTaskViewModel(
+            taskRepository = TaskRepository(db.taskDao(), db, NoopSyncRecorder),
+            savedStateHandle = SavedStateHandle(mapOf("taskId" to task.id)),
+            assetRepository = AssetRepository(db.assetDao(), db, NoopSyncRecorder)
+        )
+
+        runOnIdle()
+
+        assertEquals("Stored title", vm.title.value)
+        assertEquals("Stored description", vm.description.value)
+        assertEquals(false, vm.titleUserSet.value)
+        assertEquals(false, vm.descriptionUserSet.value)
+    }
+
+    /**
+     * G42 regression: changes to the contributed selection (assignment and
+     * reminder) while loadForEdit() is loading are kept.
+     */
+    @Test
+    fun loadForEditDoesNotOverwriteChangedExtensionSelection() = runBlocking {
+        val storedReminder = System.currentTimeMillis() - 86_400_000L
+        db.workerDao().insert(WorkerEntity(id = "worker-stored", name = "Stored Worker"))
+        val task = TaskEntity(
+            id = "task-g42-3",
+            title = "Stored title",
+            assignedWorkerId = "worker-stored",
+            reminderDate = storedReminder,
+            status = TaskStatus.OPEN
+        )
+        db.taskDao().insert(task)
+
+        vm = AddTaskViewModel(
+            taskRepository = TaskRepository(db.taskDao(), db, NoopSyncRecorder),
+            savedStateHandle = SavedStateHandle(mapOf("taskId" to task.id)),
+            assetRepository = AssetRepository(db.assetDao(), db, NoopSyncRecorder)
+        )
+
+        val typedReminder = System.currentTimeMillis() + 86_400_000L
+        vm.extensionSelection.assignedId = "worker-typed"
+        vm.extensionSelection.reminderOn = true
+        vm.extensionSelection.reminderAt = typedReminder
+        runOnIdle()
+
+        assertEquals("worker-typed", vm.extensionSelection.assignedId)
+        assertEquals(true, vm.extensionSelection.reminderOn)
+        assertEquals(typedReminder, vm.extensionSelection.reminderAt)
+    }
+
+    @Test
+    fun loadForEditPrefillsExtensionSelectionWhenUnchanged() = runBlocking {
+        val storedReminder = System.currentTimeMillis() - 86_400_000L
+        db.workerDao().insert(WorkerEntity(id = "worker-stored", name = "Stored Worker"))
+        val task = TaskEntity(
+            id = "task-g42-4",
+            title = "Stored title",
+            assignedWorkerId = "worker-stored",
+            reminderDate = storedReminder,
+            status = TaskStatus.OPEN
+        )
+        db.taskDao().insert(task)
+
+        vm = AddTaskViewModel(
+            taskRepository = TaskRepository(db.taskDao(), db, NoopSyncRecorder),
+            savedStateHandle = SavedStateHandle(mapOf("taskId" to task.id)),
+            assetRepository = AssetRepository(db.assetDao(), db, NoopSyncRecorder)
+        )
+
+        runOnIdle()
+
+        assertEquals("worker-stored", vm.extensionSelection.assignedId)
+        assertEquals(true, vm.extensionSelection.reminderOn)
+        assertEquals(storedReminder, vm.extensionSelection.reminderAt)
     }
 
     private fun runOnIdle() {

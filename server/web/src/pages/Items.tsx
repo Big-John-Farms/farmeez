@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, ApiError, openPdf, today, type Asset, type Log } from "../lib/api";
+import { api, ApiError, fetchAllAssets, openPdf, today, type Asset, type Log } from "../lib/api";
 import { areaName, fmtDate, itemName, Photo, PhotoInput, useAreas, useLoad, useUser, isManager } from "../lib/app";
 import { DETAIL_FIELDS, useT } from "../lib/i18n";
 import { DETAIL_LABEL_ALIAS, flattenDetails } from "./ItemDetail";
@@ -64,7 +64,10 @@ export function Items({ kind }: { kind?: keyof typeof KINDS }) {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const { data } = useLoad(
-    () => api<Asset[]>(`/api/assets?${new URLSearchParams({ limit: "1000", ...((type || kind) && { type: type || KINDS[kind!].join(",") }), ...(q && { q }) })}`),
+    () => fetchAllAssets({
+      ...((type || kind) && { type: type || KINDS[kind!].join(",") }),
+      ...(q && { q }),
+    }),
     [type, q],
     ["asset"],
   );

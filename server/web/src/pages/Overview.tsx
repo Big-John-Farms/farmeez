@@ -1,7 +1,7 @@
 // Overview: in one screen, what needs doing, what is wrong and how the farm is doing.
 import { useState } from "react";
 import { Link } from "react-router";
-import { api, today, type Alert, type Asset, type Device, type Log, type User } from "../lib/api";
+import { api, fetchAllAssets, today, type Alert, type Device, type Log, type User } from "../lib/api";
 import { alertView } from "../lib/alerts";
 import { areaName, fmtDate, fmtDateTime, isManager, itemName, personName, Photo, useAreas, useCapabilities, useLoad, useUser } from "../lib/app";
 import EXT_MODULES from "../lib/extensions";
@@ -36,7 +36,7 @@ export function Overview() {
   const tasks = useLoad(() => api<Log[]>("/api/tasks"), [], ["tasks"]);
   const done = useLoad(() => api<Log[]>(`/api/tasks?status=done&done_from=${t}&done_to=${t}`), [], ["tasks"]);
   const summary = useLoad(() => api<OverviewSummary>("/api/overview/summary"), [], ["tasks", "asset", "alert"]);
-  const assets = useLoad(() => api<Asset[]>("/api/assets?limit=1000"), [], ["asset"]);
+  const assets = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const alerts = useLoad(() => api<Alert[]>("/api/alerts"), [], ["alert"]);
   const recent = useLoad(() => api<Log[]>("/api/logs?limit=60"), [], ["log"]);
   const health = useLoad(() => api<{ backup_age_hours: number | null }>("/api/health"), [], []);

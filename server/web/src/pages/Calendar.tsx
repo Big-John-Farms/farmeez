@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { api, today, type Asset, type Log } from "../lib/api";
+import { api, fetchAllAssets, today, type Log } from "../lib/api";
 import { emitLive, fmtDate, isManager, personName, useLoad, useUser, useUsers } from "../lib/app";
 import { addDays, isoDay, monthGrid, parseDay, plannedDates, weekDays, type PlannedDate } from "../lib/calendar";
 import { useT, type Strings } from "../lib/i18n";
@@ -86,7 +86,7 @@ export function Calendar() {
 
   const tasks = useLoad(() => api<Log[]>(`/api/tasks?due_from=${from}&due_to=${to}&limit=1000`), [from, to], ["tasks"]);
   const done = useLoad(() => api<Log[]>(`/api/tasks?status=done&due_from=${from}&due_to=${to}&limit=1000`), [from, to], ["tasks"]);
-  const assets = useLoad(() => api<Asset[]>("/api/assets?limit=1000"), [], ["asset"]);
+  const assets = useLoad(() => fetchAllAssets(), [], ["asset"]);
   const planned = useMemo(() => plannedDates(assets.data ?? []), [assets.data]);
   const allTasks = useMemo(() => {
     const by = new Map<string, Log>();

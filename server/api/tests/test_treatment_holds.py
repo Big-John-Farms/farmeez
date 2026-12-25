@@ -22,9 +22,13 @@ async def _clean_holds():
     yield
     async with SessionLocal() as session:
         log_ids = list((await session.execute(select(Log.id).where(Log.title.like("TH test %")))).scalars())
+        asset_ids = list((await session.execute(select(Asset.id).where(Asset.name.like("TH test %")))).scalars())
         if log_ids:
             await session.execute(delete(Sale).where(Sale.log_id.in_(log_ids)))
             await session.execute(delete(CashEntry).where(CashEntry.log_id.in_(log_ids)))
+        if asset_ids:
+            await session.execute(delete(Sale).where(Sale.asset_id.in_(asset_ids)))
+            await session.execute(delete(CashEntry).where(CashEntry.asset_id.in_(asset_ids)))
         await session.execute(delete(TreatmentHold))
         await session.execute(delete(Log).where(Log.title.like("TH test %")))
         await session.execute(delete(Asset).where(Asset.name.like("TH test %")))
@@ -436,3 +440,35 @@ async def test_hold_entered_later_blocks_an_old_sale_log_on_any_linked_item(clie
     row = next(x for x in result["rows"] if x["log_id"] == log["id"])
     assert row["action"] == "skipped: treatment hold", row
     assert await _sale_for_log(log["id"]) is None
+
+
+async def test_released_hold_still_blocks_direct_sale_dated_inside_hold(client, owner):
+    today = local_today()
+    cow = await _animal(client, owner, f"Held direct {uuid.uuid4().hex[:5]}")
+    r = await _hold(
+        client, owner, cow["id"], output_type="meat",
+        treated_on=str(today - timedelta(days=3)), release_date=str(today),
+    )
+    assert r.status_code == 201, r.text
+    hold = r.json()
+    r = await client.post(
+        f"/api/treatment-holds/{hold['id']}/release", headers=owner,
+        json={"review_note": "Vet says the meat withdrawal is over"},
+    )
+    assert r.status_code == 200, r.text
+    inside = await client.post(
+        "/api/sales", headers=owner,
+        json={
+            "asset_id": cow["id"], "customer": "Buyer", "day": str(today - timedelta(days=1)),
+            "quantity": "1", "unit_price": "130", "cash_category": "animal_sales",
+        },
+    )
+    assert inside.status_code == 409 and "treatment hold" in inside.json()["detail"], inside.text
+    after = await client.post(
+        "/api/sales", headers=owner,
+        json={
+            "asset_id": cow["id"], "customer": "Buyer", "day": str(today + timedelta(days=1)),
+            "quantity": "1", "unit_price": "130", "cash_category": "animal_sales",
+        },
+    )
+    assert after.status_code == 201, after.text

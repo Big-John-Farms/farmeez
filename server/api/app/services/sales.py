@@ -629,6 +629,9 @@ async def create_sale_asset(session: AsyncSession, body, actor=None) -> tuple[Sa
     if asset.status == "sold":
         raise HTTPException(status.HTTP_409_CONFLICT, "this item is already sold")
     await holds.assert_no_holds(session, [asset.id], "sale")
+    # D1 (Max 25 Dec): a direct sale dated on a day a hold covered must not
+    # slip through just because the hold was released after that day.
+    await holds.assert_no_holds_for_day(session, [asset.id], body.day, "sale")
     quantity = q3(body.quantity)
     if quantity <= 0:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "quantity must be more than zero")
