@@ -115,7 +115,6 @@ async def test_an_add_on_that_does_not_load_is_shown_too(client, owner, restore_
     monkeypatch.setattr(extensions, "extension_load_failed", False)
     monkeypatch.setattr(extensions, "loaded_extensions", [])
     monkeypatch.setattr(extensions, "_entry_point_extensions", lambda: [Broken()])
-    monkeypatch.setattr(extensions, "_package_extensions", lambda: [])
     assert extensions.load_extensions(app) == []
     await extensions.run_extension_migrations()
     assert (await client.get("/api/health")).json()["extension_upgrade_failed"] is True
